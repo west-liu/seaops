@@ -547,7 +547,7 @@
       <div class="bname"><b>SeaOps</b><em>观海算子 · GO-GLOBAL</em></div>
     </div>
     <nav class="nav">
-      <button class="navitem on" data-view="map"><span class="idx">01</span><span>展会地图</span><span class="n">9</span></button>
+      <button class="navitem on" data-view="map"><span class="idx">01</span><span>展会地图</span><span class="n" id="tabMap">10</span></button>
       <button class="navitem" data-view="radar"><span class="idx">02</span><span>展商雷达</span><span class="n" id="tabCount">0</span></button>
       <button class="navitem" data-view="route"><span class="idx">03</span><span>我的路线</span><span class="n" id="tabRoute">—</span></button>
       <button class="navitem" data-view="pack"><span class="idx">04</span><span>对接包</span><span class="n" id="tabPack">—</span></button>
@@ -557,7 +557,7 @@
     <button class="railcta" id="railCta">建立我的画像 →</button>
     <div class="railfoot">
       <div id="tokenBadge" style="font-size:12px;color:var(--faint);margin-bottom:10px"></div>
-      <b>2027 全年 · 9 座城市</b><br>
+      <b id="footMeta">2027 全年 · 10 座城市</b><br>
       展会时间取自各主办方官网，未公布的标「待公布」。
       <div class="railteam"><b>SeaOps</b> 观海算子<br>4 人小队 · 产品 / 工程 / AI</div>
     </div>
@@ -575,7 +575,7 @@
 
       <div id="meNudge"></div>
       <div class="yearwrap">
-        <div class="yhead"><b>全年节奏</b><span>跑完这 9 场，基本覆盖主要出海市场</span></div>
+        <div class="yhead"><b>全年节奏</b><span id="yearHint">跑完这 10 场，基本覆盖主要出海市场</span></div>
         <div class="yearbar" id="yearbar"></div>
       </div>
 
@@ -770,43 +770,43 @@
    展会数据（时间均取自主办方官网）
    ========================================================= */
 const EVENTS = [
-  { id:'ces', name:'CES 2027', city:'拉斯维加斯', country:'美国', m:1, dates:'1/6–1/9',
+  { id:'ces', abbr:'CES', name:'CES 2027', city:'拉斯维加斯', country:'美国', m:1, dates:'1/6–1/9',
     venue:'LVCC + Venetian Expo', tags:['消费电子','智能出行','机器人','具身智能'],
     scale:'4,000+ 展商 · 13 万+ 专业观众', china:'中国硬件出海主场，头部企业几乎全到',
     live:true, official:'exhibitors.ces.tech' },
-  { id:'mwc', name:'MWC27 巴塞罗那', city:'巴塞罗那', country:'西班牙', m:3, dates:'3/1–3/4',
+  { id:'mwc', abbr:'MWC27', name:'MWC27 巴塞罗那', city:'巴塞罗那', country:'西班牙', m:3, dates:'3/1–3/4',
     venue:'Fira Gran Via', tags:['通信','连接','AI','终端'],
     scale:'2,900+ 展商 · 10.5 万观众', china:'华为、小米、中兴、智元、宇树都参展',
     live:false, official:'mwcbarcelona.com' },
-  { id:'hke', name:'香港电子展 · 春季', city:'香港', country:'中国香港', m:4, dates:'4/13–4/16',
+  { id:'hke', abbr:'香港电子展', name:'香港电子展 · 春季', city:'香港', country:'中国香港', m:4, dates:'4/13–4/16',
     venue:'香港会展中心 HKCEC', tags:['消费电子','元器件','智能家居'],
     scale:'8.8 万买家', china:'内地厂走香港机场最顺，签证与物流灵活',
     live:false, official:'hktdc.com' },
-  { id:'canton', name:'广交会 · 第 141 届', city:'广州', country:'中国', m:4, dates:'4/15–4/19 / 4/23–4/27 / 5/1–5/5',
+  { id:'canton', abbr:'广交会', name:'广交会 · 第 141 届', city:'广州', country:'中国', m:4, dates:'4/15–4/19 / 4/23–4/27 / 5/1–5/5',
     venue:'广交会展馆（琶洲）', tags:['全品类出口','建材家具','电子家电'],
     scale:'13 板块 · 54 展区', china:'中国出口基本盘，海外买家最集中',
     live:false, official:'cantonfair.org.cn' },
-  { id:'computex', name:'COMPUTEX 2027', city:'台北', country:'中国台湾', m:6, dates:'6/1–6/4',
+  { id:'computex', abbr:'COMPUTEX', name:'COMPUTEX 2027', city:'台北', country:'中国台湾', m:6, dates:'6/1–6/4',
     venue:'台北南港展览馆', tags:['计算','AI 硬件','服务器','PC'],
     scale:'全球最大 ICT 采购展', china:'台系供应链主场，AI 服务器必看',
     live:false, official:'computextaipei.com.tw' },
-  { id:'mwcs', name:'MWC27 上海', city:'上海', country:'中国', m:6, dates:'6/23–6/25',
+  { id:'mwcs', abbr:'MWC27 上海', name:'MWC27 上海', city:'上海', country:'中国', m:6, dates:'6/23–6/25',
     venue:'上海新国际博览中心 SNIEC', tags:['连接','AI','行业方案'],
     scale:'3.7 万观众 · 400+ 展商', china:'主场作战，适合首发与媒体曝光',
     live:false, official:'mwcshanghai.cn' },
-  { id:'ifa', name:'IFA 2027', city:'柏林', country:'德国', m:9, dates:'9/3–9/7（媒体日 9/1–9/2）',
+  { id:'ifa', abbr:'IFA', name:'IFA 2027', city:'柏林', country:'德国', m:9, dates:'9/3–9/7（媒体日 9/1–9/2）',
     venue:'Messe Berlin', tags:['消费电子','家电','机器人'],
     scale:'2,000+ 展商 · 24 万观众', china:'欧洲零售渠道最重要一站，家电出海必去',
     live:false, official:'ifa-berlin.com' },
-  { id:'chtf', name:'高交会 · 第 29 届', city:'深圳', country:'中国', m:11, dates:'11/15–11/17',
+  { id:'chtf', abbr:'高交会', name:'高交会 · 第 29 届', city:'深圳', country:'中国', m:11, dates:'11/15–11/17',
     venue:'深圳国际会展中心（宝安）', tags:['科技全品类','成果交易','机器人','低空经济'],
     scale:'5,000+ 参展主体', china:'家门口，地方政府补贴最多',
     live:true, official:'chtf.com' },
-  { id:'musz', name:'MU Shenzhen', city:'深圳', country:'中国', m:11, dates:'待公布',
+  { id:'musz', abbr:'MU Shenzhen', name:'MU Shenzhen（慕尼黑展览 · 深圳）', city:'深圳', country:'中国', m:11, dates:'待公布',
     venue:'深圳（场馆待补）', tags:['消费电子','智能制造','出海'],
     scale:'展商名录补录中', china:'深圳本地站，与大湾区供应链同一小时生活圈，适合展前踩点',
     live:false, official:'待补' },
-  { id:'gitex', name:'GITEX Global 2027', city:'迪拜', country:'阿联酋', m:12, dates:'待公布',
+  { id:'gitex', abbr:'GITEX', name:'GITEX Global 2027', city:'迪拜', country:'阿联酋', m:12, dates:'待公布',
     venue:'Dubai World Trade Centre / Expo City', tags:['科技','AI','政务','金融科技'],
     scale:'中东最大科技展', china:'中东市场入口，预算足、竞争少',
     live:false, official:'gitex.com' }
@@ -1027,12 +1027,20 @@ function dayLabel(i){ return conf().days[i] || ('Day ' + (i+1)); }
 /* =========================================================
    展会地图
    ========================================================= */
+function syncCounts(){
+  const n = EVENTS.length;
+  const cities = new Set(EVENTS.map(e => e.city)).size;
+  const a = document.getElementById('tabMap'); if(a) a.textContent = n;
+  const b = document.getElementById('footMeta'); if(b) b.textContent = `2027 全年 · ${cities} 座城市`;
+  const c = document.getElementById('yearHint'); if(c) c.textContent = `跑完这 ${n} 场，基本覆盖主要出海市场`;
+}
+
 function renderYearBar(){
   const cells = [];
   for (let m = 1; m <= 12; m++){
     const evs = EVENTS.filter(e => e.m === m);
     const items = evs.map(e => {
-      const short = e.name.replace(/ · .*|（.*?）/g,'').split(' ')[0].slice(0,7);
+      const short = e.abbr || e.name.replace(/ · .*|（.*?）/g,'').split(' ')[0].slice(0,9);
       return `<span class="ev ${e.live?'live':''}" data-ev="${e.id}">${short}</span>`;
     }).join('');
     cells.push(`<div class="ycell"><span class="m">${String(m).padStart(2,'0')}</span>${items}</div>`);
@@ -2569,6 +2577,7 @@ document.getElementById('mClose').addEventListener('click',()=>document.getEleme
 document.getElementById('mOk').addEventListener('click',()=>document.getElementById('mask').classList.remove('on'));
 document.getElementById('mask').addEventListener('click',e=>{ if(e.target.id==='mask') e.currentTarget.classList.remove('on'); });
 
+syncCounts();
 renderYearBar();
 renderMap();
 renderEventUI();
