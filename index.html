@@ -491,6 +491,10 @@
   .chead .x{margin-left:auto;background:none;border:0;font-size:18px;color:var(--faint);cursor:pointer;line-height:1;padding:6px 2px;}
   .chead .x:hover{color:var(--ink);}
   .chat .cbody{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:20px;scroll-behavior:smooth;}
+  .csteps{display:flex;gap:6px;padding:12px 22px 0;flex-wrap:wrap;}
+  .cstep{appearance:none;cursor:pointer;font-family:inherit;font-size:11.5px;letter-spacing:.4px;padding:5px 9px;border:1px solid var(--line2);background:var(--surface);color:var(--faint);border-radius:2px;}
+  .cstep.done{color:var(--teal);border-color:#BFD8D3;background:var(--teal-soft);}
+  .cstep.now{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700;}
   .chat .msg{display:flex;gap:10px;font-size:15px;line-height:1.8;align-items:flex-start;}
   .chat .msg .av{width:26px;height:26px;border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;margin-top:2px;}
   .chat .msg.ai .av{background:var(--ink);color:#fff;}
@@ -755,6 +759,7 @@
     </div>
     <div class="csh">Key 只存在本机浏览器，不经过我们的服务器；填了就是真模型对话，不填走本地规则引擎。</div>
   </div>
+  <div class="csteps" id="chatSteps"></div>
   <div class="cbody" id="cbody"></div>
   <div class="cchips" id="cchips"></div>
   <div class="cinput">
@@ -1948,7 +1953,30 @@ function fillStart(){
 
 /* ---- 主线：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎 ---- */
 function flowSay(html, acts){ chatPush('ai', html, acts); chatChips(); }
-function setFlow(v){ state.flow = v; try{ localStorage.setItem('seaops_flow', v); }catch(e){} }
+function setFlow(v){
+  state.flow = v; try{ localStorage.setItem('seaops_flow', v); }catch(e){}
+  renderSteps();
+}
+const FLOW_STEPS = [['me','1 画像'],['route','2 路线'],['pack','3 对接包'],['ledger','4 台账'],['guide','5 攻略'],['publish','6 发知乎']];
+function renderSteps(){
+  const box = document.getElementById('chatSteps');
+  if(!box) return;
+  const cur = localStorage.getItem('seaops_flow') || state.flow || 'me';
+  const ci = FLOW_STEPS.findIndex(s => s[0] === cur);
+  box.innerHTML = FLOW_STEPS.map((s, i) =>
+    `<button class="cstep ${i < ci ? 'done' : (i === ci ? 'now' : '')}" data-goto="${s[0]}">${i < ci ? '✓ ' : ''}${s[1]}</button>`
+  ).join('');
+  box.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => {
+    setFlow(b.dataset.goto);
+    if(b.dataset.goto === 'route'){ switchView('route'); chatPush('ai','这里是你的路线。看完回来说「下一步」，我给你对接包。',[{label:'下一步：对接包 →',cmd:'@next',solid:true}]); chatChips(); }
+    else if(b.dataset.goto === 'pack'){ switchView('pack'); chatPush('ai','这是对接包：每家一封英文邮件 + 中文展台话术。',[{label:'下一步：人脉台账 →',cmd:'@next',solid:true}]); chatChips(); }
+    else if(b.dataset.goto === 'ledger'){ switchView('ledger'); chatPush('ai','这是人脉台账：谁该见、为什么、你能牵给谁。',[{label:'下一步：生成攻略 →',cmd:'@next',solid:true}]); chatChips(); }
+    else if(b.dataset.goto === 'guide'){ switchView('guide'); chatPush('ai','攻略已生成，标题和正文分开复制。',[{label:'下一步：发到知乎 →',cmd:'@next',solid:true}]); chatChips(); }
+    else if(b.dataset.goto === 'publish'){ flowNext(); }
+    else { fillStart(); }
+  }));
+  void ci;
+}
 function flowNext(){
   const f = localStorage.getItem('seaops_flow') || state.flow || 'me';
   if(f === 'me'){ fillStart(); return; }
@@ -2065,7 +2093,6 @@ function chatSend(text){
       if(o.plan){
         const r = chatReply(o.plan);
         done('<div>' + esc2(o.say) + '</div><div style="margin-top:8px;font-size:12px;color:var(--mut);font-family:var(--mono)">已执行：' + esc2(o.plan) + '</div>' , r.acts);
-        if(state.flow === 'me' || state.flow === 'route') switchView('route');
       } else {
         done(esc2(o.say));
       }
@@ -2297,6 +2324,13 @@ function chatReply(text){
 }
 
 function greetMe(){
+  if(me.side && (me.city || me.citySkip)){
+    chatPush('ai', '<div>先对一下：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">上次停在哪步就从哪步接着走 —— 点下面，或者直接点顶上的步骤条跳。</div>',
+      [{label:'继续 →', cmd:'@next', solid:true}]);
+    chatChips();
+    return;
+  }
   if(me.side) {
     if(!me.city){
       chatPush('ai', '<div>先补一句：你<b>从哪个城市</b>出发？（攻略开头会写「一位 XX 的' + esc2(me.side.replace(/（.*?）/g,'')) + '」）</div>',
@@ -2317,6 +2351,7 @@ function greetMe(){
 
 function openChat(){
   document.getElementById('chat').classList.add('on');
+  renderSteps();
   if(!state.chat.msgs.length){
     const n = shopList().length;
     chatPush('ai', `我是 SeaOps 的规划助手。当前是 <b>${conf().title}</b>，库里有 <b>${n} 家</b>中国展商。<br><br>你可以直接说人话：<br>· 「我想逛机器人，半天能走完」<br>· 「只看 LVCC 的，两小时」<br>· 「再加石头科技」<br>· 「生成逛展攻略」<br><br>我会边聊边改路线，不用你一个个勾。`, [{label:'我想逛机器人，半天', cmd:'我想逛机器人，半天能走完', solid:true}, {label:'储能和光伏，一天', cmd:'储能和光伏，一天'}]);
@@ -3019,6 +3054,7 @@ renderAgenda();
 renderAll();
 renderNudge();
 renderTokenBadge();
+renderSteps();
 setTimeout(()=>{ try{ if(document.querySelector('.wizard')) return; if(!localStorage.getItem('seaops_chat_seen')){ openChat(); localStorage.setItem('seaops_chat_seen','1'); } }catch(e){} }, 1400);
 
 function renderNudge(){
