@@ -371,6 +371,19 @@
   .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,14px);background:var(--ink);color:#fff;padding:13px 24px;border-radius:3px;font-size:14.5px;opacity:0;pointer-events:none;transition:all .2s;z-index:120;box-shadow:0 12px 40px rgba(0,0,0,.28);}
   .toast.on{opacity:1;transform:translate(-50%,0);}
 
+  /* ================= 关于 ================= */
+  .about{margin-top:56px;border-top:2px solid var(--ink);padding-top:26px;}
+  .abhead{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap;}
+  .abhead b{font-size:17px;font-weight:700;}
+  .abhead span{font-size:12.5px;color:var(--faint);letter-spacing:.3px;}
+  .abgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 34px;}
+  .abcol{display:flex;flex-direction:column;gap:5px;}
+  .abl{font-size:11.5px;color:var(--faint);letter-spacing:1.2px;font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+  .abv{font-size:14.5px;color:var(--ink2);line-height:1.65;}
+  .abn{font-size:13px;color:var(--muted);line-height:1.8;}
+  .railteam{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--faint);letter-spacing:.2px;line-height:1.8;}
+  .railteam b{color:var(--ink2);font-weight:700;letter-spacing:.6px;}
+
   /* ================= 场馆平面 ================= */
   .hallwrap{background:var(--surface);border:1px solid var(--line);padding:20px 22px 22px;margin-bottom:26px;}
   .hh{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
@@ -525,6 +538,7 @@
       <div id="tokenBadge" style="font-size:12px;color:var(--faint);margin-bottom:10px"></div>
       <b>2027 全年 · 9 座城市</b><br>
       展会时间取自各主办方官网，未公布的标「待公布」。
+      <div class="railteam"><b>MUSHENZHEN</b>（队长）<br>SeaOps 观海算子</div>
     </div>
   </aside>
 
@@ -545,6 +559,36 @@
       </div>
 
       <div id="mapBody"></div>
+
+      <div class="about">
+        <div class="abhead">
+          <b>关于这个产品</b>
+          <span>知乎黑客松 S3 · 湾区共创季 ｜ 赛道 AI × 出海</span>
+        </div>
+        <div class="abgrid">
+          <div class="abcol">
+            <span class="abl">产品</span>
+            <span class="abv">SeaOps 观海算子 · 出海作战地图</span>
+            <span class="abn">展前选人、排线、写话术、沉淀内容的六步工作台</span>
+          </div>
+          <div class="abcol">
+            <span class="abl">团队 · SeaOps（观海算子）</span>
+            <span class="abv">MUSHENZHEN（队长）· 架构与前端交互</span>
+            <span class="abv">West Liu · 增长与组织、渠道对接</span>
+            <span class="abv">yixiang · 高级软件工程师</span>
+            <span class="abv">朱依静 · 人工智能</span>
+          </div>
+          <div class="abcol">
+            <span class="abl">数据与声明</span>
+            <span class="abn">展会时间与展商展位取自各主办方官网与公开名录，未核实的标「待公布」，测试用样本标「模拟」。人脉台账部分为虚构案例，仅用于演示撮合逻辑，不含任何个人联系方式。</span>
+          </div>
+          <div class="abcol">
+            <span class="abl">源码</span>
+            <span class="abv mono" style="font-size:13px">github.com/west-liu/seaops</span>
+            <span class="abn">单文件前端，无后端依赖；nginx 子路径部署在 47.106.89.38/seaops/</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ============ 视图：展商雷达 ============ -->
