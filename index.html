@@ -1014,6 +1014,7 @@ const state = {
   agenda:new Set(), perDay:0,
   chat:{msgs:[], ctx:null, opened:false},
   chatLog:[],
+  flow:'me',
   tokens:0
 };
 
@@ -1945,10 +1946,72 @@ function fillStart(){
   fillNeedAsk();
 }
 
+/* ---- 主线：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎 ---- */
+function flowSay(html, acts){ chatPush('ai', html, acts); chatChips(); }
+function flowNext(){
+  const f = state.flow || 'me';
+  if(f === 'me'){ fillStart(); return; }
+  if(f === 'route'){
+    const n = conf().days.length;
+    state.flow = 'pack';
+    const r = chatReply('排满 ' + n + ' 天');
+    switchView('route');
+    flowSay(r.html + '<div style="margin-top:10px;color:var(--mut);font-size:13px">第 1 步完成：路线。第 2 步是给这几家写约见邮件和展台话术。</div>',
+      [{label:'下一步：对接包 →', cmd:'@next', solid:true}]);
+    return;
+  }
+  if(f === 'pack'){
+    state.flow = 'ledger'; switchView('pack');
+    flowSay('<div>第 2 步：<b>对接包</b>。每家一封英文约见邮件 + 一段中文展台开场 + 微信第一条，都是按你的画像写的，复制就能用。</div>',
+      [{label:'下一步：人脉台账 →', cmd:'@next', solid:true}]);
+    return;
+  }
+  if(f === 'ledger'){
+    state.flow = 'guide'; switchView('ledger');
+    flowSay('<div>第 3 步：<b>人脉台账</b>。谁该见、为什么见、你能牵给谁 —— 分数就是按你刚说的「想找 / 能给」算的。</div>',
+      [{label:'下一步：生成攻略 →', cmd:'@next', solid:true}]);
+    return;
+  }
+  if(f === 'guide'){
+    state.flow = 'publish'; switchView('guide');
+    flowSay('<div>第 4 步：<b>攻略已生成</b>。左边「复制标题」、右边「复制正文（含标题）」—— 标题要单独粘，正文里那行 # 别带。</div>',
+      [{label:'下一步：发到知乎 →', cmd:'@next', solid:true}, {label:'复制标题', cmd:'@copytitle'}]);
+    return;
+  }
+  if(f === 'publish'){
+    state.flow = 'me';
+    try{
+      const g = document.getElementById('gTitleText');
+      if(g && g.textContent){ navigator.clipboard && navigator.clipboard.writeText(g.textContent); }
+    }catch(e){}
+    flowSay('<div>第 5 步：<b>发知乎</b>。标题已经复制好了（「' + esc2((document.getElementById('gTitleText')||{}).textContent || '在攻略页面右上的标题条') + '」）。</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">打开 <b>zhuanlan.zhihu.com/write</b> → 粘标题 → 回这页点「复制正文」→ 粘正文 → 知乎会问「确认解析 Markdown」，点确认。</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">发完可以回来说「换一批人，再来一遍」。</div>',
+      [{label:'打开知乎写作页', cmd:'@zhihu', solid:true}, {label:'复制正文', cmd:'@copybody'}, {label:'再走一遍', cmd:'@flow'}]);
+    return;
+  }
+}
+
 function chatSend(text){
   const raw = (text || '').trim();
   if(!raw) return;
   if(raw === '@wiz'){ startWiz(); return; }
+  if(raw === '@next'){ flowNext(); return; }
+  if(raw === '@flow'){ state.flow = 'me'; flowNext(); return; }
+  if(raw === '@copytitle'){
+    const g = document.getElementById('gTitleText');
+    const t = g ? g.textContent : '';
+    if(t && navigator.clipboard) navigator.clipboard.writeText(t);
+    else fallbackCopy(t);
+    toast('标题已复制'); return;
+  }
+  if(raw === '@copybody'){
+    const b = document.getElementById('gCopy'); if(b) b.click(); return;
+  }
+  if(raw === '@zhihu'){
+    window.open('https://zhuanlan.zhihu.com/write', '_blank');
+    toast('已打开知乎写作页'); return;
+  }
   if(raw === '@fill'){ fillStart(); return; }
   if(raw.indexOf('@city:') === 0){
     me.city = raw.slice(6); me.ready = true; saveMe(); chatPush('me', me.city); fillNeedAsk(); return;
@@ -1965,9 +2028,10 @@ function chatSend(text){
   if(raw === '@offerDone'){
     chatPush('me', '看结果');
     saveMe(); renderAll(); renderNudge();
+    state.flow = 'route';
     chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">台账的撮合分、对接包的话术、攻略的开头现在都按这个算。可以直接说「排满 4 天」或「生成攻略」。</div>',
-      [{label:'看我的路线', cmd:'排满 4 天', solid:true}, {label:'生成攻略', cmd:'生成逛展攻略'}]);
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接下来按顺序走完五步，不用你自己找入口：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎。</div>',
+      [{label:'第 1 步：排我的路线 →', cmd:'@next', solid:true}]);
     chatChips(); return;
   }
   if(!/^@/.test(raw) && raw.length > 1) state.chatLog.push(raw.length > 60 ? raw.slice(0,60) + '…' : raw);
