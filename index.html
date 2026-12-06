@@ -376,6 +376,7 @@
   .gtitlebar .gtt{font-weight:700;flex:1;min-width:200px;line-height:1.6;}
   .gtitlebar .gth{flex-basis:100%;font-size:12px;color:var(--mut);line-height:1.7;}
 
+  .wizard{margin-bottom:88px;}
   .cset{padding:16px 18px;border-bottom:1px solid var(--line);background:#FBFAF6;}
   .cset label{display:block;font-size:12px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;}
   .cset input{width:100%;margin-top:6px;padding:9px 10px;border:1px solid var(--line);background:#fff;font-family:var(--mono);font-size:13px;}
@@ -1408,6 +1409,10 @@ function focusOf(raw, p){
 }
 
 function sideOf(role){
+  const s = (typeof me !== 'undefined' && me && me.side) ? me.side : '';
+  if(/卖家/.test(s)) return '卖家';
+  if(/买家/.test(s)) return '买家';
+  if(/两样/.test(s)) return '买卖两头';
   if(/展商|产品|制造|品牌方/.test(role || '')) return '卖家';
   if(/买家|采购|渠道|代理/.test(role || '')) return '买家';
   return '';
@@ -1559,7 +1564,8 @@ function buildGuideMd(dayIdx){
   const usedDays = daysArr.filter(d => d.length).length;
   const sd = me.ready ? sideOf(me.role) : '';
   const whoSelf = me.ready ? `${me.city}的${me.role.replace(/\s*\/\s*/g, '·')}` : '中国出海从业者';
-  const sideLine = sd === '买家' ? '（买家视角；卖家反着看 —— 这些人就是你在展台上要守的点。）'
+  const sideLine = sd === '买卖两头' ? '（买卖两头视角；展台上又守又攻。）'
+    : sd === '买家' ? '（买家视角；卖家反着看 —— 这些人就是你在展台上要守的点。）'
     : (sd === '卖家' ? '（卖家视角；买家反着看 —— 这些展台就是你该去问价、比参数的点。）'
     : (me.ready ? '（' + me.role + ' 视角）' : ''));
   const focus = state.focus || '';
@@ -2380,6 +2386,7 @@ function toast(msg){
    人脉台账 —— 你的画像 + 撮合
    ========================================================= */
 const ROLE_OPTS = ['媒体 / 内容','出海服务商','展商（有产品）','渠道 / 代理','资本','买家 / 采购','政府 / 园区'];
+const SIDE_OPTS = ['卖家（我方有产品 / 参展）','买家（我方采购 / 找渠道）','两样都是','先看看'];
 const CITY_OPTS = ['深圳','广州','佛山','北京','上海','杭州','苏州','香港','台北','海外'];
 const RES_OPTS = ['北美渠道','欧洲渠道','中东渠道','国内渠道','产能','小单快反','工业设计','合规认证','内容曝光','企业案例','资本','供应链','本地售后','品牌联名','政策补贴','内容素材','技术','团队','电商代运营','场地','签证物流'];
 
@@ -2466,15 +2473,18 @@ Best,
 /* ---------- 向导 ---------- */
 const WIZ_STEPS = [
   {key:'role',  q:'先说说，你是谁？',        hint:'这一项决定后面给你推谁，选一个最接近的', multi:false, opts:ROLE_OPTS},
+  {key:'side',  q:'这趟你是卖家，还是买家？',  hint:'卖家 = 自己或客户有产品要卖出去；买家 = 去挑产品、找渠道、比价格。这句会写进攻略开头', multi:false, opts:SIDE_OPTS},
   {key:'city',  q:'你主要在哪个城市？',      hint:'同城的人值得见一面，跨城的值得发一封邮件', multi:false, opts:CITY_OPTS},
   {key:'need',  q:'去展会，你最想拿什么回来？', hint:'可多选。选得越具体，撮合越准', multi:true,  opts:RES_OPTS},
   {key:'offer', q:'那你能给对方什么？',      hint:'可多选。这一栏空着，名单就只是通讯录', multi:true,  opts:RES_OPTS}
 ];
 
 function startWiz(){
+  if(typeof closeChat === 'function') closeChat();
   wiz = {
     step: 0,
     role: me.ready ? me.role : '',
+    side: (me.ready && me.side) ? me.side : '',
     city: me.ready ? me.city : '',
     need: new Set(me.ready ? me.need : []),
     offer: new Set(me.ready ? me.offer : [])
@@ -2540,6 +2550,7 @@ function bindWiz(){
 function finishWiz(){
   me.ready = true;
   me.role = wiz.role || '出海服务商';
+  me.side = wiz.side || '';
   me.city = wiz.city || '深圳';
   me.need = [...wiz.need];
   me.offer = [...wiz.offer];
@@ -2579,7 +2590,7 @@ function renderLedger(){
   } else {
     title.textContent = '你的撮合';
     const sd2 = sideOf(me.role);
-    sub.textContent = `你的身份：${me.role}${sd2 ? '（' + sd2 + '）' : ''} · ${me.city} ｜ 想找 ${me.need.length} 项，能给 ${me.offer.length} 项`;
+    sub.textContent = `你是${sd2 || '从业者'} · ${me.role} · ${me.city} ｜ 想找 ${me.need.length} 项，能给 ${me.offer.length} 项`;
     if(!list.length){
       body.innerHTML = `<div class="empty"><div class="big">∅</div><h3>这份名单里没有对上的人</h3><p>你想要的这些，他们都没有；他们想要的，你也没在给。要么换个展会，要么把画像改宽一点。</p><button class="btn primary editMe">改一下画像</button></div>`;
     } else {
