@@ -1872,6 +1872,7 @@ async function aiAsk(text){
     + '当前展会：' + ev.name + '，' + ev.city + '，' + ev.dates + '，共 ' + conf().days.length + ' 天（' + conf().days.join('、') + '）。'
     + '库里 ' + shopList().length + ' 家展商：' + pool + '。用户已选 ' + state.picked.size + ' 家。'
     + '要求：中文口语，不客套，直接给结论，正文不超过 80 字，不用 Markdown。'
+    + '如果用户问某天/某几天逛什么而那天没排满，plan 直接给「排满' + conf().days.length + '天」，不要说空话。'
     + '如果要调整行程，把用户诉求整理成一句规划指令放进 plan（例：排满4天 / 我想逛机器人，半天 / 只看已确认的 / 换一批）；不需要调整 plan 就给空字符串。'
     + '只输出 JSON：{"say":"给用户看的话","plan":""}';
   const r = await fetch('https://api.deepseek.com/chat/completions', {
@@ -1895,6 +1896,48 @@ function chatReply(text){
   const raw = text.trim();
   const q = raw.toLowerCase();
   const ev = conf();
+
+  // 问某一天 / 某几个日期逛什么
+  function dayIdxFromText(txt){
+    const out = [];
+    const seg = txt.match(/([\d、,，和\s]{1,14})\s*[号日]/);
+    const days = seg ? seg[1].split(/[、,，和\s]+/).filter(Boolean).map(Number) : [];
+    days.forEach(d => {
+      conf().days.forEach((lbl, i) => {
+        const p = lbl.split(' ')[0].split('/');
+        if(+p[1] === d && out.indexOf(i) < 0) out.push(i);
+      });
+    });
+    const dm0 = /第\s*([一二三四五六123456])\s*天/i.exec(txt);
+    if(dm0){
+      const map0 = {'一':1,'二':2,'三':3,'四':4,'五':5,'六':6};
+      const i0 = (map0[dm0[1]] || parseInt(dm0[1],10)) - 1;
+      if(i0 >= 0 && i0 < conf().days.length && out.indexOf(i0) < 0) out.push(i0);
+    }
+    return out.sort((a,b)=>a-b);
+  }
+
+  const askDay = /逛什么|看什么|干啥|干什么|安排|怎么走|逛哪|有什么/.test(raw);
+  const multi = askDay ? dayIdxFromText(raw) : [];
+  if(multi.length){
+    let r = buildRoute();
+    let filled = false;
+    if(multi.some(i => !r.days[i].length) && shopList().length > state.picked.size){
+      fillDays(); r = buildRoute(); filled = true;
+    }
+    const blocks = multi.map(di => {
+      const list = r.days[di] || [];
+      if(!list.length) return `<b>DAY ${di+1} · ${dayLabel(di)}</b>：这天还是空的。`;
+      const rows = list.map(it => {
+        const nm = it.item.ag ? it.item.agTitle : it.item.cn;
+        const where = it.item.ag ? it.item.where : (VENUE_LABEL[it.item.venue] + ' · ' + it.item.hall + ' · ' + it.item.booth);
+        return `<li><b>${fmt(it.start)}</b> ${nm}<br><span style="color:var(--mut);font-size:13px">${where}</span></li>`;
+      }).join('');
+      return `<div style="margin-bottom:12px"><b>DAY ${di+1} · ${dayLabel(di)}</b>　${list.length} 场 ${fmt(list[0].start)}–${fmt(list[list.length-1].end)}<ul style="margin:8px 0 0 18px;line-height:1.85">${rows}</ul></div>`;
+    }).join('');
+    const head = filled ? '那几天原来是空的，我先把行程铺满再答：<br><br>' : '';
+    return {html: head + blocks, acts:[{label:'看路线', cmd:'看路线', solid:true}, {label:'生成攻略', cmd:'生成逛展攻略'}]};
+  }
 
   const dm = /(?:第\s*([一二三四五六123456])\s*天)|day\s*([1-6])/i.exec(raw);
   if(dm && /看|干啥|干什么|安排|路线|什么/.test(raw)){
