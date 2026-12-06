@@ -299,6 +299,15 @@
   .eline .el{flex-shrink:0;width:34px;color:var(--faint);font-size:12.5px;padding-top:2px;}
   .eline .mpill{margin-right:4px;}
 
+  /* ================= 画像入口条 ================= */
+  .nudge{display:flex;align-items:center;gap:18px;background:var(--ink);color:#fff;padding:20px 26px;margin-bottom:34px;flex-wrap:wrap;}
+  .nudge .ntxt{display:flex;flex-direction:column;gap:4px;}
+  .nudge .ntxt b{font-size:17px;font-weight:700;}
+  .nudge .ntxt span{font-size:14px;color:rgba(255,255,255,.66);line-height:1.6;}
+  .nudge .btn{margin-left:auto;background:#fff;border-color:#fff;color:var(--ink);font-weight:700;}
+  .navitem .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;}
+  .navitem.on .dot{background:#fff;}
+
   /* ================= 画像向导 ================= */
   .wizard{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);padding:30px 32px;}
   .wstep{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);letter-spacing:2px;margin-bottom:12px;}
@@ -403,6 +412,7 @@
         <p>全球主要出海展会按城市归类。先看全年节奏，再点进具体展会看谁在场、该见谁。</p>
       </div>
 
+      <div id="meNudge"></div>
       <div class="yearwrap">
         <div class="yhead"><b>全年节奏</b><span>跑完这 9 场，基本覆盖主要出海市场</span></div>
         <div class="yearbar" id="yearbar"></div>
@@ -1373,8 +1383,36 @@ renderMap();
 renderFilters();
 renderLedger();
 renderAll();
+renderNudge();
+
+function renderNudge(){
+  const box = document.getElementById('meNudge');
+  const item = document.querySelector('[data-view="ledger"]');
+  item.querySelector('.dot')?.remove();
+
+  if(me.ready){
+    box.innerHTML = '';
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = 'block';
+  box.innerHTML = `<div class="nudge">
+    <div class="ntxt">
+      <b>还没建你的画像 —— 30 秒，四句话</b>
+      <span>你是做什么的 / 在哪座城市 / 最想拿什么 / 能给什么。答完才推「该见谁」，因为每个人手上的资源不一样。</span>
+    </div>
+    <button class="btn" id="nudgeGo">开始对话 →</button>
+  </div>`;
+  document.getElementById('nudgeGo').addEventListener('click', ()=>{
+    switchView('ledger');
+  });
+  const dot = document.createElement('span');
+  dot.className = 'dot';
+  item.appendChild(dot);
+}
 </script>
 </body>
 </html>
+
 
 
