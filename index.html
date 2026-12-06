@@ -1383,54 +1383,110 @@ function guideInputs(){
   return {items, r};
 }
 
-function buildGuideMd(){
+function buildGuideMd(dayIdx){
   const {items, r} = guideInputs();
   const ev = conf();
-  const days = r ? r.days.filter(d => d.length).length : 0;
+  const daysArr = r ? r.days : [[],[],[]];
+  const total = daysArr.length;
+  const single = (dayIdx !== null && dayIdx !== undefined);
+  const usedDays = daysArr.filter(d => d.length).length;
   const who = me.ready ? `${me.city} 的${me.role}` : '中国出海从业者';
+  const dayTitle = d => `${dayLabel(d)} Day ${d+1}`;
+
   const L = [];
-  L.push(`# ${ev.title}：${items.length} 家中国展商，${days} 天怎么走`);
+  if(single){
+    L.push(`# ${ev.title} Day ${dayIdx+1}（${conf().days[dayIdx] || ''}）：这天怎么走`);
+    L.push('');
+    L.push(`> 系列第 ${dayIdx+1} 篇 / 共 ${total} 篇。一位${who}的实地路线，展位取自官方名录。`);
+  } else {
+    L.push(`# ${ev.title} ${total} 天逛展全攻略：${items.length} 家中国展商怎么排`);
+    L.push('');
+    L.push(`> 一位${who}的实地路线。展位取自官方名录，路线按展馆动线排过，话术可以直接抄。`);
+  }
   L.push('');
-  L.push(`> 一位${who}的实地路线。展位取自官方名录，路线按展馆动线排过，话术可以直接抄。`);
-  L.push('');
+
+  // ---------- 结论 ----------
   L.push('## 先说结论');
   L.push('');
   const first = items[0];
-  L.push(`- **几天够**：${days} 天。${days >= 2 ? '别想着一天看完，' + ev.title + '的馆与馆之间走一趟就是 40 分钟。' : '一天足够，但别贪多。'}`);
-  L.push(`- **先去谁**：${first ? first.cn + '（' + first.hall + (String(first.booth).includes('待') ? '' : ' · 展位 ' + first.booth) + '）' : '—'}，${first ? first.hook : ''}`);
-  L.push(`- **留多少时间**：每家 30 分钟，路上按同馆 10 分钟、换馆 25 分钟算。`);
+  if(single){
+    const list = daysArr[dayIdx] || [];
+    if(list.length){
+      L.push(`- **这天几场**：${list.length} 场，${fmt(list[0].start)} 开始，${fmt(list[list.length-1].end)} 收工。`);
+      L.push(`- **先去谁**：${list[0].item.ag ? list[0].item.agTitle : list[0].item.cn}。`);
+      L.push(`- **留多少时间**：每场 30 分钟，同馆走 10 分钟、换馆 25 分钟、LVCC 与 Venetian 之间 45 分钟。`);
+    } else {
+      L.push(`- **这天空着**：行程只用到前 ${usedDays} 天，${dayTitle(dayIdx)} 还没排。`);
+      L.push(`- **空档怎么用**：留给现场补漏、二刷重点客户，或者下面这两家备选。`);
+    }
+  } else {
+    L.push(`- **几天够**：${usedDays} 天，${ev.title} 一共 ${total} 天。`);
+    L.push(`- **先去谁**：${first ? first.cn + '（' + first.hall + (String(first.booth).includes('待') ? '' : ' · 展位 ' + first.booth) + '）' : '—'}，${first ? first.hook : ''}`);
+    L.push(`- **留多少时间**：每家 30 分钟，路上按同馆 10 分钟、换馆 25 分钟算。`);
+  }
   L.push('');
+
+  // ---------- 动线 ----------
   L.push('## 路线怎么排');
   L.push('');
-  (r ? r.days : []).forEach((list, di) => {
-    if(!list.length) return;
-    L.push(`### ${dayLabel(di)}`);
+  const renderDay = di => {
+    const list = daysArr[di] || [];
+    L.push(`### ${dayTitle(di)}`);
     L.push('');
+    if(!list.length){
+      const alts = shopList().filter(s => !state.picked.has(s.id) && s.status === 'confirmed').slice(0,2);
+      L.push(`这天还没排。建议三种用法：`);
+      L.push('');
+      L.push('- 现场补漏：前几天排队没进去的展台，一早人最少');
+      L.push('- 二刷重点客户：谈得好的那家再去一次，带上样品或方案');
+      if(alts.length) L.push(`- 顺手看的备选：${alts.map(s => s.cn + '（' + s.hall + '）').join('、')}`);
+      L.push('');
+      return;
+    }
     list.forEach(it => {
-      const nm = it.item.ag ? `**${it.item.agTitle}**（${AG_LABEL[it.item.k]}）` : `**${it.item.cn}** · ${it.item.hall} · 展位 ${it.item.booth}`;
-      L.push(`- ${fmt(it.start)}–${fmt(it.end)}　${nm}　${it.item.ag ? it.item.hook : it.item.hook}`);
+      const nm = it.item.ag
+        ? `**${it.item.agTitle}**（${AG_LABEL[it.item.k]}）`
+        : `**${it.item.cn}** · ${it.item.hall} · 展位 ${it.item.booth}`;
+      L.push(`- ${fmt(it.start)}–${fmt(it.end)}　${nm}　${it.item.hook}`);
     });
     L.push('');
-  });
-  L.push('## 值得停下来的几家');
-  L.push('');
-  items.slice(0, 4).forEach(s => {
-    L.push(`### ${s.cn}`);
+  };
+
+  if(single){ renderDay(dayIdx); }
+  else { for(let d=0; d<total; d++) renderDay(d); }
+
+  // ---------- 值得停 ----------
+  const dayItems = single
+    ? (daysArr[dayIdx] || []).filter(it => !it.item.ag).map(it => it.item)
+    : items;
+  if(dayItems.length){
+    L.push('## 值得停下来的几家');
     L.push('');
-    L.push(`- 在看什么：${s.hook}`);
-    L.push(`- 为什么值得停：${s.value}`);
+    dayItems.slice(0, 4).forEach(s => {
+      L.push(`### ${s.cn}`);
+      L.push('');
+      L.push(`- 在看什么：${s.hook}`);
+      L.push(`- 为什么值得停：${s.value}`);
+      L.push('');
+    });
+  }
+
+  // ---------- 话术 ----------
+  const pitchItems = dayItems.slice(0, 2);
+  if(pitchItems.length){
+    L.push('## 到了展台第一句说什么');
     L.push('');
-  });
-  L.push('## 到了展台第一句说什么');
-  L.push('');
-  items.slice(0, 2).forEach(s => {
-    L.push(`**${s.cn}**`);
-    L.push('');
-    L.push('```');
-    L.push(s.pitch);
-    L.push('```');
-    L.push('');
-  });
+    pitchItems.forEach(s => {
+      L.push(`**${s.cn}**`);
+      L.push('');
+      L.push('```');
+      L.push(s.pitch);
+      L.push('```');
+      L.push('');
+    });
+  }
+
+  // ---------- 会后 ----------
   L.push('## 会后怎么收');
   L.push('');
   L.push('- 当天晚上把名片和聊天记录丢进人脉台账，标清楚「他要什么 / 我能给什么」。');
@@ -1441,6 +1497,13 @@ function buildGuideMd(){
   L.push('');
   L.push(`数据说明：${ev.title} 的展商与展位取自公开名录；标「预计」的是有公开依据但未最终确认，标「模拟」的是为测试流程造的样本，不作为事实引用。`);
   return L.join('\n');
+}
+
+function buildGuideAll(){
+  const total = buildRoute() ? buildRoute().days.length : 3;
+  const parts = [];
+  for(let d=0; d<total; d++) parts.push(buildGuideMd(d));
+  return parts.join('\n\n\n');
 }
 
 function mdToHtml(md){
@@ -1477,22 +1540,39 @@ function renderGuide(){
     return;
   }
 
-  const md = buildGuideMd();
+  const total = r ? r.days.length : 3;
+  const cur = (state.guideDay === undefined || state.guideDay === null) ? 'all' : state.guideDay;
+  const md = cur === 'all' ? buildGuideMd(null) : buildGuideMd(cur);
   const tokens = Math.round(md.length * 1.6) + 260;
   const words = md.replace(/[#>*`\-]/g, '').replace(/\s/g, '').length;
 
+  const tabs = `<div class="evtabs" style="margin-bottom:20px">
+    <button class="evtab ${cur==='all'?'on':''}" data-gd="all">合辑<em>${total} 篇</em></button>
+    ${conf().days.map((d,i) => `<button class="evtab ${cur===i?'on':''}" data-gd="${i}">DAY ${i+1}<em>${d}</em></button>`).join('')}
+  </div>`;
+
   box.innerHTML = `<div class="guide">
-    <div class="gtitle">${conf().title}：${items.length} 家中国展商，${r ? r.days.filter(d=>d.length).length : 1} 天怎么走</div>
-    <div class="gmeta">DRAFT · 约 ${words} 字 · 由 ${items.length} 家展商 + ${r ? r.count : 0} 个行程点生成</div>
+    ${tabs}
+    <div class="gtitle">${(md.match(/^# (.+)$/m) || [,''])[1]}</div>
+    <div class="gmeta">DRAFT · 约 ${words} 字 · ${cur==='all' ? '合辑：' + total + ' 篇拼在一起' : '单篇 · 可直接发一条知乎文章'}</div>
     <div class="gtools">
-      <button class="btn primary" id="gCopy">复制全文</button>
+      <button class="btn primary" id="gCopy">复制${cur==='all'?'合辑':'本篇'}</button>
       <button class="btn" id="gDl">下载 .md</button>
+      <button class="btn ghost" id="gAll">复制全 ${total} 篇</button>
       <button class="btn" id="gZhihu">去知乎发布 →</button>
       <button class="btn ghost" id="gRegen">重新生成</button>
     </div>
     <div class="gbody">${mdToHtml(md)}</div>
-    <div class="gfoot"><span>本次生成 ${tokens} tokens</span><span>·</span><span id="gTrips">打卡 1 场</span><span>·</span><span>发布后可作为下一次的引流入口</span></div>
+    <div class="gfoot"><span>本次生成 ${tokens} tokens</span><span>·</span><span id="gTrips">打卡 1 场</span><span>·</span><span>知乎没有开放发文接口，复制后粘到「写文章」即可</span></div>
   </div>`;
+
+  box.querySelectorAll('[data-gd]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.guideDay = b.dataset.gd === 'all' ? 'all' : parseInt(b.dataset.gd, 10);
+      renderGuide();
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
 
   const mark = () => {
     let n = 0;
@@ -1507,19 +1587,27 @@ function renderGuide(){
 
   document.getElementById('gCopy').addEventListener('click', () => {
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(md).then(() => { toast('攻略已复制，去知乎粘贴'); mark(); }, () => fallbackCopy(md));
+      navigator.clipboard.writeText(md).then(() => { toast('已复制，去知乎「写文章」粘贴'); mark(); }, () => fallbackCopy(md));
     } else fallbackCopy(md);
+  });
+  document.getElementById('gAll').addEventListener('click', () => {
+    const all = buildGuideAll();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(all).then(() => { toast(total + ' 篇已一起复制'); mark(); }, () => fallbackCopy(all));
+    } else fallbackCopy(all);
   });
   document.getElementById('gDl').addEventListener('click', () => {
     const blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'SeaOps-' + conf().title.replace(/\s/g,'') + '-逛展攻略.md';
+    a.download = 'SeaOps-' + conf().title.replace(/\s/g,'') + (cur === 'all' ? '-合辑' : '-Day' + (cur+1)) + '.md';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     toast('已下载 .md'); mark();
   });
   document.getElementById('gZhihu').addEventListener('click', () => {
-    window.open('https://www.zhihu.com/project-square', '_blank');
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md);
+    window.open('https://www.zhihu.com/write', '_blank');
+    toast('已复制，粘到知乎编辑器里直接发');
     mark();
   });
   document.getElementById('gRegen').addEventListener('click', () => { renderGuide(); toast('按当前行程重新生成了一版'); });
