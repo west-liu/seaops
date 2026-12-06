@@ -299,6 +299,23 @@
   .eline .el{flex-shrink:0;width:34px;color:var(--faint);font-size:12.5px;padding-top:2px;}
   .eline .mpill{margin-right:4px;}
 
+  /* ================= 一句话规划 ================= */
+  .aiask{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);padding:8px 8px 8px 18px;margin-bottom:12px;}
+  .aiico{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#fff;background:var(--accent);padding:4px 7px;border-radius:2px;letter-spacing:1px;flex-shrink:0;}
+  .aiask input{flex:1;border:0;outline:0;font-family:inherit;font-size:16px;color:var(--ink);background:none;min-height:44px;padding:0 4px;}
+  .aiask input::placeholder{color:var(--faint);}
+  .aichips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px;}
+  .aichip{appearance:none;cursor:pointer;font-family:inherit;font-size:13.5px;padding:6px 12px;border:1px dashed var(--line2);background:none;color:var(--muted);border-radius:2px;transition:all .15s;}
+  .aichip:hover{border-color:var(--accent);color:var(--accent);border-style:solid;}
+  .evtabs{display:flex;gap:8px;margin-bottom:26px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;}
+  .evtab{appearance:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:500;padding:10px 16px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:3px;min-height:44px;}
+  .evtab.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;}
+  .evtab em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12px;opacity:.6;margin-left:6px;}
+  .receipt{background:var(--accent-soft);border:1px solid #EBC9B8;border-left:3px solid var(--accent);padding:16px 20px;margin-bottom:26px;font-size:14.5px;color:#7A3A22;line-height:1.8;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .receipt b{color:var(--ink);}
+  .receipt .btn{margin-left:auto;background:none;border-color:#E0B49E;color:#7A3A22;}
+  .tag.sim{color:#7A3A22;border-color:#EBC9B8;background:var(--accent-soft);}
+
   /* ================= 画像入口条 ================= */
   .railcta{appearance:none;cursor:pointer;font-family:inherit;border:0;background:var(--accent);color:#fff;font-size:15px;font-weight:700;padding:14px 16px;border-radius:3px;text-align:left;letter-spacing:.3px;}
   .railcta:hover{background:#A33A0C;}
@@ -430,10 +447,20 @@
     <!-- ============ 视图：展商雷达 ============ -->
     <section class="view" id="view-radar">
       <div class="pagehead">
-        <div class="eyebrow">CES 2027 · 拉斯维加斯</div>
+        <div class="eyebrow" id="radarEyebrow">CES 2027 · 拉斯维加斯</div>
         <h2>展商雷达</h2>
-        <p>中国参展企业已按「看什么 / 能聊什么 / 开场怎么说」拆好。勾选你想见的，系统按展馆动线排成一条走得完的路线。</p>
+        <p>一句话说你要看什么 —— 筛人、排线、写开场白，一次做完。也可以直接勾选。</p>
       </div>
+
+      <div class="aiask">
+        <span class="aiico">AI</span>
+        <input id="aiInput" type="text" placeholder="例：我想逛机器人，半天能走完" autocomplete="off">
+        <button class="btn primary" id="aiGo">生成规划</button>
+      </div>
+      <div class="aichips" id="aiChips"></div>
+
+      <div class="evtabs" id="evTabs"></div>
+
       <div class="radarlayout">
         <aside class="filters" id="filters"></aside>
         <div><div class="cards" id="cards"></div></div>
@@ -553,9 +580,9 @@ const EVENTS = [
     scale:'2,000+ 展商 · 24 万观众', china:'欧洲零售渠道最重要一站，家电出海必去',
     live:false, official:'ifa-berlin.com' },
   { id:'chtf', name:'高交会 · 第 29 届', city:'深圳', country:'中国', m:11, dates:'11/15–11/17',
-    venue:'深圳国际会展中心（宝安）', tags:['科技全品类','成果交易'],
+    venue:'深圳国际会展中心（宝安）', tags:['科技全品类','成果交易','机器人','低空经济'],
     scale:'5,000+ 参展主体', china:'家门口，地方政府补贴最多',
-    live:false, official:'chtf.com' },
+    live:true, official:'chtf.com' },
   { id:'gitex', name:'GITEX Global 2027', city:'迪拜', country:'阿联酋', m:12, dates:'待公布',
     venue:'Dubai World Trade Centre / Expo City', tags:['科技','AI','政务','金融科技'],
     scale:'中东最大科技展', china:'中东市场入口，预算足、竞争少',
@@ -625,8 +652,56 @@ const SHOPS = [
   {id:'tuya',name:'涂鸦智能 Tuya（预计）',cn:'Tuya',city:'杭州',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'智能家居',status:'expected',open:false,fixed:null,
    hook:'IoT 开发平台与出海方案',
    value:'B 端平台方，聊的是「帮别人出海」，和你的服务型视角最贴。',
-   pitch:'Hi Tuya team — Chinese tech media & community organizer. We work with export-stage hardware teams; would love 20 minutes on your go-global playbook.'}
+   pitch:'Hi Tuya team — Chinese tech media & community organizer. We work with export-stage hardware teams; would love 20 minutes on your go-global playbook.'},
+
+  /* ===== CES 2027 · 模拟数据（用于测试筛选与排线流程，非真实参展信息） ===== */
+  {id:'narwal',ev:'ces',name:'云鲸智能 Narwal',cn:'Narwal',city:'深圳',venue:'LVCC',hall:'Central Hall',booth:'25110',cat:'智能家居',status:'sim',open:true,fixed:null,
+   hook:'扫拖机器人、洗地机新品（模拟）',value:'清洁赛道第三极，和石头、追觅同馆，可一次看完三家',pitch:'Hi Narwal team — requesting 20 minutes at Booth 25110 on Jan 7.'},
+  {id:'segway',ev:'ces',name:'九号公司 Segway',cn:'Segway',city:'北京',venue:'LVCC',hall:'South Hall 1',booth:'31205',cat:'智能出行',status:'sim',open:true,fixed:null,
+   hook:'平衡车、滑板车、割草机器人（模拟）',value:'短交通 + 庭院机器人双线，北美渠道成熟',pitch:'Hi Segway team — requesting 20 minutes at Booth 31205.'},
+  {id:'baseus',ev:'ces',name:'倍思 Baseus',cn:'Baseus',city:'深圳',venue:'LVCC',hall:'South Hall 1',booth:'30412',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'充电、音频、车载配件（模拟）',value:'配件类出海样本，聊亚马逊与独立站打法最顺',pitch:'Hi Baseus team — requesting 20 minutes at Booth 30412.'},
+  {id:'ugreen',ev:'ces',name:'绿联 UGREEN',cn:'UGREEN',city:'深圳',venue:'LVCC',hall:'South Hall 1',booth:'30915',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'扩展坞、NAS、充电（模拟）',value:'从数据线做到 NAS，品类升级路径值得问',pitch:'Hi UGREEN team — requesting 20 minutes at Booth 30915.'},
+  {id:'insta360',ev:'ces',name:'影石 Insta360',cn:'Insta360',city:'深圳',venue:'LVCC',hall:'Central Hall',booth:'21820',cat:'XR',status:'sim',open:true,fixed:null,
+   hook:'全景相机、运动相机、AI 剪辑（模拟）',value:'内容硬件出海标杆，和媒体身份天然对味',pitch:'Hi Insta360 team — requesting 20 minutes at Booth 21820.'},
+  {id:'rayneo',ev:'ces',name:'雷鸟创新 RayNeo',cn:'RayNeo',city:'深圳',venue:'LVCC',hall:'Central Hall',booth:'22410',cat:'XR',status:'sim',open:true,fixed:null,
+   hook:'AR 眼镜、AI 眼镜（模拟）',value:'AI 眼镜是 2027 最热品类，早去能拿到样机',pitch:'Hi RayNeo team — requesting 20 minutes at Booth 22410.'},
+  {id:'bambu',ev:'ces',name:'拓竹 Bambu Lab',cn:'Bambu Lab',city:'深圳',venue:'LVCC',hall:'South Hall 1',booth:'30120',cat:'3D 打印',status:'sim',open:true,fixed:null,
+   hook:'桌面 3D 打印机与耗材生态（模拟）',value:'社区驱动型出海，聊用户运营最合适',pitch:'Hi Bambu Lab team — requesting 20 minutes at Booth 30120.'},
+  {id:'ecoflow',ev:'ces',name:'正浩 EcoFlow',cn:'EcoFlow',city:'深圳',venue:'LVCC',hall:'West Hall',booth:'W3210',cat:'储能',status:'sim',open:true,fixed:null,
+   hook:'便携储能、家庭备电（模拟）',value:'储能出海龙头，北美市占率高，问得到真渠道价',pitch:'Hi EcoFlow team — requesting 20 minutes at Booth W3210.'},
+  {id:'jackery',ev:'ces',name:'华宝新能 Jackery',cn:'Jackery',city:'深圳',venue:'LVCC',hall:'West Hall',booth:'W4180',cat:'储能',status:'sim',open:true,fixed:null,
+   hook:'便携电源、太阳能板（模拟）',value:'和正浩同馆，储能赛道可一次看两家',pitch:'Hi Jackery team — requesting 20 minutes at Booth W4180.'},
+
+  /* ===== 高交会 第 29 届 · 模拟数据（深圳国际会展中心，用于测试多展会切换） ===== */
+  {id:'ubtech',ev:'chtf',name:'优必选 UBTECH',cn:'优必选',city:'深圳',venue:'CHTF',hall:'1号馆',booth:'1A01',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'Walker S2 工业人形机器人、教育机器人（模拟）',value:'深圳具身智能龙头，供应链与政府资源都在本地',pitch:'Hi UBTECH team — visiting CHTF, requesting 20 minutes at Booth 1A01.'},
+  {id:'dobot',ev:'chtf',name:'越疆 Dobot',cn:'越疆',city:'深圳',venue:'CHTF',hall:'1号馆',booth:'1B12',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'桌面机械臂、协作机器人（模拟）',value:'轻量机械臂出货量大，问得到真实交期',pitch:'Hi Dobot team — requesting 20 minutes at Booth 1B12.'},
+  {id:'pudu',ev:'chtf',name:'普渡科技 Pudu',cn:'Pudu',city:'深圳',venue:'CHTF',hall:'1号馆',booth:'1C08',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'配送机器人、清洁机器人（模拟）',value:'餐饮配送出海样本，海外酒店渠道成熟',pitch:'Hi Pudu team — requesting 20 minutes at Booth 1C08.'},
+  {id:'hansrobot',ev:'chtf',name:'大族激光 Han\u2019s Laser',cn:'大族激光',city:'深圳',venue:'CHTF',hall:'9号馆',booth:'9A03',cat:'激光设备',status:'sim',open:true,fixed:null,
+   hook:'激光切割、焊接与精密加工（模拟）',value:'设备类采购绕不开的一家，参数与价格都硬',pitch:'Hi Han\u2019s Laser team — requesting 20 minutes at Booth 9A03.'},
+  {id:'inovance',ev:'chtf',name:'汇川技术 Inovance',cn:'汇川',city:'深圳',venue:'CHTF',hall:'9号馆',booth:'9B10',cat:'智能装备',status:'sim',open:true,fixed:null,
+   hook:'伺服、变频、工业自动化（模拟）',value:'做硬件的绕不开的核心部件供应商',pitch:'Hi Inovance team — requesting 20 minutes at Booth 9B10.'},
+  {id:'intellif',ev:'chtf',name:'云天励飞 Intellifusion',cn:'云天励飞',city:'深圳',venue:'CHTF',hall:'9号馆',booth:'9C05',cat:'AI 芯片',status:'sim',open:true,fixed:null,
+   hook:'边缘 AI 芯片与城市治理方案（模拟）',value:'芯片侧能聊算力成本，适合做产品的人问',pitch:'Hi Intellifusion team — requesting 20 minutes at Booth 9C05.'},
+  {id:'deeproute',ev:'chtf',name:'元戎启行 DeepRoute',cn:'元戎启行',city:'深圳',venue:'CHTF',hall:'13号馆',booth:'13A02',cat:'智能出行',status:'sim',open:true,fixed:null,
+   hook:'L4 自动驾驶方案、Robotaxi（模拟）',value:'车企供应商视角，能问出真实量产节奏',pitch:'Hi DeepRoute team — requesting 20 minutes at Booth 13A02.'},
+  {id:'ehang',ev:'chtf',name:'亿航智能 EHang',cn:'EHang',city:'广州',venue:'CHTF',hall:'13号馆',booth:'13B06',cat:'低空经济',status:'sim',open:true,fixed:null,
+   hook:'eVTOL 载人飞行器（模拟）',value:'低空经济最受关注的一家，媒体必访',pitch:'Hi EHang team — requesting 20 minutes at Booth 13B06.'},
+  {id:'dji',ev:'chtf',name:'大疆 DJI',cn:'DJI',city:'深圳',venue:'CHTF',hall:'13号馆',booth:'13C01',cat:'低空经济',status:'sim',open:true,fixed:null,
+   hook:'消费级与行业无人机（模拟）',value:'不需要介绍的公司，但展台永远最挤，早去',pitch:'Hi DJI team — requesting 20 minutes at Booth 13C01.'},
+  {id:'transsion',ev:'chtf',name:'传音控股 Transsion',cn:'Transsion',city:'深圳',venue:'CHTF',hall:'1号馆',booth:'1D20',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'新兴市场手机与 AI 终端（模拟）',value:'非洲之王，做新兴市场的必问对象',pitch:'Hi Transsion team — requesting 20 minutes at Booth 1D20.'},
+  {id:'skyworth',ev:'chtf',name:'创维 Skyworth',cn:'创维',city:'深圳',venue:'CHTF',hall:'1号馆',booth:'1E11',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'电视、车载显示、光伏（模拟）',value:'三条线并行，车载显示值得单独问',pitch:'Hi Skyworth team — requesting 20 minutes at Booth 1E11.'},
+  {id:'mindray',ev:'chtf',name:'迈瑞医疗 Mindray',cn:'迈瑞',city:'深圳',venue:'CHTF',hall:'9号馆',booth:'9E02',cat:'智能装备',status:'sim',open:true,fixed:null,
+   hook:'医疗设备与智慧医院方案（模拟）',value:'出海最成熟的深圳制造之一，合规经验值钱',pitch:'Hi Mindray team — requesting 20 minutes at Booth 9E02.'}
 ];
+
+SHOPS.forEach(s => { if(!s.ev) s.ev = 'ces'; });
 
 const ORGANIZERS = [
   {name:'钛媒体 · CES 科技创新考察团',desc:'1/6–1/12，约 20 人小团，前段看展、后段转硅谷走访。同期有中国创新之夜。',use:'一次认识一圈决策层，硅谷段正好接 1/9 之后的行程。'},
@@ -686,13 +761,25 @@ const MERGES = [
 
 const state = {
   picked: new Set(['roborock','dreame','tozo','havit','galbot']),
-  cat:'all', venue:'all', status:'all', view:'map'
+  cat:'all', venue:'all', status:'all', view:'map',
+  event:'ces', receipt:null
 };
-const VENUE_ORDER = {'LVCC':0,'Venetian':1};
-const HALL_ORDER = {'Central Hall':0,'South Hall 1':1,'West Hall':2,'Eureka Park':3};
-const VENUE_LABEL = {'LVCC':'LVCC 拉斯维加斯会展中心','Venetian':'Venetian Expo'};
-const DAY_LABEL = ['1/6 周三','1/7 周四','1/8 周五'];
+
+const EV_CONF = {
+  ces:  {title:'CES 2027', sub:'拉斯维加斯', eyebrow:'CES 2027 · 拉斯维加斯',
+         days:['1/6 周三','1/7 周四','1/8 周五']},
+  chtf: {title:'高交会 第 29 届', sub:'深圳 · 宝安', eyebrow:'高交会 第 29 届 · 深圳',
+         days:['11/15 周一','11/16 周二','11/17 周三']}
+};
+
+const VENUE_ORDER = {'LVCC':0,'Venetian':1,'CHTF':0};
+const HALL_ORDER = {'Central Hall':0,'South Hall 1':1,'West Hall':2,'Eureka Park':3,'1号馆':0,'9号馆':1,'13号馆':2};
+const VENUE_LABEL = {'LVCC':'LVCC 拉斯维加斯会展中心','Venetian':'Venetian Expo','CHTF':'深圳国际会展中心（宝安）'};
 const DAY_START = 9.5*60, DAY_END = 18*60, VISIT_MIN = 30;
+
+function shopList(){ return SHOPS.filter(s => s.ev === state.event); }
+function conf(){ return EV_CONF[state.event] || EV_CONF.ces; }
+function dayLabel(i){ return conf().days[i] || ('Day ' + (i+1)); }
 
 /* =========================================================
    展会地图
@@ -761,7 +848,16 @@ function renderMap(){
 function openEvent(id){
   const e = EVENTS.find(x => x.id === id);
   if (!e) return;
-  if (e.live){ switchView('radar'); return; }
+  if (e.live){
+    state.event = e.id;
+    state.cat = 'all'; state.venue = 'all'; state.status = 'all';
+    renderEventUI();
+    renderFilters();
+    renderCards();
+    renderAll();
+    switchView('radar');
+    return;
+  }
 
   document.getElementById('mTitle').textContent = e.name;
   document.getElementById('mSub').textContent = `${e.city} · ${e.country} · ${e.dates}`;
@@ -785,7 +881,7 @@ function travelTime(a,b){ if(!a) return 0; if(a.venue!==b.venue) return 45; if(a
 function travelText(a,b){ if(!a) return '开场'; if(a.venue!==b.venue) return '跨馆 步行 45 分钟（LVCC ↔ Venetian）'; if(a.hall!==b.hall) return '换馆 步行 25 分钟'; return '同馆 步行 10 分钟'; }
 
 function buildRoute(){
-  const items = SHOPS.filter(s => state.picked.has(s.id));
+  const items = shopList().filter(s => state.picked.has(s.id));
   if (!items.length) return null;
 
   const fixed = items.filter(i=>i.fixed).sort((a,b)=>a.fixed.day-b.fixed.day||toMin(a.fixed.start)-toMin(b.fixed.start));
@@ -849,23 +945,134 @@ function buildRoute(){
 /* =========================================================
    雷达
    ========================================================= */
+/* =========================================================
+   展会切换 + 一句话规划
+   ========================================================= */
+const AI_EXAMPLES = [
+  '我想逛机器人，半天能走完',
+  '只看 LVCC 的，两小时',
+  '找做小单快反的代工',
+  'AI 眼镜和 AR 相关的都给我',
+  '储能和光伏，一天'
+];
+
+const AI_CONCEPTS = [
+  {k:['机器人','人形','具身','灵巧手','机械臂'], t:['机器人','具身'], p:['具身智能','机器人']},
+  {k:['清洁','扫地','洗地','家电'],           t:['清洁','家电','家居'], p:['智能家居']},
+  {k:['车','出行','robotaxi','自动驾驶','汽车'], t:['出行','车','robotaxi','自动驾驶'], p:['智能出行']},
+  {k:['音频','耳机','音箱','tws'],           t:['音频','耳机','音箱']},
+  {k:['ar','vr','xr','眼镜','头显'],         t:['ar','vr','xr','眼镜','头显'], p:['XR']},
+  {k:['3d','打印','增材'],                   t:['3d','打印']},
+  {k:['储能','电池','光伏'],                 t:['储能','电池','光伏'], p:['储能']},
+  {k:['芯片','算力'],                        t:['芯片','算力']},
+  {k:['激光','装备','机床','自动化'],         t:['激光','装备','自动化','伺服']},
+  {k:['低空','无人机','evtol'],              t:['低空','无人机','evtol']},
+  {k:['代工','产能','小单','供应链','制造'],  t:['产能','小单快反','供应链']},
+  {k:['渠道','代理','经销','分销'],           t:['渠道','分销','代理']},
+  {k:['曝光','媒体','报道'],                 t:['曝光','媒体','内容']}
+];
+
+function renderEventUI(){
+  const box = document.getElementById('evTabs');
+  const c = conf();
+  document.getElementById('radarEyebrow').textContent = c.eyebrow;
+  box.innerHTML = Object.keys(EV_CONF).map(k => {
+    const n = SHOPS.filter(s => s.ev === k).length;
+    return `<button class="evtab ${state.event===k?'on':''}" data-ev2="${k}">${EV_CONF[k].title}<em>${n} 家</em></button>`;
+  }).join('');
+  box.querySelectorAll('[data-ev2]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.event = b.dataset.ev2;
+      state.cat = 'all'; state.venue = 'all'; state.status = 'all';
+      state.receipt = null;
+      renderEventUI(); renderFilters(); renderCards(); renderAll();
+    });
+  });
+}
+
+function renderAIChips(){
+  const box = document.getElementById('aiChips');
+  box.innerHTML = AI_EXAMPLES.map(t => `<button class="aichip" data-ex="${t}">${t}</button>`).join('');
+  box.querySelectorAll('[data-ex]').forEach(b => {
+    b.addEventListener('click', () => {
+      document.getElementById('aiInput').value = b.dataset.ex;
+      aiPlan(b.dataset.ex);
+    });
+  });
+}
+
+function aiPlan(text){
+  const raw = (text || '').trim();
+  if(!raw) return;
+  const q = raw.toLowerCase();
+
+  const concepts = AI_CONCEPTS.filter(c => c.k.some(k => q.includes(k)));
+  let pool = shopList();
+
+  if(concepts.length){
+    const terms = concepts.flatMap(c => c.t);
+    pool = pool.filter(s => {
+      const hay = (s.cat + ' ' + s.hook + ' ' + s.value + ' ' + s.name).toLowerCase();
+      return terms.some(t => hay.includes(t));
+    });
+  }
+
+  if(/lvcc|拉斯维加斯/.test(q)) pool = pool.filter(s => s.venue === 'LVCC');
+  if(/venetian|威尼斯人/.test(q)) pool = pool.filter(s => s.venue === 'Venetian');
+  ['1号馆','9号馆','13号馆'].forEach(v => { if(q.includes(v)) pool = pool.filter(s => s.hall === v); });
+  if(/有展位|确认的|已确认/.test(q)) pool = pool.filter(s => !String(s.booth).includes('待'));
+
+  let n = 4, timeNote = '默认 4 家';
+  if(/半小时|30 ?分钟/.test(q)){ n = 1; timeNote = '半小时内只看 1 家'; }
+  else if(/两小时|2 ?小时/.test(q)){ n = 2; timeNote = '两小时内看 2 家'; }
+  else if(/半天|半日/.test(q)){ n = 3; timeNote = '半天看 3 家'; }
+  else if(/一天|全天/.test(q)){ n = 6; timeNote = '一天看 6 家'; }
+  else if(/全部|都给我|都看/.test(q)){ n = pool.length; timeNote = '全都要'; }
+
+  const preferCats = concepts.flatMap(c => c.p || []);
+  pool = pool.slice().sort((a,b) => {
+    const pa = preferCats.includes(a.cat) ? 0 : 1, pb = preferCats.includes(b.cat) ? 0 : 1;
+    if(pa !== pb) return pa - pb;
+    const sa = a.status === 'confirmed' ? 0 : 1, sb = b.status === 'confirmed' ? 0 : 1;
+    if(sa !== sb) return sa - sb;
+    const ba = String(a.booth).includes('待') ? 1 : 0, bb = String(b.booth).includes('待') ? 1 : 0;
+    return ba - bb;
+  });
+
+  const chosen = pool.slice(0, n);
+
+  if(!chosen.length){
+    state.receipt = `没找到匹配的展商。当前展会：<b>${conf().title}</b>。换个说法，或者切到另一个展会看看。`;
+    renderRoute(); switchView('route');
+    return;
+  }
+
+  state.picked = new Set(chosen.map(s => s.id));
+  state.receipt = `你说：<b>${raw}</b> ｜ 我理解成：${concepts.length ? concepts.map(c => c.k[0]).join(' + ') : '不限品类'} · ${timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`;
+
+  renderAll();
+  switchView('route');
+  const redo = document.getElementById('aiRedo');
+  if(redo) redo.addEventListener('click', () => { switchView('radar'); document.getElementById('aiInput').focus(); });
+}
+
 function renderFilters(){
-  const cats = ['all',...new Set(SHOPS.map(s=>s.cat))];
-  const countOf = fn => SHOPS.filter(fn).length;
+  const cats = ['all',...new Set(shopList().map(s=>s.cat))];
+  const countOf = fn => shopList().filter(fn).length;
   let h='';
   h+='<div class="fgroup"><h4>类目</h4>';
   cats.forEach(c=>{
-    const n = c==='all'?SHOPS.length:countOf(s=>s.cat===c);
+    const n = c==='all'?shopList().length:countOf(s=>s.cat===c);
     h+=`<button class="fbtn ${state.cat===c?'on':''}" data-f="cat" data-v="${c}"><span>${c==='all'?'全部类目':c}</span><span class="cnt">${n}</span></button>`;
   });
   h+='</div><div class="fgroup"><h4>场馆</h4>';
   [['all','全部场馆'],['LVCC','LVCC'],['Venetian','Venetian Expo']].forEach(([v,l])=>{
-    const n = v==='all'?SHOPS.length:countOf(s=>s.venue===v);
+    const n = v==='all'?shopList().length:countOf(s=>s.venue===v);
     h+=`<button class="fbtn ${state.venue===v?'on':''}" data-f="venue" data-v="${v}"><span>${l}</span><span class="cnt">${n}</span></button>`;
   });
   h+='</div><div class="fgroup"><h4>参展状态</h4>';
   [['all','全部状态'],['confirmed','已确认参展'],['expected','预计参展']].forEach(([v,l])=>{
-    const n = v==='all'?SHOPS.length:countOf(s=>s.status===v);
+    const n = v==='all'?shopList().length:countOf(s=>s.status===v);
     h+=`<button class="fbtn ${state.status===v?'on':''}" data-f="status" data-v="${v}"><span>${l}</span><span class="cnt">${n}</span></button>`;
   });
   h+='</div>';
@@ -876,7 +1083,7 @@ function renderFilters(){
 }
 
 function renderCards(){
-  const list = SHOPS.filter(s=>
+  const list = shopList().filter(s=>
     (state.cat==='all'||s.cat===state.cat) &&
     (state.venue==='all'||s.venue===state.venue) &&
     (state.status==='all'||s.status===state.status)
@@ -890,6 +1097,7 @@ function renderCards(){
     const picked = state.picked.has(s.id);
     const tags=[];
     if(s.status==='expected') tags.push('<span class="tag exp">预计</span>');
+    if(s.status==='sim') tags.push('<span class="tag sim">模拟</span>');
     if(s.open) tags.push('<span class="tag open">开放接待</span>');
     if(s.fixed) tags.push('<span class="tag key">Keynote</span>');
     return `<article class="card ${picked?'picked':''}" data-id="${s.id}">
@@ -936,7 +1144,8 @@ function renderRoute(){
     return;
   }
   const walkH = Math.round(r.totalWalk/6)/10;
-  let h=`<div class="routetop">
+  let h = state.receipt ? `<div class="receipt">${state.receipt}</div>` : '';
+  h += `<div class="routetop">
     <div class="stat hl"><div class="n">${r.count}<small>家</small></div><div class="l">目标展商</div></div>
     <div class="stat"><div class="n">${Math.round(r.totalVisit/6)/10}<small>小时</small></div><div class="l">展台停留</div></div>
     <div class="stat"><div class="n">${walkH}<small>小时</small></div><div class="l">在场馆里走路</div></div>
@@ -949,7 +1158,7 @@ function renderRoute(){
     const endMin=list[list.length-1].end;
     h+=`<div class="dayblock"><div class="dayhead">
       <span class="dnum">DAY ${di+1}</span>
-      <span class="dname">${DAY_LABEL[di]} · CES 2027</span>
+      <span class="dname">${dayLabel(di)} · ${conf().title}</span>
       <span class="dsum">${fmt(list[0].start)} – ${fmt(endMin)} · ${list.length} 场</span>
     </div>`;
     list.forEach(it=>{
@@ -1013,7 +1222,7 @@ ${known ? `${me.role}, ${me.city}` : '[your name]'}`;
 }
 
 function renderPack(){
-  const items=SHOPS.filter(s=>state.picked.has(s.id));
+  const items=shopList().filter(s=>state.picked.has(s.id));
   const body=document.getElementById('packBody');
   if(!items.length){
     body.innerHTML=`<div class="empty"><div class="big">✉</div><h3>还没有要发的人</h3><p>先在展商雷达勾选目标，这里会为每一家生成一封可以直接发的约见邮件。</p><button class="btn primary" id="goRadar2">去选展商</button></div>`;
@@ -1380,6 +1589,8 @@ function renderAll(){
 }
 
 document.querySelectorAll('.navitem').forEach(t=>t.addEventListener('click',()=>switchView(t.dataset.view)));
+document.getElementById('aiGo').addEventListener('click',()=>aiPlan(document.getElementById('aiInput').value));
+document.getElementById('aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') aiPlan(e.target.value); });
 document.getElementById('abRoute').addEventListener('click',()=>switchView('route'));
 document.getElementById('abClear').addEventListener('click',()=>{ state.picked.clear(); renderAll(); toast('已清空'); });
 document.getElementById('mClose').addEventListener('click',()=>document.getElementById('mask').classList.remove('on'));
@@ -1388,6 +1599,8 @@ document.getElementById('mask').addEventListener('click',e=>{ if(e.target.id==='
 
 renderYearBar();
 renderMap();
+renderEventUI();
+renderAIChips();
 renderFilters();
 renderLedger();
 renderAll();
@@ -1425,6 +1638,9 @@ function renderNudge(){
 </script>
 </body>
 </html>
+
+
+
 
 
 
