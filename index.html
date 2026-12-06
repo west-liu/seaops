@@ -300,6 +300,9 @@
   .eline .mpill{margin-right:4px;}
 
   /* ================= 画像入口条 ================= */
+  .railcta{appearance:none;cursor:pointer;font-family:inherit;border:0;background:var(--accent);color:#fff;font-size:15px;font-weight:700;padding:14px 16px;border-radius:3px;text-align:left;letter-spacing:.3px;}
+  .railcta:hover{background:#A33A0C;}
+  .railcta.hide{display:none;}
   .nudge{display:flex;align-items:center;gap:18px;background:var(--ink);color:#fff;padding:20px 26px;margin-bottom:34px;flex-wrap:wrap;}
   .nudge .ntxt{display:flex;flex-direction:column;gap:4px;}
   .nudge .ntxt b{font-size:17px;font-weight:700;}
@@ -396,6 +399,7 @@
       <button class="navitem" data-view="pack"><span class="idx">04</span><span>对接包</span><span class="n" id="tabPack">—</span></button>
       <button class="navitem" data-view="ledger"><span class="idx">05</span><span>人脉台账</span><span class="n" id="tabLedger">—</span></button>
     </nav>
+    <button class="railcta" id="railCta">建立我的画像 →</button>
     <div class="railfoot">
       <b>2027 全年 · 9 座城市</b><br>
       展会时间取自各主办方官网，未公布的标「待公布」。
@@ -1388,13 +1392,17 @@ renderNudge();
 function renderNudge(){
   const box = document.getElementById('meNudge');
   const item = document.querySelector('[data-view="ledger"]');
+  const cta = document.getElementById('railCta');
   item.querySelector('.dot')?.remove();
 
   if(me.ready){
     box.innerHTML = '';
     box.style.display = 'none';
+    cta.classList.add('hide');
     return;
   }
+  cta.classList.remove('hide');
+  cta.onclick = () => switchView('ledger');
   box.style.display = 'block';
   box.innerHTML = `<div class="nudge">
     <div class="ntxt">
@@ -1413,6 +1421,7 @@ function renderNudge(){
 </script>
 </body>
 </html>
+
 
 
 
