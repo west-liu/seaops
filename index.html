@@ -371,6 +371,16 @@
   .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,14px);background:var(--ink);color:#fff;padding:13px 24px;border-radius:3px;font-size:14.5px;opacity:0;pointer-events:none;transition:all .2s;z-index:120;box-shadow:0 12px 40px rgba(0,0,0,.28);}
   .toast.on{opacity:1;transform:translate(-50%,0);}
 
+  .cset{padding:16px 18px;border-bottom:1px solid var(--line);background:#FBFAF6;}
+  .cset label{display:block;font-size:12px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;}
+  .cset input{width:100%;margin-top:6px;padding:9px 10px;border:1px solid var(--line);background:#fff;font-family:var(--mono);font-size:13px;}
+  .csetrow{display:flex;gap:8px;margin-top:9px;align-items:center;}
+  .csetrow select{flex:1;padding:8px;border:1px solid var(--line);background:#fff;font-size:13px;}
+  .csetrow button{padding:8px 12px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:13px;cursor:pointer;}
+  .csetrow button#dsClear{background:#fff;color:var(--ink);}
+  .csh{margin-top:9px;font-size:12px;line-height:1.7;color:var(--mut);}
+  .cst{font-size:11px;font-family:var(--mono);color:var(--mut);margin-left:auto;margin-right:6px;}
+
   .emptyday{padding:22px 0 26px 78px;font-size:15px;line-height:2;border-bottom:1px solid var(--line);}
   .dayblock.empty .dsum{color:var(--accent);}
 
@@ -546,7 +556,7 @@
       <div id="tokenBadge" style="font-size:12px;color:var(--faint);margin-bottom:10px"></div>
       <b>2027 全年 · 9 座城市</b><br>
       展会时间取自各主办方官网，未公布的标「待公布」。
-      <div class="railteam"><b>MUSHENZHEN</b>（队长）<br>SeaOps 观海算子</div>
+      <div class="railteam"><b>SeaOps</b> 观海算子<br>4 人小队 · 产品 / 工程 / AI</div>
     </div>
   </aside>
 
@@ -581,7 +591,6 @@
           </div>
           <div class="abcol">
             <span class="abl">团队 · SeaOps（观海算子）</span>
-            <span class="abv">MUSHENZHEN（队长）· 架构与前端交互</span>
             <span class="abv">West Liu · 增长与组织、渠道对接</span>
             <span class="abv">yixiang · 高级软件工程师</span>
             <span class="abv">朱依静 · 人工智能</span>
@@ -707,6 +716,19 @@
       <span class="cs">说人话就行：看什么、几天、给谁写话术</span>
     </div>
     <button class="x" id="chatClose">✕</button>
+    <button class="x" id="dsCfg" title="接入自己的大模型" style="font-size:15px">⚙</button>
+  </div>
+  <div class="cset" id="cset" hidden>
+    <label>DeepSeek API Key<input id="dsKey" type="password" placeholder="sk-..." autocomplete="off"></label>
+    <div class="csetrow">
+      <select id="dsModel">
+        <option value="deepseek-chat">deepseek-chat</option>
+        <option value="deepseek-reasoner">deepseek-reasoner</option>
+      </select>
+      <button id="dsSave">保存</button>
+      <button id="dsClear">清空</button>
+    </div>
+    <div class="csh">Key 只存在本机浏览器，不经过我们的服务器；填了就是真模型对话，不填走本地规则引擎。</div>
   </div>
   <div class="cbody" id="cbody"></div>
   <div class="cchips" id="cchips"></div>
@@ -777,6 +799,10 @@ const EVENTS = [
     venue:'深圳国际会展中心（宝安）', tags:['科技全品类','成果交易','机器人','低空经济'],
     scale:'5,000+ 参展主体', china:'家门口，地方政府补贴最多',
     live:true, official:'chtf.com' },
+  { id:'musz', name:'MU Shenzhen', city:'深圳', country:'中国', m:11, dates:'待公布',
+    venue:'深圳（场馆待补）', tags:['消费电子','智能制造','出海'],
+    scale:'展商名录补录中', china:'深圳本地站，与大湾区供应链同一小时生活圈，适合展前踩点',
+    live:false, official:'待补' },
   { id:'gitex', name:'GITEX Global 2027', city:'迪拜', country:'阿联酋', m:12, dates:'待公布',
     venue:'Dubai World Trade Centre / Expo City', tags:['科技','AI','政务','金融科技'],
     scale:'中东最大科技展', china:'中东市场入口，预算足、竞争少',
@@ -1722,13 +1748,66 @@ function chatSend(text){
   t.innerHTML = '<span class="av">AI</span><div class="bub"><div class="ctyping"><i></i><i></i><i></i></div></div>';
   document.getElementById('cbody').appendChild(t);
   document.getElementById('cbody').scrollTop = 99999;
-  setTimeout(() => {
+
+  function done(html, acts){
     const el = document.getElementById('typing');
     if(el) el.remove();
-    const r = chatReply(raw);
-    chatPush('ai', r.html, r.acts);
+    chatPush('ai', html, acts);
     chatChips();
+  }
+
+  if(AIC.key){
+    aiAsk(raw).then(o => {
+      if(o.plan){
+        const r = chatReply(o.plan);
+        done('<div>' + esc2(o.say) + '</div><div style="margin-top:8px;font-size:12px;color:var(--mut);font-family:var(--mono)">已执行：' + esc2(o.plan) + '</div>' , r.acts);
+        switchView('route');
+      } else {
+        done(esc2(o.say));
+      }
+    }).catch(err => {
+      const r = chatReply(raw);
+      done(r.html + '<div style="margin-top:8px;font-size:12px;color:var(--accent)">DeepSeek 调用失败（' + esc2(String(err.message || err)) + '），这次走本地规则。</div>', r.acts);
+    });
+    return;
+  }
+
+  setTimeout(() => {
+    const r = chatReply(raw);
+    done(r.html, r.acts);
   }, 420);
+}
+
+const AIC = {
+  get key(){ return localStorage.getItem('seaops_ds_key') || ''; },
+  get model(){ return localStorage.getItem('seaops_ds_model') || 'deepseek-chat'; }
+};
+function esc2(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+async function aiAsk(text){
+  const ev = EVENTS.find(e => e.id === state.event) || EVENTS[0];
+  const pool = shopList().slice(0, 40).map(s => s.cn + '(' + s.cat + (s.booth ? ' 展位' + s.booth : '') + ')').join('、');
+  const sys = '你是 SeaOps 出海作战地图的规划助手，服务中国硬件出海人群。'
+    + '当前展会：' + ev.name + '，' + ev.city + '，' + ev.dates + '，共 ' + conf().days.length + ' 天（' + conf().days.join('、') + '）。'
+    + '库里 ' + shopList().length + ' 家展商：' + pool + '。用户已选 ' + state.picked.size + ' 家。'
+    + '要求：中文口语，不客套，直接给结论，正文不超过 80 字，不用 Markdown。'
+    + '如果要调整行程，把用户诉求整理成一句规划指令放进 plan（例：排满4天 / 我想逛机器人，半天 / 只看已确认的 / 换一批）；不需要调整 plan 就给空字符串。'
+    + '只输出 JSON：{"say":"给用户看的话","plan":""}';
+  const r = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + AIC.key},
+    body: JSON.stringify({
+      model: AIC.model,
+      messages: [{role:'system', content:sys}, {role:'user', content:text}],
+      temperature: 0.4, max_tokens: 400,
+      response_format: {type:'json_object'}
+    })
+  });
+  if(!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 100));
+  const j = await r.json();
+  const raw = ((j.choices && j.choices[0] && j.choices[0].message.content) || '').trim();
+  let o; try{ o = JSON.parse(raw); }catch(e){ o = {say: raw, plan: ''}; }
+  return {say: o.say || raw || '（模型没返回内容）', plan: (o.plan || '').trim()};
 }
 
 function chatReply(text){
@@ -2456,6 +2535,28 @@ document.getElementById('chatFab').addEventListener('click', openChat);
 document.getElementById('chatClose').addEventListener('click', closeChat);
 document.getElementById('cgo').addEventListener('click', ()=>{ const i=document.getElementById('cinput'); chatSend(i.value); i.value=''; });
 document.getElementById('cinput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ chatSend(e.target.value); e.target.value=''; } });
+
+(function(){
+  const cfg = document.getElementById('dsCfg'), box = document.getElementById('cset');
+  const kIn = document.getElementById('dsKey'), mIn = document.getElementById('dsModel');
+  function paint(){
+    kIn.value = AIC.key; mIn.value = AIC.model;
+    const head = document.querySelector('.chat .chead .cs');
+    if(head) head.textContent = AIC.key ? ('已接入 ' + AIC.model + ' · 可以随便问') : '说人话就行：看什么、几天、给谁写话术（⚙ 可接入自己的 DeepSeek）';
+  }
+  cfg.addEventListener('click', () => { box.hidden = !box.hidden; if(!box.hidden) kIn.focus(); });
+  document.getElementById('dsSave').addEventListener('click', () => {
+    const k = kIn.value.trim();
+    if(!k){ box.hidden = false; return; }
+    localStorage.setItem('seaops_ds_key', k);
+    localStorage.setItem('seaops_ds_model', mIn.value);
+    box.hidden = true; paint(); toast('已接入 ' + mIn.value);
+  });
+  document.getElementById('dsClear').addEventListener('click', () => {
+    localStorage.removeItem('seaops_ds_key'); kIn.value = ''; paint(); toast('已切回本地规则引擎');
+  });
+  paint();
+})();
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeChat(); });
 document.getElementById('aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') aiPlan(e.target.value); });
 document.getElementById('abRoute').addEventListener('click',()=>switchView('route'));
