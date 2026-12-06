@@ -457,8 +457,11 @@
   .chatfab{position:fixed;right:26px;bottom:26px;z-index:80;background:var(--ink);color:#fff;border:0;border-radius:3px;padding:15px 20px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 12px 34px rgba(20,23,28,.26);display:flex;align-items:center;gap:10px;transition:bottom .18s;}
   .chatfab .d{width:8px;height:8px;border-radius:50%;background:#6BE08F;flex-shrink:0;}
   .chatfab:hover{background:#000;}
-  .chat{position:fixed;right:0;top:0;bottom:0;z-index:90;width:452px;max-width:100vw;background:var(--surface);border-left:1px solid var(--line2);z-index:70;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .24s ease;}
+  .chat{position:fixed;right:0;top:0;bottom:0;z-index:90;width:452px;max-width:100vw;background:var(--surface);border-left:1px solid var(--line2);z-index:100;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .24s ease;}
   .chat.on{transform:none;box-shadow:-24px 0 70px rgba(20,23,28,.14);}
+  .chat.on .cinput{padding-bottom:22px;background:var(--surface);}
+  body.chatopen .actionbar{z-index:60;}
+  body.chatopen .chatfab{opacity:0;pointer-events:none;}
   .chead{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 18px;border-bottom:1px solid var(--line);}
   .chead .cmark{width:34px;height:34px;border-radius:3px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;}
   .chead b{font-size:16px;display:block;line-height:1.4;}
@@ -1936,9 +1939,10 @@ function openChat(){
     chatPush('ai', `我是 SeaOps 的规划助手。当前是 <b>${conf().title}</b>，库里有 <b>${n} 家</b>中国展商。<br><br>你可以直接说人话：<br>· 「我想逛机器人，半天能走完」<br>· 「只看 LVCC 的，两小时」<br>· 「再加石头科技」<br>· 「生成逛展攻略」<br><br>我会边聊边改路线，不用你一个个勾。`, [{label:'我想逛机器人，半天', cmd:'我想逛机器人，半天能走完', solid:true}, {label:'储能和光伏，一天', cmd:'储能和光伏，一天'}]);
     chatChips();
   }
+  document.body.classList.add('chatopen');
   setTimeout(() => { const i = document.getElementById('cinput'); if(i) i.focus(); }, 260);
 }
-function closeChat(){ document.getElementById('chat').classList.remove('on'); }
+function closeChat(){ document.getElementById('chat').classList.remove('on'); document.body.classList.remove('chatopen'); }
 
 function renderFilters(){
   const cats = ['all',...new Set(shopList().map(s=>s.cat))];
