@@ -299,6 +299,18 @@
   .eline .el{flex-shrink:0;width:34px;color:var(--faint);font-size:12.5px;padding-top:2px;}
   .eline .mpill{margin-right:4px;}
 
+  /* ================= 画像向导 ================= */
+  .wizard{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);padding:30px 32px;}
+  .wstep{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);letter-spacing:2px;margin-bottom:12px;}
+  .wq{font-size:23px;font-weight:900;letter-spacing:-.3px;line-height:1.4;margin-bottom:8px;}
+  .whint{font-size:14.5px;color:var(--muted);margin-bottom:22px;line-height:1.75;}
+  .wopts{display:flex;flex-wrap:wrap;gap:9px;}
+  .wopt{appearance:none;cursor:pointer;font-family:inherit;font-size:15px;padding:10px 17px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:3px;min-height:44px;transition:all .15s;line-height:1.2;}
+  .wopt:hover{border-color:var(--ink);color:var(--ink);}
+  .wopt.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;}
+  .wfoot{display:flex;align-items:center;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line);}
+  .wfoot .spacer{margin-left:auto;}
+
   /* ================= 弹层 ================= */
   .mask{position:fixed;inset:0;background:rgba(20,23,28,.5);z-index:100;display:none;align-items:center;justify-content:center;padding:28px;overflow-y:auto;}
   .mask.on{display:flex;animation:fade .16s ease;}
@@ -442,12 +454,16 @@
       <div class="pagehead">
         <div class="eyebrow">名单 → 撮合</div>
         <h2>人脉台账</h2>
-        <p>公开展商库 + 你自己的名单，归并去重后看「谁该认识谁」。不依赖其他用户，一个人用也有结论。</p>
+        <p>先花 30 秒告诉我们你是谁、想拿什么、能给什么 —— 每个人的资源不一样，推出来的「该见谁」也不该一样。</p>
       </div>
       <div class="routetop" id="ledgerStats"></div>
       <div class="ledgersec">
-        <div class="lhead"><span class="ltitle">撮合建议</span><span class="lsub">按需求⇄供给的双向匹配度排序，同城与同馆加权</span></div>
+        <div class="lhead"><span class="ltitle" id="matchTitle">你的撮合</span><span class="lsub" id="matchSub">30 秒，四句话</span></div>
         <div class="matchgrid" id="matchList"></div>
+      </div>
+      <div class="ledgersec">
+        <div class="lhead"><span class="ltitle">你手上能牵的线</span><span class="lsub">他们彼此咬合却互不知道 —— 你是唯一知道的人</span></div>
+        <div class="matchgrid" id="introList"></div>
       </div>
       <div class="ledgersec">
         <div class="lhead"><span class="ltitle">归并记录</span><span class="lsub">同一家公司的不同写法先并成一条，否则名单永远是重复的</span></div>
@@ -642,9 +658,7 @@ const ENTITIES = [
   {id:'mm',name:'MediaMarkt 采购（欧洲零售）',city:'柏林',type:'渠道',booth:'',merged:1,
    need:['产能','合规认证'],offer:['欧洲渠道']},
   {id:'freevc',name:'峰瑞资本',city:'北京',type:'资本',booth:'',merged:1,
-   need:['技术','团队'],offer:['资本']},
-  {id:'media',name:'硅谷晚八点（你）',city:'深圳',type:'媒体',booth:'',merged:1,
-   need:['内容素材','企业案例'],offer:['内容曝光','北美渠道']}
+   need:['技术','团队'],offer:['资本']}
 ];
 
 const MERGES = [
@@ -954,27 +968,31 @@ function renderRoute(){
    ========================================================= */
 function buildMail(s){
   const booth = s.booth.includes('待') ? 'your booth' : `Booth ${s.booth}`;
-  return `Subject: Chinese tech media & community — 20 min at ${booth}, CES 2027
+  const known = me.ready;
+  const headline = known ? `Subject: ${me.role} — 20 min at ${booth}, CES 2027`
+                         : `Subject: 20 min at ${booth}, CES 2027`;
+  const intro = known
+    ? `I'm a ${me.role} based in ${me.city}, in town for CES 2027.`
+    : `I'm [your role] based in [your city], in town for CES 2027.`;
+  const offer = known
+    ? me.offer.slice(0,3).map(o=>`  · ${o}`).join('\n')
+    : `  · [what you can offer — fill this in]`;
+  return `${headline}
 
 Hi ${s.cn} team,
 
-I'm West Liu, founder of 硅谷晚八点 — a Chinese tech media &
-community with 3,000+ members (engineers, founders, investors).
+${intro}
 
-We'll be on the ground in Las Vegas, Jan 6–9, covering CES 2027.
 I'd like to request ${'<span class="v">'}20 minutes at ${booth}${'</span>'} to talk about
 ${'<span class="v">'}${s.cat}${'</span>'} and your overseas go-to-market.
 
-We can offer:
-  · a Chinese-language feature across our channels
-  · raw footage / photos from the booth, free to use
-  · an intro to our Shenzhen / Hong Kong hardware network
+What I can bring:
+${offer}
 
 Happy to work around your schedule — keynote morning works too.
 
 Best,
-West Liu
-硅谷晚八点 · Chinese Tech Media & Community`;
+${known ? `${me.role}, ${me.city}` : '[your name]'}`;
 }
 
 function renderPack(){
@@ -1026,12 +1044,46 @@ function toast(msg){
 }
 
 /* =========================================================
-   人脉台账
+   人脉台账 —— 你的画像 + 撮合
    ========================================================= */
+const ROLE_OPTS = ['媒体 / 内容','出海服务商','展商（有产品）','渠道 / 代理','资本','买家 / 采购','政府 / 园区'];
+const CITY_OPTS = ['深圳','广州','佛山','北京','上海','杭州','苏州','香港','台北','海外'];
+const RES_OPTS = ['北美渠道','欧洲渠道','中东渠道','国内渠道','产能','小单快反','工业设计','合规认证','内容曝光','企业案例','资本','供应链','本地售后','品牌联名','政策补贴','内容素材','技术','团队','电商代运营','场地','签证物流'];
+
+function loadMe(){
+  try{
+    const raw = localStorage.getItem('seaops_me');
+    if(raw){ const o = JSON.parse(raw); if(o && o.ready) return o; }
+  }catch(e){}
+  return {ready:false, role:'', city:'', need:[], offer:[]};
+}
+function saveMe(){ try{ localStorage.setItem('seaops_me', JSON.stringify(me)); }catch(e){} }
+
+const me = loadMe();
+let wiz = null;
+
 function inter(a,b){ return a.filter(x=>b.includes(x)); }
 
-function computeMatches(){
-  const pairs=[];
+/* 你 ⇄ 某一家的匹配 */
+function scoreMe(e){
+  const want = inter(me.need, e.offer);   // 我想找，他有
+  const give = inter(me.offer, e.need);   // 他要，我给得起
+  if(!want.length && !give.length) return null;
+  let s = want.length*34 + give.length*34;
+  if(me.city && e.city === me.city) s += 6;
+  if(e.booth) s += 4;
+  return {want, give, score: Math.min(99, s+8)};
+}
+
+function myMatches(){
+  return ENTITIES.map(e => { const r = scoreMe(e); return r ? {e, ...r} : null; })
+                 .filter(Boolean)
+                 .sort((a,b) => b.score - a.score);
+}
+
+/* 他们彼此之间的咬合 —— 你能在里面当中间人 */
+function pairMatches(){
+  const out = [];
   for(let i=0;i<ENTITIES.length;i++){
     for(let j=i+1;j<ENTITIES.length;j++){
       const A=ENTITIES[i], B=ENTITIES[j];
@@ -1040,79 +1092,215 @@ function computeMatches(){
       let s = ab.length*34 + ba.length*34;
       if(A.city===B.city) s+=6;
       if(A.booth && B.booth) s+=4;
-      pairs.push({A,B,ab,ba,score:Math.min(99,s+8)});
+      out.push({A,B,ab,ba,score:Math.min(99,s+8)});
     }
   }
-  return pairs.sort((x,y)=>y.score-x.score).slice(0,8);
+  return out.sort((x,y)=>y.score-x.score).slice(0,5);
 }
 
-function matchWhy(p){
-  const parts=[];
-  if(p.ab.length) parts.push(`<b>${p.A.name}</b> 想找「${p.ab.join('、')}」，<b>${p.B.name}</b> 手上正好有。`);
-  if(p.ba.length) parts.push(`反过来，<b>${p.B.name}</b> 要「${p.ba.join('、')}」，<b>${p.A.name}</b> 能给。`);
+function meWhy(m){
+  const parts = [];
+  if(m.want.length) parts.push(`<b>${m.e.name}</b> 手上有${m.want.map(x=>`「${x}」`).join('')}，正是你要找的。`);
+  if(m.give.length) parts.push(`${m.e.name} 在找${m.give.map(x=>`「${x}」`).join('')}，你正好给得起。`);
+  if(m.want.length && m.give.length) parts.push('双向都咬合 —— 这种不要发邮件，到了直接去展台等人。');
   return parts.join(' ');
 }
 
-function matchAction(p){
-  if(p.A.booth && p.B.booth) return `同场可直接约：${p.A.booth} ⇄ ${p.B.booth}，留 15 分钟，别超过半小时`;
-  if(p.A.city===p.B.city) return `同城，展后一周内线下见一次，成本最低`;
-  return `展后 48 小时内发引荐邮件，越晚越凉`;
+function meAction(m){
+  if(m.e.booth){
+    if(me.city === m.e.city) return `同城 + 有展位 ${m.e.booth}：展前一天约咖啡，比现场排队强`;
+    return `直接去展位 ${m.e.booth}，留 20 分钟，别超过半小时`;
+  }
+  return '没有展位号，先发邮件确认对方在不在场，再定时间';
 }
 
-function matchPitch(p){
-  return `Hi ${p.B.name} team,
+function mePitch(m){
+  const want = m.want[0] || 'the right partner';
+  const give = m.give[0] || m.e.need[0] || 'an intro';
+  return `Hi ${m.e.name} team,
 
-I'm connecting two sides of the same problem at CES 2027.
+I'm a ${me.role} based in ${me.city}, in town for CES 2027.
 
-${p.A.name} (${p.A.city}) is looking for ${p.ab[0]||''}.
-${p.B.name} (${p.B.city}) already has ${p.ba[0]||p.ab[0]||''} in place.
+I'm specifically looking for ${want}, and ${m.e.name} is the first name on my list.
+On my side I can offer ${give}.
 
-Would a 15-minute intro at ${p.B.booth||'the show'} on Jan 7 work?
-Happy to make the introduction either way.
+Would 20 minutes work${m.e.booth ? ' at '+m.e.booth : ''} on Jan 7?
 
-West Liu
-硅谷晚八点 · Chinese Tech Media & Community`;
+Best,
+[name]`;
 }
 
+/* ---------- 向导 ---------- */
+const WIZ_STEPS = [
+  {key:'role',  q:'先说说，你是谁？',        hint:'这一项决定后面给你推谁，选一个最接近的', multi:false, opts:ROLE_OPTS},
+  {key:'city',  q:'你主要在哪个城市？',      hint:'同城的人值得见一面，跨城的值得发一封邮件', multi:false, opts:CITY_OPTS},
+  {key:'need',  q:'去展会，你最想拿什么回来？', hint:'可多选。选得越具体，撮合越准', multi:true,  opts:RES_OPTS},
+  {key:'offer', q:'那你能给对方什么？',      hint:'可多选。这一栏空着，名单就只是通讯录', multi:true,  opts:RES_OPTS}
+];
+
+function startWiz(){
+  wiz = {
+    step: 0,
+    role: me.ready ? me.role : '',
+    city: me.ready ? me.city : '',
+    need: new Set(me.ready ? me.need : []),
+    offer: new Set(me.ready ? me.offer : [])
+  };
+  renderLedger();
+}
+
+function wizHTML(){
+  const s = WIZ_STEPS[wiz.step];
+  const cur = s.multi ? wiz[s.key] : new Set([wiz[s.key]]);
+  const total = WIZ_STEPS.length;
+  const picked = s.multi ? wiz[s.key].size : (wiz[s.key] ? 1 : 0);
+  const canNext = picked > 0;
+  const last = wiz.step === total - 1;
+
+  return `<div class="wizard">
+    <div class="wstep">你的画像 · ${wiz.step+1} / ${total}</div>
+    <div class="wq">${s.q}</div>
+    <div class="whint">${s.hint}</div>
+    <div class="wopts">
+      ${s.opts.map(o => `<button class="wopt ${cur.has(o)?'on':''}" data-w="${s.key}" data-v="${o}">${o}</button>`).join('')}
+    </div>
+    <div class="wfoot">
+      ${wiz.step>0 ? '<button class="btn ghost" id="wPrev">上一步</button>' : '<button class="btn ghost" id="wSkip">先用默认画像看</button>'}
+      <span class="spacer"></span>
+      <button class="btn primary" id="wNext" ${canNext?'':'disabled style="opacity:.4;cursor:not-allowed"'}>${last?'生成我的撮合 →':'继续'}</button>
+    </div>
+  </div>`;
+}
+
+function bindWiz(){
+  document.querySelectorAll('[data-w]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const k = b.dataset.w, v = b.dataset.v;
+      const s = WIZ_STEPS.find(x=>x.key===k);
+      if(s.multi){
+        if(wiz[k].has(v)) wiz[k].delete(v); else wiz[k].add(v);
+      } else {
+        wiz[k] = v;
+      }
+      renderLedger();
+    });
+  });
+  const prev = document.getElementById('wPrev');
+  if(prev) prev.addEventListener('click', ()=>{ wiz.step--; renderLedger(); });
+
+  const skip = document.getElementById('wSkip');
+  if(skip) skip.addEventListener('click', ()=>{
+    wiz.role = '出海服务商'; wiz.city = '深圳';
+    wiz.need = new Set(['北美渠道','内容曝光']);
+    wiz.offer = new Set(['内容曝光','企业案例']);
+    wiz.step = WIZ_STEPS.length;
+    finishWiz();
+  });
+
+  const next = document.getElementById('wNext');
+  if(next) next.addEventListener('click', ()=>{
+    if(wiz.step < WIZ_STEPS.length - 1){ wiz.step++; renderLedger(); }
+    else finishWiz();
+  });
+}
+
+function finishWiz(){
+  me.ready = true;
+  me.role = wiz.role || '出海服务商';
+  me.city = wiz.city || '深圳';
+  me.need = [...wiz.need];
+  me.offer = [...wiz.offer];
+  saveMe();
+  wiz = null;
+  renderLedger();
+  toast('画像已保存，撮合已按你的资源重算');
+}
+
+/* ---------- 渲染 ---------- */
 function renderLedger(){
-  const pairs = computeMatches();
   const rawCount = ENTITIES.reduce((s,e)=>s+e.merged,0);
-
   document.getElementById('tabLedger').textContent = ENTITIES.length + '';
+
+  const list = me.ready ? myMatches() : [];
+  const strong = list.filter(m=>m.score>=50).length;
+
   document.getElementById('ledgerStats').innerHTML = `
     <div class="stat hl"><div class="n">${ENTITIES.length}<small>个</small></div><div class="l">归并后主体</div></div>
     <div class="stat"><div class="n">${rawCount}<small>条</small></div><div class="l">原始记录</div></div>
     <div class="stat"><div class="n">${rawCount-ENTITIES.length}<small>条</small></div><div class="l">合并掉的重复</div></div>
-    <div class="stat"><div class="n">${pairs.length}<small>组</small></div><div class="l">可撮合配对</div></div>`;
+    <div class="stat"><div class="n">${me.ready ? strong : '—'}<small>${me.ready?'个':'待填'}</small></div><div class="l">值得你见的人</div></div>`;
 
-  document.getElementById('matchList').innerHTML = pairs.map((p,i)=>`
-    <div class="matchcard ${i===0?'top':''}">
+  const title = document.getElementById('matchTitle');
+  const sub = document.getElementById('matchSub');
+  const body = document.getElementById('matchList');
+
+  if(!me.ready && !wiz){
+    wiz = {step:0, role:'', city:'', need:new Set(), offer:new Set()};
+  }
+
+  if(wiz || !me.ready){
+    title.textContent = '你的画像';
+    sub.textContent = '30 秒，四句话。每个人的资源不一样，撮合结果也不该一样';
+    body.innerHTML = wizHTML();
+    bindWiz();
+  } else {
+    title.textContent = '你的撮合';
+    sub.textContent = `你的身份：${me.role} · ${me.city} ｜ 想找 ${me.need.length} 项，能给 ${me.offer.length} 项`;
+    if(!list.length){
+      body.innerHTML = `<div class="empty"><div class="big">∅</div><h3>这份名单里没有对上的人</h3><p>你想要的这些，他们都没有；他们想要的，你也没在给。要么换个展会，要么把画像改宽一点。</p><button class="btn primary editMe">改一下画像</button></div>`;
+    } else {
+      body.innerHTML = list.map((m,i)=>`
+        <div class="matchcard ${i===0?'top':''}">
+          <div class="mlayout">
+            <div class="mside">
+              <span class="mco">你</span>
+              <span class="mcity">${me.role} · ${me.city}</span>
+              <div class="mpills">${me.need.map(n=>`<span class="mpill need">想找 ${n}</span>`).join('')}</div>
+            </div>
+            <div class="mscore"><span class="sv">${m.score}</span><span class="sl">MATCH</span></div>
+            <div class="mside right">
+              <span class="mco">${m.e.name}</span>
+              <span class="mcity">${m.e.type} · ${m.e.city}${m.e.booth?' · '+m.e.booth:''}</span>
+              <div class="mpills">${m.e.offer.slice(0,3).map(n=>`<span class="mpill offer">能给 ${n}</span>`).join('')}</div>
+            </div>
+          </div>
+          <div class="mwhy">${meWhy(m)}</div>
+          <div class="mact">
+            <span class="mtime">→ ${meAction(m)}</span>
+            <button class="btn ghost" data-mp="${i}">看开口话术</button>
+            <button class="btn ghost editMe">改画像</button>
+          </div>
+          <div class="mergeq" data-mpbox="${i}">${mePitch(m)}</div>
+        </div>`).join('');
+      body.querySelectorAll('[data-mp]').forEach(b=>{
+        b.addEventListener('click',()=>{
+          document.querySelector(`[data-mpbox="${b.dataset.mp}"]`).classList.toggle('on');
+        });
+      });
+    }
+    document.querySelectorAll('.editMe').forEach(b=>b.addEventListener('click', startWiz));
+  }
+
+  /* 你手上能牵的线 */
+  const pairs = pairMatches();
+  document.getElementById('introList').innerHTML = pairs.map(p=>`
+    <div class="matchcard">
       <div class="mlayout">
         <div class="mside">
           <span class="mco">${p.A.name}</span>
           <span class="mcity">${p.A.city} · ${p.A.type}${p.A.booth?' · '+p.A.booth:''}</span>
-          <div class="mpills">${p.A.need.map(n=>`<span class="mpill need">想找 ${n}</span>`).join('')}</div>
+          <div class="mpills">${p.A.need.slice(0,2).map(n=>`<span class="mpill need">想找 ${n}</span>`).join('')}</div>
         </div>
         <div class="mscore"><span class="sv">${p.score}</span><span class="sl">MATCH</span></div>
         <div class="mside right">
           <span class="mco">${p.B.name}</span>
           <span class="mcity">${p.B.type} · ${p.B.city}${p.B.booth?' · '+p.B.booth:''}</span>
-          <div class="mpills">${p.B.offer.map(n=>`<span class="mpill offer">能给 ${n}</span>`).join('')}</div>
+          <div class="mpills">${p.B.offer.slice(0,2).map(n=>`<span class="mpill offer">能给 ${n}</span>`).join('')}</div>
         </div>
       </div>
-      <div class="mwhy">${matchWhy(p)}</div>
-      <div class="mact">
-        <span class="mtime">→ ${matchAction(p)}</span>
-        <button class="btn ghost" data-mq="${i}">看引荐话术</button>
-      </div>
-      <div class="mergeq" data-mqbox="${i}">${matchPitch(p)}</div>
+      <div class="mwhy">${p.A.name} 要${p.ab.length?`「${p.ab.join('、')}」`:''}，${p.B.name} 有；${p.B.name} 要${p.ba.length?`「${p.ba.join('、')}」`:''}，${p.A.name} 能给。<b>你是唯一知道这件事的人。</b></div>
+      <div class="mact"><span class="mtime">→ 各介绍一句，两边都会记你一个人情</span></div>
     </div>`).join('');
-
-  document.querySelectorAll('[data-mq]').forEach(b=>{
-    b.addEventListener('click',()=>{
-      document.querySelector(`[data-mqbox="${b.dataset.mq}"]`).classList.toggle('on');
-    });
-  });
 
   document.getElementById('mergeList').innerHTML = MERGES.map(m=>`
     <div class="mergeitem">
@@ -1121,7 +1309,16 @@ function renderLedger(){
       <div class="mkey">匹配依据：${m.key}</div>
     </div>`).join('');
 
-  document.getElementById('entList').innerHTML = ENTITIES.map(e=>`
+  const meCard = me.ready ? `
+    <div class="entcard" style="border-left:4px solid var(--accent)">
+      <div class="etop"><span class="ename">你</span><span class="etype">${me.role}</span>
+        <span style="margin-left:auto;font-size:12.5px;color:var(--accent);cursor:pointer" id="editMe2">改画像</span></div>
+      <span class="ecity">${me.city} · 这是你，不是某个具体的人</span>
+      <div class="eline"><span class="el">想要</span><span>${me.need.map(n=>`<span class="mpill need">${n}</span>`).join('')}</span></div>
+      <div class="eline"><span class="el">能给</span><span>${me.offer.map(n=>`<span class="mpill offer">${n}</span>`).join('')}</span></div>
+    </div>` : '';
+
+  document.getElementById('entList').innerHTML = meCard + ENTITIES.map(e=>`
     <div class="entcard">
       <div class="etop">
         <span class="ename">${e.name}</span>
@@ -1132,6 +1329,9 @@ function renderLedger(){
       <div class="eline"><span class="el">想要</span><span>${e.need.map(n=>`<span class="mpill need">${n}</span>`).join('')}</span></div>
       <div class="eline"><span class="el">能给</span><span>${e.offer.map(n=>`<span class="mpill offer">${n}</span>`).join('')}</span></div>
     </div>`).join('');
+
+  const e2 = document.getElementById('editMe2');
+  if(e2) e2.addEventListener('click', startWiz);
 }
 
 /* =========================================================
@@ -1176,3 +1376,5 @@ renderAll();
 </script>
 </body>
 </html>
+
+
