@@ -1399,6 +1399,20 @@ function resolvePicks(p, off){
   return {pool, chosen: pool.slice(o, o + n)};
 }
 
+function focusOf(raw, p){
+  const kws = [['机器人', /机器人|具身|人形|灵巧手/], ['智能家居', /家居|清洁|扫地|家电/], ['储能光伏', /储能|光伏|电源|充电/], ['智能出行', /出行|车|EV|两轮/], ['XR 与影像', /XR|AR|VR|影像|相机/], ['消费电子', /消费电子|音频|配件/]];
+  const hit = kws.find(x => x[1].test(raw));
+  if(hit) return hit[0];
+  if(p && p.concepts && p.concepts.length) return p.concepts.map(c => c.k[0]).join(' + ');
+  return '';
+}
+
+function sideOf(role){
+  if(/展商|产品|制造|品牌方/.test(role || '')) return '卖家';
+  if(/买家|采购|渠道|代理/.test(role || '')) return '买家';
+  return '';
+}
+
 function aiPlan(text){
   const raw = (text || '').trim();
   if(!raw) return;
@@ -1411,6 +1425,7 @@ function aiPlan(text){
     return;
   }
   state.picked = new Set(chosen.map(s => s.id));
+  state.focus = focusOf(raw, p);
   state.perDay = p.days ? Math.ceil(chosen.length / p.days) : 0;
   state.receipt = `你说：<b>${raw}</b> ｜ 我理解成：${p.concepts.length ? p.concepts.map(c => c.k[0]).join(' + ') : '不限品类'} · ${p.timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`;
   renderAll(); switchView('route');
@@ -1542,18 +1557,23 @@ function buildGuideMd(dayIdx){
   const total = daysArr.length;
   const single = (dayIdx !== null && dayIdx !== undefined);
   const usedDays = daysArr.filter(d => d.length).length;
-  const who = me.ready ? `${me.city} 的${me.role}` : '中国出海从业者';
+  const sd = me.ready ? sideOf(me.role) : '';
+  const whoSelf = me.ready ? `${me.city}的${me.role.replace(/\s*\/\s*/g, '·')}` : '中国出海从业者';
+  const sideLine = sd === '买家' ? '（买家视角；卖家反着看 —— 这些人就是你在展台上要守的点。）'
+    : (sd === '卖家' ? '（卖家视角；买家反着看 —— 这些展台就是你该去问价、比参数的点。）'
+    : (me.ready ? '（' + me.role + ' 视角）' : ''));
+  const focus = state.focus || '';
   const dayTitle = d => `${dayLabel(d)} Day ${d+1}`;
 
   const L = [];
   if(single){
-    L.push(`# ${ev.title} Day ${dayIdx+1}（${conf().days[dayIdx] || ''}）：这天怎么走`);
+    L.push(`# ${ev.title} Day ${dayIdx+1}（${conf().days[dayIdx] || ''}）：${focus ? focus + '先看，' : ''}这天怎么走`);
     L.push('');
-    L.push(`> 系列第 ${dayIdx+1} 篇 / 共 ${total} 篇。一位${who}的实地路线，展位取自官方名录。`);
+    L.push(`> 系列第 ${dayIdx+1} 篇 / 共 ${total} 篇。一位${whoSelf}${focus ? '，这次重点看' + focus : ''}的实地路线${sideLine}展位取自官方名录。`);
   } else {
-    L.push(`# ${ev.title} ${total} 天逛展全攻略：${items.length} 家中国展商怎么排`);
+    L.push(`# ${ev.title} ${total} 天：${focus ? focus + '先行 · ' : ''}${items.length} 家中国展商怎么排`);
     L.push('');
-    L.push(`> 一位${who}的实地路线。展位取自官方名录，路线按展馆动线排过，话术可以直接抄。`);
+    L.push(`> 一位${whoSelf}${focus ? '，这次重点看' + focus : ''}的实地路线${sideLine}展位取自官方名录，路线按展馆动线排过，话术可以直接抄。`);
   }
   L.push('');
 
@@ -1709,7 +1729,7 @@ function renderGuide(){
   box.innerHTML = `<div class="guide">
     ${tabs}
     <div class="gtitle">${gTitle}</div>
-    <div class="gmeta">DRAFT · 约 ${words} 字 · ${cur==='all' ? '合辑：' + total + ' 篇拼在一起' : '单篇 · 可直接发一条知乎文章'}</div>
+    <div class="gmeta">DRAFT · ${me.ready ? (sideOf(me.role) || '从业者') + '视角' : '从业者视角'}${state.focus ? ' · 重点 ' + state.focus : ''} · 约 ${words} 字 · ${cur==='all' ? '合辑：' + total + ' 篇拼在一起' : '单篇 · 可直接发一条知乎文章'}</div>
     <div class="gtitlebar">
       <span class="gtl">知乎标题</span>
       <span class="gtt" id="gTitleText">${gTitle}</span>
@@ -2019,6 +2039,7 @@ function chatReply(text){
       return {html:'这一类已经翻到底了。要不要换个关键词，或者切到另一个展会？', acts:[{label:'换展会', cmd:'高交会有什么'}]};
     }
     state.picked = new Set(chosen.map(s => s.id));
+    state.focus = focusOf(raw, ctx.p);
     state.perDay = ctx.p.days ? Math.ceil(chosen.length / ctx.p.days) : 0;
     state.chat.ctx = {p:ctx.p, off:off, n:ctx.n, poolIds:pool.map(s=>s.id)};
     renderAll(); switchView('route');
@@ -2060,6 +2081,7 @@ function chatReply(text){
     return {html:`这个组合下 ${ev.title} 里没有匹配的人。要么放宽条件，要么切到另一个展会看看。<br><br>现在有数据的是 CES 2027 和高交会第 29 届。`, acts:[{label:'高交会有什么', cmd:'高交会有什么'}, {label:'全部给我看', cmd:'全部', solid:true}]};
   }
   state.picked = new Set(chosen.map(s => s.id));
+  state.focus = focusOf(raw, p);
   state.perDay = p.days ? Math.ceil(chosen.length / p.days) : 0;
   state.chat.ctx = {p:p, off:0, n:p.n || 4, poolIds:pool.map(s=>s.id)};
   renderAll(); switchView('route');
@@ -2556,7 +2578,8 @@ function renderLedger(){
     bindWiz();
   } else {
     title.textContent = '你的撮合';
-    sub.textContent = `你的身份：${me.role} · ${me.city} ｜ 想找 ${me.need.length} 项，能给 ${me.offer.length} 项`;
+    const sd2 = sideOf(me.role);
+    sub.textContent = `你的身份：${me.role}${sd2 ? '（' + sd2 + '）' : ''} · ${me.city} ｜ 想找 ${me.need.length} 项，能给 ${me.offer.length} 项`;
     if(!list.length){
       body.innerHTML = `<div class="empty"><div class="big">∅</div><h3>这份名单里没有对上的人</h3><p>你想要的这些，他们都没有；他们想要的，你也没在给。要么换个展会，要么把画像改宽一点。</p><button class="btn primary editMe">改一下画像</button></div>`;
     } else {
