@@ -237,6 +237,8 @@
   .mailbody::-webkit-scrollbar{width:8px;}
   .mailbody::-webkit-scrollbar-thumb{background:var(--line2);}
   .mailbody .v{color:var(--teal);font-weight:500;}
+  .saybox{margin:0 22px 16px;padding:16px 18px;background:var(--accent-soft);border-left:3px solid var(--accent);font-size:13.5px;line-height:1.9;color:var(--ink2);}
+  .packfoot{padding:0 22px 18px;}
 
   .orgsec{margin-top:52px;}
   .orgsec h3{font-size:22px;font-weight:900;margin-bottom:8px;}
@@ -1011,6 +1013,7 @@ const state = {
   event:'ces', receipt:null,
   agenda:new Set(), perDay:0,
   chat:{msgs:[], ctx:null, opened:false},
+  chatLog:[],
   tokens:0
 };
 
@@ -1589,9 +1592,21 @@ function buildGuideMd(dayIdx){
   }
   L.push('');
 
+  // ---------- 你的原话（对话沉淀） ----------
+  const said = (state.chatLog || []).slice(-4);
+  if(said.length || me.need.length || me.offer.length){
+    L.push('## 这份攻略是照着你的话写的');
+    L.push('');
+    if(said.length) said.forEach(t => L.push(`- 「${t}」`));
+    if(me.need.length)  L.push(`- 想找：${me.need.join('、')}`);
+    if(me.offer.length) L.push(`- 能给：${me.offer.join('、')}`);
+    L.push('');
+    L.push('上面的路线和下面的展台话术，都是从这几句里拆出来的 —— 再说一句就能重排。');
+    L.push('');
+  }
+
   // ---------- 结论 ----------
-  L.push('## 先说结论');
-  L.push('');
+  L.push('## 先说结论');  L.push('');
   const first = items[0];
   if(single){
     const list = daysArr[dayIdx] || [];
@@ -1876,25 +1891,86 @@ function handleMe(txt){
     for(const [re, v] of map){ if(re.test(txt)){ hit = v; break; } }
   }
   if(!hit && !/画像|我是谁|我的身份|我是什么|卖家还是买家/.test(txt)) return null;
-  const acts = [{label:'补城市与资源', cmd:'@wiz'}];
+  const acts = [{label:'AI 帮我补完（城市 / 想找 / 能给）', cmd:'@fill'}];
   if(!hit){
     return {html:'<div>' + esc2(me.ready ? '你现在是这样：' : '你可以先这么定：') + '</div>'
       + '<div style="margin-top:6px;font-size:16px;font-weight:700">' + esc2(meLine()) + '</div>'
       + meExtraHtml()
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">想改就直接说「我是卖家」或「我是买家」，攻略标题和导语会跟着改。</div>', acts};
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">想改就说「我是卖家 / 我是买家」，要补城市和资源点下面，我一句句问你。</div>', acts};
   }
   me.side = hit; me.ready = true;
   const c = txt.match(/深圳|广州|佛山|北京|上海|杭州|苏州|香港|台北/);
   if(c) me.city = c[0];
   saveMe();
+  if(!me.city){
+    return {html:'<div>记下了：<b>' + esc2(meLine()) + '</b>。你从哪座城市出发？</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">城市只影响文案（攻略开头写「一位 XX 的卖家」）。选完我接着问你最想拿到什么。</div>',
+      acts:['深圳','广州','上海','北京'].map(x => ({label:x, cmd:'@city:' + x})).concat([{label:'先不填，继续', cmd:'@city:未填', solid:false}])};
+  }
+  setTimeout(() => fillNeedAsk(), 400);
   return {html:'<div>记下了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
-    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">攻略标题、导语、对接视角都按这个走。要补想找 / 能给就点下面。</div>', acts};
+    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接着问：这趟你最想拿到什么。</div>', acts};
+}
+
+function fillCityAsk(){
+  chatPush('ai', '<div>先定城市：你从哪出发？</div>',
+    ['深圳','广州','上海','北京'].map(c => ({label:c, cmd:'@city:' + c})));
+  chatChips();
+}
+function fillNeedAsk(){
+  const opts = ['北美渠道','欧洲渠道','中东渠道','产能','小单快反','合规认证','内容曝光','资本'];
+  const left = opts.filter(o => me.need.indexOf(o) < 0);
+  chatPush('ai', '<div>这趟你最想拿到什么？<span style="color:var(--mut)">（可多选）</span></div>'
+    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">已选：' + (me.need.length ? me.need.join('、') : '还没选') + '</div>',
+    left.map(o => ({label:'+ ' + o, cmd:'@need:' + o}))
+      .concat([{label:'就这些 → 下一步', cmd:'@needDone', solid:true}]));
+  chatChips();
+}
+function fillOfferAsk(){
+  const opts = ['产能','工业设计','技术','供应链','品牌联名','企业案例','电商代运营','本地售后'];
+  const left = opts.filter(o => me.offer.indexOf(o) < 0);
+  chatPush('ai', '<div>那你能给对方什么？<span style="color:var(--mut)">（可多选，决定撮合分和话术）</span></div>'
+    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">已选：' + (me.offer.length ? me.offer.join('、') : '还没选') + '</div>',
+    left.map(o => ({label:'+ ' + o, cmd:'@offer:' + o}))
+      .concat([{label:'就这些，看结果', cmd:'@offerDone', solid:true}]));
+  chatChips();
+}
+function fillStart(){
+  if(!me.side){
+    chatPush('ai', '<div>先一句话：这趟你是卖家还是买家？</div>',
+      [{label:'我是卖家', cmd:'我是卖家', solid:true}, {label:'我是买家', cmd:'我是买家'}]);
+    chatChips(); return;
+  }
+  if(!me.city){ fillCityAsk(); return; }
+  fillNeedAsk();
 }
 
 function chatSend(text){
   const raw = (text || '').trim();
   if(!raw) return;
   if(raw === '@wiz'){ startWiz(); return; }
+  if(raw === '@fill'){ fillStart(); return; }
+  if(raw.indexOf('@city:') === 0){
+    me.city = raw.slice(6); me.ready = true; saveMe(); chatPush('me', me.city); fillNeedAsk(); return;
+  }
+  if(raw.indexOf('@need:') === 0){
+    const v = raw.slice(6); if(me.need.indexOf(v) < 0) me.need.push(v);
+    me.ready = true; saveMe(); chatPush('me', v); fillNeedAsk(); return;
+  }
+  if(raw === '@needDone'){ chatPush('me', '就这些'); fillOfferAsk(); return; }
+  if(raw.indexOf('@offer:') === 0){
+    const v = raw.slice(7); if(me.offer.indexOf(v) < 0) me.offer.push(v);
+    me.ready = true; saveMe(); chatPush('me', v); fillOfferAsk(); return;
+  }
+  if(raw === '@offerDone'){
+    chatPush('me', '看结果');
+    saveMe(); renderAll(); renderNudge();
+    chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">台账的撮合分、对接包的话术、攻略的开头现在都按这个算。可以直接说「排满 4 天」或「生成攻略」。</div>',
+      [{label:'看我的路线', cmd:'排满 4 天', solid:true}, {label:'生成攻略', cmd:'生成逛展攻略'}]);
+    chatChips(); return;
+  }
+  if(!/^@/.test(raw) && raw.length > 1) state.chatLog.push(raw.length > 60 ? raw.slice(0,60) + '…' : raw);
   chatPush('me', raw);
   const t = document.createElement('div');
   t.className = 'msg ai'; t.id = 'typing';
@@ -2378,20 +2454,23 @@ function renderRoute(){
 function buildMail(s){
   const booth = s.booth.includes('待') ? 'your booth' : `Booth ${s.booth}`;
   const known = me.ready;
-  const headline = known ? `Subject: ${me.role} — 20 min at ${booth}, ${conf().title}`
+  const roleTxt = (me.side || me.role || '').replace(/（.*?）/g, '') || '[your role]';
+  const headline = known || me.side ? `Subject: ${roleTxt}${me.city ? ' from ' + me.city : ''} — 20 min at ${booth}, ${conf().title}`
                          : `Subject: 20 min at ${booth}, ${conf().title}`;
-  const intro = known
-    ? `I'm a ${me.role} based in ${me.city}, in town for ${conf().title}.`
+  const intro = (known || me.side)
+    ? `I'm a ${roleTxt}${me.city ? ' based in ' + me.city : ''}, in town for ${conf().title}.`
     : `I'm [your role] based in [your city], in town for ${conf().title}.`;
-  const offer = known
+  const offer = me.offer.length
     ? me.offer.slice(0,3).map(o=>`  · ${o}`).join('\n')
     : `  · [what you can offer — fill this in]`;
+  const lastSaid = (state.chatLog || []).slice(-1)[0];
+  const ctxLine = lastSaid ? `\nWhat I'm after (from my own planning notes): ${lastSaid}\n` : '';
   return `${headline}
 
 Hi ${s.cn} team,
 
 ${intro}
-
+${ctxLine}
 I'd like to request ${'<span class="v">'}20 minutes at ${booth}${'</span>'} to talk about
 ${'<span class="v">'}${s.cat}${'</span>'} and your overseas go-to-market.
 
@@ -2401,7 +2480,15 @@ ${offer}
 Happy to work around your schedule — keynote morning works too.
 
 Best,
-${known ? `${me.role}, ${me.city}` : '[your name]'}`;
+${(me.role || me.side) ? `${roleTxt}${me.city ? ', ' + me.city : ''}` : '[your name]'}`;
+}
+
+function buildSay(s){
+  const roleTxt = (me.side || me.role || '买家').replace(/（.*?）/g, '');
+  const want = me.need.length ? me.need.slice(0,2).join('、') : '本地渠道与合规资源';
+  const give = me.offer.length ? me.offer.slice(0,2).join('、') : '中国供应链与产品定义能力';
+  const booth = s.booth && !/待/.test(s.booth) ? '（' + s.booth + '）' : '';
+  return `【展台开场 30 秒】\n我是${me.city || '中国'}过来的${roleTxt}，这次专门看${s.cat}。我们手上有${give}，想找${want} —— 你们这边现在最卡的是哪一环？\n\n【微信第一条】\n${s.cn} 的朋友你好，刚在 CES ${booth} 看了你们的${s.cat}，我们做${give}，展后把资料发你，方便加个微信？\n\n【会后跟进 48 小时】\n把当场聊到的那个具体问题写进标题（不要写"合作"），附 1 张现场图 + 1 页产品图。`;
 }
 
 function renderPack(){
@@ -2420,7 +2507,17 @@ function renderPack(){
           <button class="btn ghost" data-copy="${s.id}">复制邮件</button>
         </div>
         <div class="mailbody" data-mail="${s.id}">${buildMail(s)}</div>
+        <div class="saybox" data-say="${s.id}">${buildSay(s).replace(/\n/g,'<br>')}</div>
+        <div class="packfoot"><button class="btn ghost" data-copysay="${s.id}">复制中文话术</button></div>
       </div>`).join('')+'</div>';
+    body.querySelectorAll('[data-copysay]').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const txt = document.querySelector(`[data-say="${b.dataset.copysay}"]`).innerText;
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(()=>toast('话术已复制，展台上照着念'),()=>fallbackCopy(txt));
+        } else fallbackCopy(txt);
+      });
+    });
     body.querySelectorAll('[data-copy]').forEach(b=>{
       b.addEventListener('click',()=>{
         const txt=document.querySelector(`[data-mail="${b.dataset.copy}"]`).innerText;
