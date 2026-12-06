@@ -1,19 +1,30 @@
-# 出海作战地图 —— nginx 静态托管示例
-# 只挂在子路径 /goglobal/，不占用站点根路径
-
+# Publish only index.html and images/ in /var/www/seaops/.
 server {
     listen 80;
-    server_name your-domain.com;
+    server_name example.com;
+    return 301 https://example.com$request_uri;
+}
 
-    # 根路径不接管
-    location = / {
-        default_type text/plain;
-        return 404 "not found";
+server {
+    listen 443 ssl;
+    server_name example.com;
+    ssl_certificate /path/to/fullchain.pem;
+    ssl_certificate_key /path/to/privkey.pem;
+
+    location = /seaops {
+        return 308 /seaops/;
     }
 
-    location /goglobal/ {
-        alias /var/www/goglobal/;
+    location ^~ /seaops/auth/ {
+        # The OAuth callback query contains a one-time authorization code.
+        access_log off;
+        error_log /dev/null;
+        # Preserve /seaops/auth/ in the upstream request path.
+        proxy_pass http://127.0.0.1:3000;
+    }
+
+    location /seaops/ {
+        alias /var/www/seaops/;
         index index.html;
-        try_files $uri $uri/ /goglobal/index.html;
     }
 }
