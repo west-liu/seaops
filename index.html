@@ -320,6 +320,7 @@
   .railcta{appearance:none;cursor:pointer;font-family:inherit;border:0;background:var(--accent);color:#fff;font-size:15px;font-weight:700;padding:14px 16px;border-radius:3px;text-align:left;letter-spacing:.3px;}
   .railcta:hover{background:#A33A0C;}
   .railcta.hide{display:none;}
+  .railrail{position:sticky;bottom:0;padding:10px 0 6px;background:linear-gradient(180deg,rgba(245,243,238,0),var(--bg) 34%);z-index:6;}
   .nudge{display:flex;align-items:center;gap:18px;background:var(--ink);color:#fff;padding:20px 26px;margin-bottom:34px;flex-wrap:wrap;}
   .nudge .ntxt{display:flex;flex-direction:column;gap:4px;}
   .nudge .ntxt b{font-size:17px;font-weight:700;}
@@ -569,7 +570,7 @@
       <button class="navitem" data-view="ledger"><span class="idx">05</span><span>人脉台账</span><span class="n" id="tabLedger">—</span></button>
       <button class="navitem" data-view="guide"><span class="idx">06</span><span>逛展攻略</span><span class="n" id="tabGuide">—</span></button>
     </nav>
-    <button class="railcta" id="railCta">建立我的画像 →</button>
+    <div class="railrail"><button class="railcta" id="railCta">建立我的画像 →</button></div>
     <div class="railfoot">
       <div id="tokenBadge" style="font-size:12px;color:var(--faint);margin-bottom:10px"></div>
       <b id="footMeta">2027 全年 · 10 座城市</b><br>
@@ -1563,21 +1564,22 @@ function buildGuideMd(dayIdx){
   const single = (dayIdx !== null && dayIdx !== undefined);
   const usedDays = daysArr.filter(d => d.length).length;
   const sd = me.ready ? sideOf(me.role) : '';
-  const whoSelf = me.ready ? `${me.city}的${me.role.replace(/\s*\/\s*/g, '·')}` : '中国出海从业者';
+  const whoSelf = me.ready ? (me.role ? `${me.city}的${me.role.replace(/\s*\/\s*/g, '·')}` : `${me.city}${sd || '出海从业者'}`) : '中国出海从业者';
   const sideLine = sd === '买卖两头' ? '（买卖两头视角；展台上又守又攻。）'
     : sd === '买家' ? '（买家视角；卖家反着看 —— 这些人就是你在展台上要守的点。）'
     : (sd === '卖家' ? '（卖家视角；买家反着看 —— 这些展台就是你该去问价、比参数的点。）'
     : (me.ready ? '（' + me.role + ' 视角）' : ''));
   const focus = state.focus || '';
+  const sideWord = sd === '买卖两头' ? '买卖两头' : (sd || '');
   const dayTitle = d => `${dayLabel(d)} Day ${d+1}`;
 
   const L = [];
   if(single){
-    L.push(`# ${ev.title} Day ${dayIdx+1}（${conf().days[dayIdx] || ''}）：${focus ? focus + '先看，' : ''}这天怎么走`);
+    L.push(`# ${ev.title} Day ${dayIdx+1}（${conf().days[dayIdx] || ''}）：${sideWord ? sideWord + '视角 · ' : ''}${focus ? focus + '先看，' : ''}这天怎么走`);
     L.push('');
     L.push(`> 系列第 ${dayIdx+1} 篇 / 共 ${total} 篇。一位${whoSelf}${focus ? '，这次重点看' + focus : ''}的实地路线${sideLine}展位取自官方名录。`);
   } else {
-    L.push(`# ${ev.title} ${total} 天：${focus ? focus + '先行 · ' : ''}${items.length} 家中国展商怎么排`);
+    L.push(`# ${ev.title} ${total} 天：${sideWord ? sideWord + '视角 · ' : ''}${focus ? focus + '先行 · ' : ''}${items.length} 家中国展商怎么排`);
     L.push('');
     L.push(`> 一位${whoSelf}${focus ? '，这次重点看' + focus : ''}的实地路线${sideLine}展位取自官方名录，路线按展馆动线排过，话术可以直接抄。`);
   }
@@ -1846,15 +1848,58 @@ function chatChips(){
   box.querySelectorAll('[data-chip]').forEach(b => b.addEventListener('click', () => chatSend(b.dataset.chip)));
 }
 
+/* ---- 对话里直接问 / 改画像 ---- */
+function meLine(){
+  if(!me.ready && !me.role && !me.side) return '还没建画像（姓名、城市、卖家还是买家都没定）';
+  return '你是 ' + [me.city || '', me.side || me.role || ''].filter(Boolean).join(' · ');
+}
+function meExtraHtml(){
+  const p = [];
+  if(me.need && me.need.length)  p.push('想找：' + me.need.join('、'));
+  if(me.offer && me.offer.length) p.push('能给：' + me.offer.join('、'));
+  return p.length ? '<div style="margin-top:6px;font-size:13px;color:var(--mut)">' + p.join(' ｜ ') + '</div>' : '';
+}
+function handleMe(txt){
+  const asking = /画像|我是谁|我的身份|我是什么|卖家还是买家/.test(txt) || /还是/.test(txt);
+  let hit = null;
+  if(!asking){
+    const map = [
+      [/我是卖家|改成卖家|设为卖家|当卖家|我是参展方|我去卖/, '卖家（我方有产品 / 参展）'],
+      [/我是买家|改成买家|设为买家|当买家|我来采购|我去买/, '买家（我方采购 / 找渠道）'],
+      [/两样都是|既卖也买|又卖又买/, '两样都是'],
+      [/先看看|只是看看/, '先看看']
+    ];
+    for(const [re, v] of map){ if(re.test(txt)){ hit = v; break; } }
+  }
+  if(!hit && !/画像|我是谁|我的身份|我是什么|卖家还是买家/.test(txt)) return null;
+  const acts = [{label:'补城市与资源', cmd:'@wiz'}];
+  if(!hit){
+    return {html:'<div>' + esc2(me.ready ? '你现在是这样：' : '你可以先这么定：') + '</div>'
+      + '<div style="margin-top:6px;font-size:16px;font-weight:700">' + esc2(meLine()) + '</div>'
+      + meExtraHtml()
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">想改就直接说「我是卖家」或「我是买家」，攻略标题和导语会跟着改。</div>', acts};
+  }
+  me.side = hit; me.ready = true;
+  const c = txt.match(/深圳|广州|佛山|北京|上海|杭州|苏州|香港|台北/);
+  if(c) me.city = c[0];
+  saveMe();
+  return {html:'<div>记下了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
+    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">攻略标题、导语、对接视角都按这个走。要补想找 / 能给就点下面。</div>', acts};
+}
+
 function chatSend(text){
   const raw = (text || '').trim();
   if(!raw) return;
+  if(raw === '@wiz'){ startWiz(); return; }
   chatPush('me', raw);
   const t = document.createElement('div');
   t.className = 'msg ai'; t.id = 'typing';
   t.innerHTML = '<span class="av">AI</span><div class="bub"><div class="ctyping"><i></i><i></i><i></i></div></div>';
   document.getElementById('cbody').appendChild(t);
   document.getElementById('cbody').scrollTop = 99999;
+
+  const mh = handleMe(raw);
+  if(mh){ setTimeout(() => { const el = document.getElementById('typing'); if(el) el.remove(); chatPush('ai', mh.html, mh.acts); chatChips(); }, 280); return; }
 
   function done(html, acts){
     const el = document.getElementById('typing');
@@ -1898,6 +1943,7 @@ async function aiAsk(text){
     + '当前展会：' + ev.name + '，' + ev.city + '，' + ev.dates + '，共 ' + conf().days.length + ' 天（' + conf().days.join('、') + '）。'
     + '库里 ' + shopList().length + ' 家展商：' + pool + '。用户已选 ' + state.picked.size + ' 家。'
     + '要求：中文口语，不客套，直接给结论，正文不超过 80 字，不用 Markdown。'
+    + '用户画像：' + meLine() + (me.need && me.need.length ? '；想找 ' + me.need.join('、') : '') + (me.offer && me.offer.length ? '；能给 ' + me.offer.join('、') : '') + '。'
     + '如果用户问某天/某几天逛什么而那天没排满，plan 直接给「排满' + conf().days.length + '天」，不要说空话。'
     + '如果要调整行程，把用户诉求整理成一句规划指令放进 plan（例：排满4天 / 我想逛机器人，半天 / 只看已确认的 / 换一批）；不需要调整 plan 就给空字符串。'
     + '只输出 JSON：{"say":"给用户看的话","plan":""}';
@@ -2801,8 +2847,6 @@ function renderNudge(){
 </script>
 </body>
 </html>
-
-
 
 
 
