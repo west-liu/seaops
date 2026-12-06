@@ -324,6 +324,10 @@
   .nudge{display:flex;align-items:center;gap:18px;background:var(--ink);color:#fff;padding:20px 26px;margin-bottom:34px;flex-wrap:wrap;}
   .nudge .ntxt{display:flex;flex-direction:column;gap:4px;}
   .nudge .ntxt b{font-size:17px;font-weight:700;}
+  .nsides{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;}
+  .nbtn{appearance:none;cursor:pointer;font-family:inherit;font-size:13.5px;padding:9px 14px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;border-radius:2px;transition:all .15s;}
+  .nbtn:hover{background:#fff;color:var(--ink);}
+  .nbtn.on{background:var(--accent);border-color:var(--accent);}
   .nudge .ntxt span{font-size:14px;color:rgba(255,255,255,.66);line-height:1.6;}
   .nudge .btn{margin-left:auto;background:#fff;border-color:#fff;color:var(--ink);font-weight:700;}
   .navitem .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;}
@@ -2144,12 +2148,32 @@ function chatReply(text){
   };
 }
 
+function greetMe(){
+  if(me.side) {
+    if(!me.city){
+      chatPush('ai', '<div>先补一句：你<b>从哪个城市</b>出发？（攻略开头会写「一位 XX 的' + esc2(me.side.replace(/（.*?）/g,'')) + '」）</div>',
+        ['深圳','广州','上海','北京'].map(c => ({label:c, cmd: c + '的' + (me.side.indexOf('买家') > -1 ? '买家' : '卖家')})));
+    }
+    return;
+  }
+  chatPush('ai', '<div>先花 5 秒定个位：<b>这趟你是卖家，还是买家？</b></div>'
+    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">卖家 = 有产品要卖出去；买家 = 去挑产品、找渠道。这句话会直接写进攻略标题和每日路线口吻，点一下就行。</div>',
+    [
+      {label:'我是卖家', cmd:'我是卖家', solid:true},
+      {label:'我是买家', cmd:'我是买家'},
+      {label:'两样都是', cmd:'两样都是'},
+      {label:'先看看', cmd:'先看看'}
+    ]);
+  chatChips();
+}
+
 function openChat(){
   document.getElementById('chat').classList.add('on');
   if(!state.chat.msgs.length){
     const n = shopList().length;
     chatPush('ai', `我是 SeaOps 的规划助手。当前是 <b>${conf().title}</b>，库里有 <b>${n} 家</b>中国展商。<br><br>你可以直接说人话：<br>· 「我想逛机器人，半天能走完」<br>· 「只看 LVCC 的，两小时」<br>· 「再加石头科技」<br>· 「生成逛展攻略」<br><br>我会边聊边改路线，不用你一个个勾。`, [{label:'我想逛机器人，半天', cmd:'我想逛机器人，半天能走完', solid:true}, {label:'储能和光伏，一天', cmd:'储能和光伏，一天'}]);
     chatChips();
+    greetMe();
   }
   document.body.classList.add('chatopen');
   setTimeout(() => { const i = document.getElementById('cinput'); if(i) i.focus(); }, 260);
@@ -2821,7 +2845,7 @@ function renderNudge(){
   const cta = document.getElementById('railCta');
   item.querySelector('.dot')?.remove();
 
-  if(me.ready){
+  if(me.ready && (me.city || me.citySkip)){
     box.innerHTML = '';
     box.style.display = 'none';
     cta.classList.add('hide');
@@ -2830,16 +2854,40 @@ function renderNudge(){
   cta.classList.remove('hide');
   cta.onclick = () => switchView('ledger');
   box.style.display = 'block';
-  box.innerHTML = `<div class="nudge">
-    <div class="ntxt">
-      <b>还没建你的画像 —— 30 秒，四句话</b>
-      <span>你是做什么的 / 在哪座城市 / 最想拿什么 / 能给什么。答完才推「该见谁」，因为每个人手上的资源不一样。</span>
-    </div>
-    <button class="btn" id="nudgeGo">开始对话 →</button>
-  </div>`;
-  document.getElementById('nudgeGo').addEventListener('click', ()=>{
-    switchView('ledger');
-  });
+
+  if(!me.side){
+    box.innerHTML = `<div class="nudge">
+      <div class="ntxt">
+        <b>先定个身份：这趟你是卖家，还是买家？</b>
+        <span>卖家 = 有产品要卖出去；买家 = 去挑产品、找渠道。选完，路线口吻和攻略标题都跟着变。</span>
+      </div>
+      <div class="nsides">
+        ${SIDE_OPTS.map((s,i)=>`<button class="nbtn${i===0?' on':''}" data-side="${i}">${s}</button>`).join('')}
+      </div>
+    </div>`;
+    box.querySelectorAll('[data-side]').forEach(b=>b.addEventListener('click',()=>{
+      me.side = SIDE_OPTS[+b.dataset.side]; me.ready = true; saveMe(); renderNudge(); renderAll();
+      toast('记下了：' + me.side);
+    }));
+  } else {
+    box.innerHTML = `<div class="nudge">
+      <div class="ntxt">
+        <b>你选了「${esc2(me.side)}」。从哪座城市出发？</b>
+        <span>攻略开头会写成「一位 XX 的${esc2(me.side.replace(/（.*?）/g,''))}」，只影响文案，不影响路线。</span>
+      </div>
+      <div class="nsides">
+        ${['深圳','广州','上海','北京'].map(c=>`<button class="nbtn" data-city="${c}">${c}</button>`).join('')}
+        <button class="nbtn" data-city="__skip" style="opacity:.7">先不填</button>
+      </div>
+    </div>`;
+    box.querySelectorAll('[data-city]').forEach(b=>b.addEventListener('click',()=>{
+      if(b.dataset.city === '__skip'){ me.citySkip = true; }
+      else { me.city = b.dataset.city; }
+      saveMe(); renderNudge(); renderAll();
+      toast(me.city ? '记下了：' + meLine() : '好，城市以后再补');
+    }));
+  }
+
   const dot = document.createElement('span');
   dot.className = 'dot';
   item.appendChild(dot);
