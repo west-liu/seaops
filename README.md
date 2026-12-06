@@ -82,7 +82,7 @@ CES 2027 的中国参展企业，每家拆成三行硬信息：
 - **单文件 HTML**：无框架、无构建、无依赖，`index.html` 双击即用
 - **原生 JS**：数据以数组形式内联，渲染与排序逻辑约 700 行
 - **字体**：Noto Sans SC + JetBrains Mono（镜像加载）
-- **部署**：nginx 静态托管，挂在 `/goglobal/` 子路径
+- **部署**：nginx 静态托管，线上 Demo 挂在 `/seaops/` 子路径。知乎登录使用可选的 Node.js 服务。
 
 ### 本地运行
 
@@ -102,8 +102,24 @@ python3 -m http.server 8080
 
 ### 部署
 
-见 `deploy/nginx.conf.example`，把仓库根目录指到站点目录即可。我们线上地址：
+纯静态部署只需发布 `index.html` 和 `images/`。我们线上地址：
 <http://47.106.89.38/seaops/>
+
+#### 启用知乎 OAuth 登录
+
+1. 在知乎黑客松 S3 项目页领取 App ID 和 OAuth App Key，登记公网回调（例如 `https://example.com/seaops/auth/zhihu/callback`）。环境变量中的地址必须与登记值完全一致。
+2. 在部署环境设置 `.env.example` 列出的变量。若使用本地配置文件，从模板复制为 `.env` 并限制文件读取权限。使用 Node.js 22 或以上版本启动服务。
+
+   ```bash
+   node --env-file=.env server/auth.mjs
+   ```
+
+3. 按 `deploy/nginx.conf.example` 配置 HTTPS 域名和证书。将静态文件部署到 `/var/www/seaops/`，让 Nginx 将 `/seaops/auth/` 原样代理给本机服务。服务器重启后由现有进程管理器重启服务。
+4. 打开 HTTPS 页面，用知乎账号实际授权一次，验证登录、刷新后的会话和退出。回调必须原样返回 `state` 才能建立会话。官方资料记录过回调缺失 `state`，遇到这种情况请用 S3 技术支持确认当前应用支持的请求关联方式。
+
+登录服务使用单进程内存会话，重启后需要重新登录。昵称和头像用于登录展示，原有路线和画像继续按 Demo 的本地逻辑运行。只做基础登录无需开放平台 Access Secret。
+
+运行模拟 OAuth 验证：`node --test server/auth.test.mjs`。
 
 ## 4. 数据是怎么来的
 

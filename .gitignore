@@ -4,3 +4,6 @@ Thumbs.db
 __pycache__/
 _preview_*.png
 
+.env
+.env.*
+!.env.example

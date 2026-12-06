@@ -1,0 +1,182 @@
+import { randomBytes } from 'node:crypto';
+import { createServer } from 'node:http';
+import { pathToFileURL } from 'node:url';
+
+const stateCookie = '__Secure-seaops-oauth';
+const sessionCookie = '__Secure-seaops-session';
+const stateSeconds = 10 * 60;
+const sessionSeconds = 8 * 60 * 60;
+
+function randomId() {
+  return randomBytes(32).toString('base64url');
+}
+
+function readCookie(req, name) {
+  const entry = (req.headers.cookie ?? '').split(';').find(
+    (part) => part.trimStart().startsWith(name + '='),
+  );
+  return entry?.trimStart().slice(name.length + 1);
+}
+
+export function createAuthServer({ appId, appKey, redirectUri }, request = fetch) {
+  if (!appId || !appKey || !redirectUri) {
+    throw new Error('Set ZHIHU_OAUTH_APP_ID, ZHIHU_OAUTH_APP_KEY and ZHIHU_OAUTH_REDIRECT_URI.');
+  }
+
+  const callback = new URL(redirectUri);
+  const callbackSuffix = '/auth/zhihu/callback';
+  if (callback.protocol !== 'https:' || !callback.pathname.endsWith(callbackSuffix) ||
+      callback.username || callback.password || callback.search || callback.hash ||
+      callback.href !== redirectUri) {
+    throw new Error('Use an exact public HTTPS callback URL ending in /auth/zhihu/callback.');
+  }
+
+  const sitePath = callback.pathname.slice(0, -callbackSuffix.length) + '/';
+  const authPath = sitePath + 'auth/';
+  const pending = new Map();
+  const sessions = new Map();
+
+  function setCookie(res, name, value, maxAge) {
+    res.appendHeader('Set-Cookie',
+      `${name}=${value}; Path=${authPath}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`);
+  }
+
+  function redirect(res, location) {
+    res.writeHead(303, { Location: location }).end();
+  }
+
+  function json(res, status, body) {
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(body));
+  }
+
+  async function getZhihuJson(path, options) {
+    const response = await request('https://openapi.zhihu.com' + path, {
+      ...options,
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error('Zhihu API request failed');
+    const result = JSON.parse(await response.text(), (key, value, context) =>
+      key === 'uid' && typeof value === 'number' ? context.source : value);
+    if (!result || (result.code != null && ![0, 20000].includes(Number(result.code)))) {
+      throw new Error('Zhihu API returned an error');
+    }
+    return result;
+  }
+
+  async function finishLogin(req, res, url) {
+    const state = url.searchParams.get('state');
+    const browserState = readCookie(req, stateCookie);
+    const attempt = pending.get(state);
+    if (!state || state !== browserState || !attempt || attempt.expiresAt <= Date.now()) {
+      return redirect(res, sitePath + '?auth=failed');
+    }
+
+    pending.delete(state);
+    setCookie(res, stateCookie, '', 0);
+    const code = url.searchParams.get('authorization_code') || url.searchParams.get('code');
+    if (!code) return redirect(res, sitePath + '?auth=failed');
+
+    const tokenResult = await getZhihuJson('/access_token', {
+      method: 'POST',
+      body: new URLSearchParams({
+        app_id: appId, app_key: appKey, redirect_uri: redirectUri,
+        grant_type: 'authorization_code', code,
+      }),
+    });
+    const token = tokenResult.access_token ?? tokenResult.data?.access_token;
+    if (typeof token !== 'string' || !token) throw new Error('Missing Zhihu access token');
+
+    const profileResult = await getZhihuJson('/user', {
+      headers: { Authorization: 'Bearer ' + token },
+    });
+    const profile = profileResult.data ?? profileResult;
+    const hasHashId = typeof profile.hash_id === 'string' && profile.hash_id.trim();
+    const hasUid = typeof profile.uid === 'string' && /^[1-9][0-9]*$/.test(profile.uid);
+    if (!hasHashId && !hasUid) throw new Error('Missing Zhihu user identity');
+
+    const user = {
+      name: typeof profile.fullname === 'string' && profile.fullname.trim() || '知乎用户',
+      avatar: typeof profile.avatar_path === 'string' && /^https:\/\//i.test(profile.avatar_path)
+        ? profile.avatar_path : '',
+    };
+    sessions.delete(readCookie(req, sessionCookie));
+    const sessionId = randomId();
+    sessions.set(sessionId, { user, expiresAt: Date.now() + sessionSeconds * 1000 });
+    setCookie(res, sessionCookie, sessionId, sessionSeconds);
+    redirect(res, sitePath);
+  }
+
+  const server = createServer(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    let url;
+    try {
+      url = new URL(req.url, callback.origin);
+      if (url.origin !== callback.origin) return json(res, 400, { error: 'Invalid URL' });
+    } catch {
+      return json(res, 400, { error: 'Invalid URL' });
+    }
+
+    if (req.method === 'GET' && url.pathname === authPath + 'zhihu/login') {
+      const state = randomId();
+      pending.delete(readCookie(req, stateCookie));
+      pending.set(state, { expiresAt: Date.now() + stateSeconds * 1000 });
+      setCookie(res, stateCookie, state, stateSeconds);
+      const authorize = new URL('https://openapi.zhihu.com/authorize');
+      authorize.search = new URLSearchParams({
+        app_id: appId, redirect_uri: redirectUri, response_type: 'code', state,
+      });
+      return redirect(res, authorize.href);
+    }
+
+    if (req.method === 'GET' && url.pathname === callback.pathname) {
+      try {
+        return await finishLogin(req, res, url);
+      } catch {
+        console.error('Zhihu OAuth callback failed while exchanging code or reading profile.');
+        return redirect(res, sitePath + '?auth=failed');
+      }
+    }
+
+    const sessionId = readCookie(req, sessionCookie);
+    if (req.method === 'GET' && url.pathname === authPath + 'me') {
+      const session = sessions.get(sessionId);
+      const user = session && session.expiresAt > Date.now() ? session.user : null;
+      return json(res, 200, { user });
+    }
+
+    if (req.method === 'POST' && url.pathname === authPath + 'logout') {
+      if (req.headers.origin !== callback.origin) return json(res, 403, { error: 'Forbidden' });
+      sessions.delete(sessionId);
+      pending.delete(readCookie(req, stateCookie));
+      setCookie(res, sessionCookie, '', 0);
+      setCookie(res, stateCookie, '', 0);
+      return res.writeHead(204).end();
+    }
+
+    json(res, 404, { error: 'Not found' });
+  });
+
+  const cleanup = setInterval(() => {
+    const now = Date.now();
+    for (const entries of [pending, sessions]) {
+      for (const [id, entry] of entries) {
+        if (entry.expiresAt <= now) entries.delete(id);
+      }
+    }
+  }, 60_000).unref();
+  server.on('close', () => clearInterval(cleanup));
+  return server;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.SEAOPS_AUTH_PORT || 3000);
+  createAuthServer({
+    appId: process.env.ZHIHU_OAUTH_APP_ID,
+    appKey: process.env.ZHIHU_OAUTH_APP_KEY,
+    redirectUri: process.env.ZHIHU_OAUTH_REDIRECT_URI,
+  }).listen(port, '127.0.0.1', () => console.log(`SeaOps OAuth listening on 127.0.0.1:${port}`));
+}

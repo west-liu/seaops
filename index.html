@@ -56,6 +56,13 @@
   .bname{display:flex;flex-direction:column;line-height:1.35;}
   .bname b{font-size:17px;font-weight:900;letter-spacing:.5px;}
   .bname em{font-style:normal;font-size:11px;color:var(--faint);letter-spacing:2px;font-weight:500;}
+  .auth[hidden],.auth [hidden]{display:none;}
+  .auth{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-shrink:0;font-size:13px;}
+  .auth-user{display:flex;align-items:center;gap:7px;min-width:0;}
+  .auth-user img{width:26px;height:26px;border-radius:50%;object-fit:cover;}
+  .auth-user span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .auth .btn{font-size:13px;text-decoration:none;white-space:nowrap;}
+  .auth-status{color:var(--muted);margin:0;}
 
   .nav{display:flex;flex-direction:column;gap:2px;}
   .navitem{
@@ -410,6 +417,15 @@
     <div class="brand">
       <div class="mark" style="font-size:22px;">S</div>
       <div class="bname"><b>SeaOps</b><em>观海算子 · GO-GLOBAL</em></div>
+    </div>
+    <div class="auth" id="zhihuAuth" hidden>
+      <a class="btn ghost" id="zhihuLogin" hidden>用知乎登录</a>
+      <div class="auth-user" id="zhihuUser" hidden>
+        <img id="zhihuAvatar" alt="" referrerpolicy="no-referrer" hidden>
+        <span id="zhihuName"></span>
+      </div>
+      <button type="button" class="btn ghost" id="zhihuLogout" hidden>退出</button>
+      <p class="auth-status" id="zhihuAuthStatus" role="status" hidden></p>
     </div>
     <nav class="nav">
       <button class="navitem on" data-view="map"><span class="idx">01</span><span>展会地图</span><span class="n">9</span></button>
@@ -1605,6 +1621,69 @@ renderFilters();
 renderLedger();
 renderAll();
 renderNudge();
+
+async function initZhihuAuth(){
+  if (!['http:', 'https:'].includes(location.protocol)) return;
+
+  const panel = document.getElementById('zhihuAuth');
+  const login = document.getElementById('zhihuLogin');
+  const logout = document.getElementById('zhihuLogout');
+  const user = document.getElementById('zhihuUser');
+  const name = document.getElementById('zhihuName');
+  const avatar = document.getElementById('zhihuAvatar');
+  const status = document.getElementById('zhihuAuthStatus');
+  const auth = new URL('./auth/', location.href);
+  const page = new URL(location.href);
+
+  function showStatus(message){
+    status.textContent = message;
+    status.hidden = !message;
+  }
+
+  function renderUser(profile){
+    login.hidden = Boolean(profile);
+    user.hidden = !profile;
+    logout.hidden = !profile;
+    name.textContent = profile?.name ?? '';
+    avatar.hidden = !profile?.avatar;
+    if (profile?.avatar) avatar.src = profile.avatar;
+    else avatar.removeAttribute('src');
+  }
+
+  try {
+    const response = await fetch(new URL('me', auth));
+    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
+    const account = await response.json();
+    if (!Object.hasOwn(account, 'user')) return;
+    login.href = new URL('zhihu/login', auth).href;
+    renderUser(account.user);
+    panel.hidden = false;
+  } catch {
+    return;
+  }
+
+  if (page.searchParams.get('auth') === 'failed') {
+    page.searchParams.delete('auth');
+    history.replaceState(history.state, '', page);
+    showStatus('知乎登录未完成，请重试。');
+  }
+  avatar.addEventListener('error', () => { avatar.hidden = true; });
+  logout.addEventListener('click', async () => {
+    logout.disabled = true;
+    try {
+      const response = await fetch(new URL('logout', auth), { method: 'POST' });
+      if (!response.ok) throw new Error('Logout failed');
+      renderUser(null);
+      showStatus('');
+    } catch {
+      showStatus('退出失败，请重试。');
+    } finally {
+      logout.disabled = false;
+    }
+  });
+}
+
+initZhihuAuth();
 
 function renderNudge(){
   const box = document.getElementById('meNudge');
