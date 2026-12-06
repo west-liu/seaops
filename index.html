@@ -819,10 +819,10 @@ const EVENTS = [
     venue:'深圳国际会展中心（宝安）', tags:['科技全品类','成果交易','机器人','低空经济'],
     scale:'5,000+ 参展主体', china:'家门口，地方政府补贴最多',
     live:true, official:'chtf.com' },
-  { id:'musz', abbr:'MU Shenzhen', name:'MU Shenzhen（慕尼黑展览 · 深圳）', city:'深圳', country:'中国', m:11, dates:'待公布',
-    venue:'深圳（场馆待补）', tags:['消费电子','智能制造','出海'],
-    scale:'展商名录补录中', china:'深圳本地站，与大湾区供应链同一小时生活圈，适合展前踩点',
-    live:false, official:'待补' },
+  { id:'musz', abbr:'MU Shenzhen', name:'MU Shenzhen（慕尼黑展览 · 深圳）', city:'深圳', country:'中国', m:12, dates:'11 月 – 12 月 · 进行中',
+    venue:'深圳国际会展中心（宝安）', tags:['消费电子','智能制造','出海'],
+    scale:'展商名录补录中', china:'深圳本地站，与大湾区供应链同一小时生活圈，展期跨两个月，现在就在开',
+    live:true, official:'待补' },
   { id:'gitex', abbr:'GITEX', name:'GITEX Global 2027', city:'迪拜', country:'阿联酋', m:12, dates:'待公布',
     venue:'Dubai World Trade Centre / Expo City', tags:['科技','AI','政务','金融科技'],
     scale:'中东最大科技展', china:'中东市场入口，预算足、竞争少',
@@ -1120,14 +1120,14 @@ function renderMap(){
             <div class="evbody">
               <div class="evtop">
                 <span class="evname">${e.name}</span>
-                <span class="evstat ${e.live?'live':'plan'}">${e.live?'数据已接入':'待接入'}</span>
+                <span class="evstat ${SHOPS.some(s=>s.ev===e.id)?'live':'plan'}">${SHOPS.some(s=>s.ev===e.id)?'数据已接入':(e.live?'进行中 · 名录待补':'待接入')}</span>
               </div>
               <span class="evvenue">${e.dates} · ${e.venue}</span>
               <div class="evtags">${e.tags.map(t=>`<span>${t}</span>`).join('')}</div>
               <span class="evnote">${e.china}</span>
               <div class="evfoot">
                 <span class="evscale">${e.scale}</span>
-                <span class="arrow">${e.live?'进入作战地图 →':'查看详情 →'}</span>
+                <span class="arrow">${SHOPS.some(s=>s.ev===e.id) ? (e.live?'进入作战地图 →':'查看详情 →') : (e.live?'名录补录中':'查看详情 →')}</span>
               </div>
             </div>
           </article>`).join('')}
@@ -1142,6 +1142,10 @@ function renderMap(){
 function openEvent(id){
   const e = EVENTS.find(x => x.id === id);
   if (!e) return;
+  if (e.live && !SHOPS.some(s => s.ev === e.id)){
+    toast(e.name + '：展商名录还在补录，补上就能直接排线');
+    return;
+  }
   if (e.live){
     state.event = e.id;
     state.cat = 'all'; state.venue = 'all'; state.status = 'all';
