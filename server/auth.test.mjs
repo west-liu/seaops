@@ -165,3 +165,77 @@ test('serves the preview over loopback HTTP without allowing public HTTP callbac
   assert.match(response.headers.get('content-type'), /text\/html/);
   assert.match(await response.text(), /用知乎登录/);
 });
+
+test('uses the server Access Secret for signed-in CES research and validates model picks', async (t) => {
+  const calls = [];
+  const browser = await start(t, async (input, options) => {
+    const url = new URL(input);
+    if (url.pathname === '/access_token') return Response.json({ access_token: 'oauth-token' });
+    if (url.pathname === '/user') return Response.json({ hash_id: 'test-visitor' });
+
+    calls.push({ url, options });
+    if (url.pathname.endsWith('/zhihu_search')) {
+      return Response.json({ Code: 0, Data: { Items: [
+        { Title: '<em>机器人</em>展商', Url: 'https://zhuanlan.zhihu.com/p/1234?utm_source=seaops',
+          AuthorName: '示例作者', ContentText: '展商介绍' },
+        { Title: 'Unexpected link', Url: 'javascript:alert(1)' },
+      ] } });
+    }
+    return Response.json({ choices: [{ message: {
+      content: [
+        '```json',
+        '{"picks":[{"id":"not-a-candidate","reason":"忽略"},{"id":"galbot","reason":"关注具身智能"}]}',
+        '```',
+      ].join('\n'),
+    } }] });
+  }, { ...config, accessSecret: 'developer-secret' });
+
+  const post = (action, input, cookie, origin = publicOrigin) => browser(
+    authPath + 'zhihu/' + action, {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json', Cookie: cookie ?? '' },
+      body: JSON.stringify(input),
+    },
+  );
+  assert.equal((await post('research', { company: 'Galbot' })).status, 401);
+  assert.deepEqual(await (await browser(authPath + 'me')).json(), {
+    user: null, zhihuResearch: true,
+  });
+  const attempt = await beginLogin(browser);
+  const callback = await browser(callbackPath + '?authorization_code=test-code&state=' + attempt.state, {
+    headers: { Cookie: attempt.cookie },
+  });
+  const session = callback.headers.getSetCookie()[1].split(';')[0];
+  assert.equal((await post('research', {}, session)).status, 400);
+  assert.equal((await post('research', { company: 'Galbot' }, session, 'https://other.example')).status, 403);
+
+  const search = await post('research', { company: 'Galbot' }, session);
+  const source = {
+    title: '机器人展商', url: 'https://zhuanlan.zhihu.com/p/1234?utm_source=seaops',
+    author: '示例作者', summary: '展商介绍',
+  };
+  assert.deepEqual(await search.json(), { sources: [source] });
+  const plan = await post('plan', {
+    query: '我想看机器人',
+    limit: 1,
+    candidates: [{ id: 'galbot', name: 'Galbot', category: '机器人', venue: 'LVCC', note: '具身智能' }],
+  }, session);
+  assert.deepEqual(await plan.json(), {
+    picks: [{ id: 'galbot', reason: '关注具身智能' }], sources: [source],
+  });
+
+  assert.deepEqual(calls.map(({ url }) => url.pathname), [
+    '/api/v1/content/zhihu_search', '/api/v1/content/zhihu_search', '/v1/chat/completions',
+  ]);
+  for (const { url, options } of calls) {
+    assert.equal(url.origin, 'https://developer.zhihu.com');
+    assert.equal(options.headers.Authorization, 'Bearer developer-secret');
+    assert.match(options.headers['X-Request-Timestamp'], /^\d{10,}$/);
+  }
+  assert.equal(calls[0].url.searchParams.get('Query'), 'CES 2027 Galbot');
+  const modelInput = JSON.parse(calls[2].options.body);
+  assert.equal(modelInput.model, 'zhida-fast-1p5');
+  const prompt = JSON.parse(modelInput.messages[1].content);
+  assert.deepEqual(prompt.references, [{ title: '机器人展商', summary: '展商介绍' }]);
+  assert.equal(prompt.candidates[0].id, 'galbot');
+});

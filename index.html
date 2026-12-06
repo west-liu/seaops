@@ -177,7 +177,7 @@
   .cline{display:flex;gap:12px;font-size:15px;line-height:1.75;}
   .cline .lab{flex-shrink:0;width:58px;color:var(--faint);font-size:13px;padding-top:1px;}
   .cline .val{color:var(--ink2);}
-  .cfoot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);}
+  .cfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);}
   .pitchbox{display:none;margin-top:2px;padding:14px 16px;border-radius:2px;background:var(--surface2);border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.8;color:var(--ink2);}
   .pitchbox.on{display:block;}
 
@@ -309,7 +309,7 @@
   /* ================= 一句话规划 ================= */
   .aiask{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);padding:8px 8px 8px 18px;margin-bottom:12px;}
   .aiico{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#fff;background:var(--accent);padding:4px 7px;border-radius:2px;letter-spacing:1px;flex-shrink:0;}
-  .aiask input{flex:1;border:0;outline:0;font-family:inherit;font-size:16px;color:var(--ink);background:none;min-height:44px;padding:0 4px;}
+  .aiask input{flex:1;min-width:0;border:0;outline:0;font-family:inherit;font-size:16px;color:var(--ink);background:none;min-height:44px;padding:0 4px;}
   .aiask input::placeholder{color:var(--faint);}
   .aichips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px;}
   .aichip{appearance:none;cursor:pointer;font-family:inherit;font-size:13.5px;padding:6px 12px;border:1px dashed var(--line2);background:none;color:var(--muted);border-radius:2px;transition:all .15s;}
@@ -321,6 +321,13 @@
   .receipt{background:var(--accent-soft);border:1px solid #EBC9B8;border-left:3px solid var(--accent);padding:16px 20px;margin-bottom:26px;font-size:14.5px;color:#7A3A22;line-height:1.8;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
   .receipt b{color:var(--ink);}
   .receipt .btn{margin-left:auto;background:none;border-color:#E0B49E;color:#7A3A22;}
+  .receipt .zhihu-sources{width:100%;}
+  .zhihu-sources{margin:8px 0;padding-left:22px;}
+  .zhihu-sources li{margin:7px 0;overflow-wrap:anywhere;}
+  .zhihu-sources a{color:var(--ink);text-decoration:underline;}
+  .zhihu-sources small{display:block;color:var(--muted);}
+  #zhihuResearchDialog{max-height:85vh;overflow:auto;margin:auto;border:0;border-top:4px solid var(--accent);width:min(660px,calc(100% - 24px));}
+  #zhihuResearchDialog::backdrop{background:rgba(20,23,28,.5);}
   .tag.sim{color:#7A3A22;border-color:#EBC9B8;background:var(--accent-soft);}
 
   /* ================= 画像入口条 ================= */
@@ -560,6 +567,15 @@
   </div>
 </div>
 
+<dialog class="modal" id="zhihuResearchDialog" aria-labelledby="zhihuResearchTitle">
+  <div class="mtop">
+    <h3 id="zhihuResearchTitle">知乎资料</h3>
+    <form method="dialog"><button class="mclose" aria-label="关闭知乎资料">✕</button></form>
+  </div>
+  <p class="msub" id="zhihuResearchStatus" role="status"></p>
+  <ul class="zhihu-sources" id="zhihuResearchResults"></ul>
+</dialog>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -778,7 +794,8 @@ const MERGES = [
 const state = {
   picked: new Set(['roborock','dreame','tozo','havit','galbot']),
   cat:'all', venue:'all', status:'all', view:'map',
-  event:'ces', receipt:null
+  event:'ces', receipt:null, planSources:[],
+  zhihuResearch:false, zhihuUser:false
 };
 
 const EV_CONF = {
@@ -865,6 +882,10 @@ function openEvent(id){
   const e = EVENTS.find(x => x.id === id);
   if (!e) return;
   if (e.live){
+    if(state.event !== e.id){
+      state.receipt = null;
+      state.planSources = [];
+    }
     state.event = e.id;
     state.cat = 'all'; state.venue = 'all'; state.status = 'all';
     renderEventUI();
@@ -992,6 +1013,7 @@ function renderEventUI(){
   const box = document.getElementById('evTabs');
   const c = conf();
   document.getElementById('radarEyebrow').textContent = c.eyebrow;
+  renderPlanButton();
   box.innerHTML = Object.keys(EV_CONF).map(k => {
     const n = SHOPS.filter(s => s.ev === k).length;
     return `<button class="evtab ${state.event===k?'on':''}" data-ev2="${k}">${EV_CONF[k].title}<em>${n} 家</em></button>`;
@@ -1001,9 +1023,17 @@ function renderEventUI(){
       state.event = b.dataset.ev2;
       state.cat = 'all'; state.venue = 'all'; state.status = 'all';
       state.receipt = null;
+      state.planSources = [];
       renderEventUI(); renderFilters(); renderCards(); renderAll();
     });
   });
+}
+
+function renderPlanButton(){
+  const button = document.getElementById('aiGo');
+  if(button.disabled) return;
+  button.textContent = state.event === 'ces' && state.zhihuResearch && state.zhihuUser
+    ? '知乎直答规划' : '生成规划';
 }
 
 function renderAIChips(){
@@ -1012,12 +1042,83 @@ function renderAIChips(){
   box.querySelectorAll('[data-ex]').forEach(b => {
     b.addEventListener('click', () => {
       document.getElementById('aiInput').value = b.dataset.ex;
-      aiPlan(b.dataset.ex);
+      generatePlan(b.dataset.ex);
     });
   });
 }
 
-function aiPlan(text){
+function planTime(q, proposedCount){
+  if(/半小时|30 ?分钟/.test(q)) return [1, '半小时内只看 1 家'];
+  if(/两小时|2 ?小时/.test(q)) return [2, '两小时内看 2 家'];
+  if(/半天|半日/.test(q)) return [3, '半天看 3 家'];
+  if(/一天|全天/.test(q)) return [6, '一天看 6 家'];
+  if(/全部|都给我|都看/.test(q)) return [proposedCount, '全都要'];
+  return [4, '默认 4 家'];
+}
+
+function planVenue(q, pool){
+  if(/lvcc|拉斯维加斯/.test(q)) pool = pool.filter(s => s.venue === 'LVCC');
+  if(/venetian|威尼斯人/.test(q)) pool = pool.filter(s => s.venue === 'Venetian');
+  ['1号馆','9号馆','13号馆'].forEach(v => { if(q.includes(v)) pool = pool.filter(s => s.hall === v); });
+  return pool;
+}
+
+function receiptText(value){
+  const element = document.createElement('span');
+  element.textContent = value;
+  return element.innerHTML;
+}
+
+function updatePlan(ids, receipt, sources = []){
+  state.picked = new Set(ids);
+  state.receipt = receipt;
+  state.planSources = sources;
+  renderAll();
+  switchView('route');
+}
+
+async function generatePlan(text){
+  const query = (text || '').trim();
+  const button = document.getElementById('aiGo');
+  if(!query || button.disabled) return;
+  if(state.event !== 'ces' || !state.zhihuResearch || !state.zhihuUser) return aiPlan(query);
+
+  const q = query.toLowerCase();
+  const confirmedOnly = /有展位|确认的|已确认/.test(q);
+  const eligible = planVenue(q, shopList().filter(shop =>
+    shop.status !== 'sim' && (!confirmedOnly || (shop.status === 'confirmed' && !shop.booth.includes('待')))
+  ));
+  if(!eligible.length) return aiPlan(query);
+  const candidates = eligible.map(shop => ({
+    id:shop.id, name:shop.name, category:shop.cat, venue:shop.venue, note:shop.hook + ' ' + shop.value
+  }));
+  const [limit] = planTime(q, candidates.length);
+  button.disabled = true;
+  button.textContent = '知乎直答生成中…';
+  try {
+    const result = await callZhihuResearch('plan', { query, candidates, limit:Math.min(limit, candidates.length) });
+    if(state.event !== 'ces' || state.view !== 'radar' || !state.zhihuUser) return;
+    const names = new Map(eligible.map(shop => [shop.id, shop.cn]));
+    const picks = result.picks.filter(pick => names.has(pick.id));
+    const summary = picks.length
+      ? '<ul>' + picks.map(pick =>
+          '<li><b>' + receiptText(names.get(pick.id)) + '</b> ' + receiptText(pick.reason) + '</li>'
+        ).join('') + '</ul>'
+      : '<p>这次需求没有匹配到合适的 CES 展商。</p>';
+    updatePlan(picks.map(pick => pick.id),
+      '<b>知乎直答推荐</b>' + summary + '<button class="btn" id="aiRedo">换一种说法</button>',
+      result.sources);
+  } catch (error) {
+    if(state.event === 'ces' && state.view === 'radar' && state.zhihuUser) {
+      aiPlan(query, error.status === 429 ? '知乎请求频繁，已用本地规则规划。' : '知乎直答暂不可用，已用本地规则规划。');
+    }
+  } finally {
+    button.disabled = false;
+    renderPlanButton();
+  }
+}
+
+function aiPlan(text, notice = ''){
   const raw = (text || '').trim();
   if(!raw) return;
   const q = raw.toLowerCase();
@@ -1033,17 +1134,10 @@ function aiPlan(text){
     });
   }
 
-  if(/lvcc|拉斯维加斯/.test(q)) pool = pool.filter(s => s.venue === 'LVCC');
-  if(/venetian|威尼斯人/.test(q)) pool = pool.filter(s => s.venue === 'Venetian');
-  ['1号馆','9号馆','13号馆'].forEach(v => { if(q.includes(v)) pool = pool.filter(s => s.hall === v); });
+  pool = planVenue(q, pool);
   if(/有展位|确认的|已确认/.test(q)) pool = pool.filter(s => !String(s.booth).includes('待'));
 
-  let n = 4, timeNote = '默认 4 家';
-  if(/半小时|30 ?分钟/.test(q)){ n = 1; timeNote = '半小时内只看 1 家'; }
-  else if(/两小时|2 ?小时/.test(q)){ n = 2; timeNote = '两小时内看 2 家'; }
-  else if(/半天|半日/.test(q)){ n = 3; timeNote = '半天看 3 家'; }
-  else if(/一天|全天/.test(q)){ n = 6; timeNote = '一天看 6 家'; }
-  else if(/全部|都给我|都看/.test(q)){ n = pool.length; timeNote = '全都要'; }
+  const [n, timeNote] = planTime(q, pool.length);
 
   const preferCats = concepts.flatMap(c => c.p || []);
   pool = pool.slice().sort((a,b) => {
@@ -1058,18 +1152,11 @@ function aiPlan(text){
   const chosen = pool.slice(0, n);
 
   if(!chosen.length){
-    state.receipt = `没找到匹配的展商。当前展会：<b>${conf().title}</b>。换个说法，或者切到另一个展会看看。`;
-    renderRoute(); switchView('route');
+    updatePlan(state.picked, `${notice}没找到匹配的展商。当前展会：<b>${conf().title}</b>。换个说法，或者切到另一个展会看看。`);
     return;
   }
 
-  state.picked = new Set(chosen.map(s => s.id));
-  state.receipt = `你说：<b>${raw}</b> ｜ 我理解成：${concepts.length ? concepts.map(c => c.k[0]).join(' + ') : '不限品类'} · ${timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`;
-
-  renderAll();
-  switchView('route');
-  const redo = document.getElementById('aiRedo');
-  if(redo) redo.addEventListener('click', () => { switchView('radar'); document.getElementById('aiInput').focus(); });
+  updatePlan(chosen.map(s => s.id), `${notice}你说：<b>${receiptText(raw)}</b> ｜ 我理解成：${concepts.length ? concepts.map(c => c.k[0]).join(' + ') : '不限品类'} · ${timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`);
 }
 
 function renderFilters(){
@@ -1130,6 +1217,8 @@ function renderCards(){
       <div class="cfoot">
         <button class="btn ghost ${picked?'on':''}" data-act="pick" data-id="${s.id}"><span>${picked?'✓ 已在路线':'+ 加入路线'}</span></button>
         <button class="btn ghost" data-act="pitch" data-id="${s.id}"><span>开场话术</span></button>
+        ${state.zhihuResearch && s.ev === 'ces' && s.status !== 'sim'
+          ? `<button class="btn ghost" data-act="research" data-id="${s.id}">查知乎资料</button>` : ''}
       </div>
     </article>`;
   }).join('');
@@ -1141,6 +1230,8 @@ function renderCards(){
       if(b.dataset.act==='pick'){
         if(state.picked.has(id)) state.picked.delete(id); else state.picked.add(id);
         renderAll();
+      } else if(b.dataset.act==='research'){
+        showZhihuResearch(list.find(shop => shop.id === id));
       } else {
         document.querySelector(`[data-pitch="${id}"]`).classList.toggle('on');
       }
@@ -1148,19 +1239,92 @@ function renderCards(){
   });
 }
 
+async function callZhihuResearch(action, input, signal){
+  const response = await fetch(new URL('./auth/zhihu/' + action, location.href), {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(input), signal
+  });
+  if(!response.ok){
+    const error = new Error('Zhihu request failed');
+    error.status = response.status;
+    throw error;
+  }
+  return response.json();
+}
+
+function appendZhihuSources(list, sources, showSummary = false){
+  for(const source of sources){
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.textContent = source.title;
+    link.href = source.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    item.append(link);
+    if(source.author) item.append(' · ' + source.author);
+    if(showSummary && source.summary){
+      const summary = document.createElement('small');
+      summary.textContent = source.summary;
+      item.append(summary);
+    }
+    list.append(item);
+  }
+}
+
+async function showZhihuResearch(shop){
+  const dialog = document.getElementById('zhihuResearchDialog');
+  const status = document.getElementById('zhihuResearchStatus');
+  const results = document.getElementById('zhihuResearchResults');
+  document.getElementById('zhihuResearchTitle').textContent = shop.cn + ' · 知乎资料';
+  results.replaceChildren();
+  status.textContent = state.zhihuUser ? '正在查找知乎内容…' : '请先用知乎账号登录 SeaOps。';
+  dialog.showModal();
+  if(!state.zhihuUser) return;
+
+  const controller = new AbortController();
+  dialog.addEventListener('close', () => controller.abort(), { once:true });
+  try {
+    const {sources} = await callZhihuResearch('research', { company:shop.name }, controller.signal);
+    if(controller.signal.aborted) return;
+    status.textContent = sources.length ? '知乎社区资料供参展调研参考。' : '没有找到相关知乎资料。';
+    appendZhihuSources(results, sources, true);
+  } catch (error) {
+    if(controller.signal.aborted) return;
+    if(error.status === 401) status.textContent = '登录已过期，请重新登录后再试。';
+    else if(error.status === 429) status.textContent = '知乎请求频繁，请稍后重试。';
+    else status.textContent = '知乎搜索暂不可用，请稍后重试。';
+  }
+}
+
 /* =========================================================
    路线渲染
    ========================================================= */
+function renderPlanDetails(body){
+  body.querySelector('#aiRedo')?.addEventListener('click', () => {
+    switchView('radar'); document.getElementById('aiInput').focus();
+  });
+  if(!state.planSources.length) return;
+  const receipt = body.querySelector('.receipt');
+  if(!receipt) return;
+  const sources = document.createElement('ul');
+  sources.className = 'zhihu-sources';
+  sources.setAttribute('aria-label', '知乎参考资料');
+  appendZhihuSources(sources, state.planSources);
+  receipt.append(sources);
+}
+
 function renderRoute(){
   const r=buildRoute();
   const body=document.getElementById('routeBody');
+  const receipt = state.receipt ? `<div class="receipt">${state.receipt}</div>` : '';
   if(!r){
-    body.innerHTML=`<div class="empty"><div class="big">◎</div><h3>还没有选定目标</h3><p>回到展商雷达，勾几家你想见的，这里会自动排出一条按展馆动线的路线。</p><button class="btn primary" id="goRadar">去选展商</button></div>`;
+    body.innerHTML=receipt+`<div class="empty"><div class="big">◎</div><h3>还没有选定目标</h3><p>回到展商雷达，勾几家你想见的，这里会自动排出一条按展馆动线的路线。</p><button class="btn primary" id="goRadar">去选展商</button></div>`;
     document.getElementById('goRadar').addEventListener('click',()=>switchView('radar'));
+    renderPlanDetails(body);
     return;
   }
   const walkH = Math.round(r.totalWalk/6)/10;
-  let h = state.receipt ? `<div class="receipt">${state.receipt}</div>` : '';
+  let h = receipt;
   h += `<div class="routetop">
     <div class="stat hl"><div class="n">${r.count}<small>家</small></div><div class="l">目标展商</div></div>
     <div class="stat"><div class="n">${Math.round(r.totalVisit/6)/10}<small>小时</small></div><div class="l">展台停留</div></div>
@@ -1203,6 +1367,7 @@ function renderRoute(){
   h+=`<div class="orgsec"><h3>路线规则</h3>
     <p>同馆换展台 10 分钟 · 换馆 25 分钟 · LVCC ↔ Venetian 45 分钟 · 18:00 后自动顺延到次日 · Keynote 时段优先占位，其余绕开。</p></div>`;
   body.innerHTML=h;
+  renderPlanDetails(body);
 }
 
 /* =========================================================
@@ -1605,8 +1770,8 @@ function renderAll(){
 }
 
 document.querySelectorAll('.navitem').forEach(t=>t.addEventListener('click',()=>switchView(t.dataset.view)));
-document.getElementById('aiGo').addEventListener('click',()=>aiPlan(document.getElementById('aiInput').value));
-document.getElementById('aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') aiPlan(e.target.value); });
+document.getElementById('aiGo').addEventListener('click',()=>generatePlan(document.getElementById('aiInput').value));
+document.getElementById('aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') generatePlan(e.target.value); });
 document.getElementById('abRoute').addEventListener('click',()=>switchView('route'));
 document.getElementById('abClear').addEventListener('click',()=>{ state.picked.clear(); renderAll(); toast('已清空'); });
 document.getElementById('mClose').addEventListener('click',()=>document.getElementById('mask').classList.remove('on'));
@@ -1641,6 +1806,7 @@ async function initZhihuAuth(){
   }
 
   function renderUser(profile){
+    state.zhihuUser = Boolean(profile);
     login.hidden = Boolean(profile);
     user.hidden = !profile;
     logout.hidden = !profile;
@@ -1648,6 +1814,8 @@ async function initZhihuAuth(){
     avatar.hidden = !profile?.avatar;
     if (profile?.avatar) avatar.src = profile.avatar;
     else avatar.removeAttribute('src');
+    renderPlanButton();
+    renderCards();
   }
 
   try {
@@ -1655,6 +1823,7 @@ async function initZhihuAuth(){
     if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
     const account = await response.json();
     if (!Object.hasOwn(account, 'user')) return;
+    state.zhihuResearch = account.zhihuResearch === true;
     login.href = new URL('zhihu/login', auth).href;
     renderUser(account.user);
     panel.hidden = false;

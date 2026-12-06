@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
+import { createZhihuResearch, readResearchInput, researchInput } from './zhihu-research.mjs';
 
 const stateCookie = '__Secure-seaops-oauth';
 const sessionCookie = '__Secure-seaops-session';
@@ -19,7 +20,7 @@ function readCookie(req, name) {
   return entry?.trimStart().slice(name.length + 1);
 }
 
-export function createAuthServer({ appId, appKey, redirectUri }, request = fetch) {
+export function createAuthServer({ appId, appKey, redirectUri, accessSecret }, request = fetch) {
   if (!appId || !appKey || !redirectUri) {
     throw new Error('Set ZHIHU_OAUTH_APP_ID, ZHIHU_OAUTH_APP_KEY and ZHIHU_OAUTH_REDIRECT_URI.');
   }
@@ -35,6 +36,8 @@ export function createAuthServer({ appId, appKey, redirectUri }, request = fetch
 
   const sitePath = callback.pathname.slice(0, -callbackSuffix.length) + '/';
   const authPath = sitePath + 'auth/';
+  const researchPath = authPath + 'zhihu/';
+  const research = accessSecret ? createZhihuResearch(accessSecret, request) : null;
   const pending = new Map();
   const sessions = new Map();
 
@@ -161,10 +164,38 @@ export function createAuthServer({ appId, appKey, redirectUri }, request = fetch
     }
 
     const sessionId = readCookie(req, sessionCookie);
+    const session = sessions.get(sessionId);
+    const activeSession = session && session.expiresAt > Date.now() ? session : null;
     if (req.method === 'GET' && url.pathname === authPath + 'me') {
-      const session = sessions.get(sessionId);
-      const user = session && session.expiresAt > Date.now() ? session.user : null;
-      return json(res, 200, { user });
+      return json(res, 200, {
+        user: activeSession?.user ?? null,
+        ...(research && { zhihuResearch: true }),
+      });
+    }
+
+    if (req.method === 'POST' &&
+        [researchPath + 'research', researchPath + 'plan'].includes(url.pathname)) {
+      if (req.headers.origin !== callback.origin) return json(res, 403, { error: 'Forbidden' });
+      if (!research) return json(res, 503, { error: 'Research is not configured' });
+      if (!activeSession) return json(res, 401, { error: 'Sign in first' });
+      const action = url.pathname.slice(researchPath.length);
+      let input;
+      try {
+        input = researchInput(action, await readResearchInput(req));
+      } catch {
+        return json(res, 400, { error: 'Invalid request' });
+      }
+      if (!input) return json(res, 400, { error: 'Invalid request' });
+
+      const now = Date.now();
+      const recent = (activeSession.researchRequests ?? []).filter(time => time > now - 60_000);
+      if (recent.length >= 6) return json(res, 429, { error: 'Too many requests' });
+      activeSession.researchRequests = [...recent, now];
+      try {
+        return json(res, 200, await research[action](input));
+      } catch {
+        return json(res, 502, { error: 'Zhihu research request failed' });
+      }
     }
 
     if (req.method === 'POST' && url.pathname === authPath + 'logout') {
@@ -207,5 +238,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     appId: process.env.ZHIHU_OAUTH_APP_ID,
     appKey: process.env.ZHIHU_OAUTH_APP_KEY,
     redirectUri: process.env.ZHIHU_OAUTH_REDIRECT_URI,
+    accessSecret: process.env.ZHIHU_ACCESS_SECRET,
   }).listen(port, '127.0.0.1', () => console.log(`SeaOps OAuth listening on 127.0.0.1:${port}`));
 }
