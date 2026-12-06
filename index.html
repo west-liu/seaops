@@ -771,6 +771,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
+window.SEAOPS_DS_KEY = "";
+</script>
+<script>
 /* =========================================================
    展会数据（时间均取自主办方官网）
    ========================================================= */
@@ -1312,8 +1315,16 @@ function parseQuery(raw){
   if(/venetian|威尼斯人/.test(q)) p.venue = 'Venetian';
   ['1号馆','9号馆','13号馆'].forEach(v => { if(q.includes(v)) p.hall = v; });
   if(/有展位|确认的|已确认|确定的/.test(q)) p.confirmedOnly = true;
-  if(/排满|待满|三天|3 ?天|三天都/.test(q)){ const pd = (/每天\s*(\d+)\s*家/.exec(q) || [])[1]; p.days = conf().days.length; p.perDay = pd ? +pd : 8; p.n = Math.min(shopList().length, p.days * p.perDay); p.timeNote = '按 ' + p.days + ' 天排，每天约 ' + p.perDay + ' 家'; }
-  else if(/两天|2 ?天/.test(q)){ p.days = 2; p.n = 12; p.timeNote = '按 2 天排，每天约 6 家'; }
+  const dn = /([2-6]|[二两三四五六])\s*天/.exec(q);
+  const CN = {'二':2,'两':2,'三':3,'四':4,'五':5,'六':6};
+  if(dn || /排满|待满/.test(q)){
+    const pd = (/每天\s*(\d+)\s*家/.exec(q) || [])[1];
+    const want = dn ? (CN[dn[1]] || parseInt(dn[1], 10)) : conf().days.length;
+    p.days = Math.max(1, Math.min(conf().days.length, want));
+    p.perDay = pd ? +pd : 6;
+    p.n = Math.min(shopList().length, p.days * p.perDay);
+    p.timeNote = '按 ' + p.days + ' 天排，每天约 ' + p.perDay + ' 家';
+  }
   else if(/半小时|30 ?分钟/.test(q)){ p.n = 1; p.timeNote = '半小时内只看 1 家'; }
   else if(/两小时|2 ?小时/.test(q)){ p.n = 2; p.timeNote = '两小时内看 2 家'; }
   else if(/半天|半日/.test(q)){ p.n = 3; p.timeNote = '半天看 3 家'; }
@@ -1810,7 +1821,7 @@ function chatSend(text){
 }
 
 const AIC = {
-  get key(){ return localStorage.getItem('seaops_ds_key') || ''; },
+  get key(){ return localStorage.getItem('seaops_ds_key') || window.SEAOPS_DS_KEY || ''; },
   get model(){ return localStorage.getItem('seaops_ds_model') || 'deepseek-chat'; }
 };
 function esc2(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
@@ -2072,15 +2083,15 @@ function renderCards(){
    ========================================================= */
 function fillDays(){
   const total = conf().days.length;
-  const n = Math.min(shopList().length, total * 8);
+  const n = shopList().length;
   const pool = shopList().slice().sort((a,b) => {
     const sa = a.status === 'confirmed' ? 0 : 1, sb = b.status === 'confirmed' ? 0 : 1;
     if(sa !== sb) return sa - sb;
     return (VENUE_ORDER[a.venue]||0) - (VENUE_ORDER[b.venue]||0) || (HALL_ORDER[a.hall]||0) - (HALL_ORDER[b.hall]||0);
   });
   state.picked = new Set(pool.slice(0, n).map(s => s.id));
-  state.perDay = 8;
-  state.receipt = `按 <b>${total} 天</b>排满：每天约 8 家，共 ${n} 家。钱要花在刀刃上 —— 每天留 1 小时机动，别排死。`;
+  state.perDay = Math.ceil(n / total);
+  state.receipt = `按 <b>${total} 天</b>排满：每天约 ${state.perDay} 家，共 ${n} 家。钱要花在刀刃上 —— 每天留 1 小时机动，别排死。`;
   renderAll(); renderRoute();
   toast(`已按 ${total} 天排满，${n} 家`);
 }
@@ -2591,7 +2602,7 @@ document.getElementById('cinput').addEventListener('keydown', e=>{ if(e.key==='E
   function paint(){
     kIn.value = AIC.key; mIn.value = AIC.model;
     const head = document.querySelector('.chat .chead .cs');
-    if(head) head.textContent = AIC.key ? ('已接入 ' + AIC.model + ' · 可以随便问') : '说人话就行：看什么、几天、给谁写话术（⚙ 可接入自己的 DeepSeek）';
+    if(head) head.textContent = AIC.key ? ('DeepSeek · ' + AIC.model + ' · 可以随便问') : '本地规则引擎 · 点 ⚙ 接入 DeepSeek';
   }
   cfg.addEventListener('click', () => { box.hidden = !box.hidden; if(!box.hidden) kIn.focus(); });
   document.getElementById('dsSave').addEventListener('click', () => {
