@@ -386,6 +386,15 @@
   .csh{margin-top:9px;font-size:12px;line-height:1.7;color:var(--mut);}
   .cst{font-size:11px;font-family:var(--mono);color:var(--mut);margin-left:auto;margin-right:6px;}
 
+  .depart{display:flex;gap:14px;align-items:baseline;padding:12px 0 12px 78px;font-size:13.5px;color:var(--mut);border-bottom:1px solid var(--line);}
+  .depart .dt{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);font-weight:700;min-width:86px;}
+  .depart.back{border-bottom:0;padding-bottom:26px;border-bottom:1px solid var(--line);}
+  .trgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:14px;}
+  .trgrid b{font-size:14px;display:block;margin-bottom:8px;}
+  .trgrid p{font-size:13.5px;line-height:1.95;color:var(--mut);margin-bottom:8px;}
+  .trnote{margin-top:16px;font-size:12.5px;color:var(--faint);line-height:1.8;}
+  @media (max-width:1100px){ .trgrid{grid-template-columns:1fr;gap:18px;} }
+
   .emptyday{padding:22px 0 26px 78px;font-size:15px;line-height:2;border-bottom:1px solid var(--line);}
   .dayblock.empty .dsum{color:var(--accent);}
 
@@ -1027,6 +1036,32 @@ const VENUE_ORDER = {'LVCC':0,'Venetian':1,'CHTF':0};
 const HALL_ORDER = {'Central Hall':0,'South Hall 1':1,'West Hall':2,'Eureka Park':3,'1号馆':0,'9号馆':1,'13号馆':2};
 const VENUE_LABEL = {'LVCC':'LVCC 拉斯维加斯会展中心','Venetian':'Venetian Expo','CHTF':'深圳国际会展中心（宝安）'};
 const DAY_START = 9.5*60, DAY_END = 18*60, VISIT_MIN = 30;
+
+const TRANSIT = {
+  ces: {
+    comm: 25, pre: 30,
+    air: 'LAS 机场 → LVCC 打车 15–20 分钟，约 $25–35；CES 期间有官方 shuttle，班次密但要排队，落地先看指示牌。',
+    arrival: '首场前 30 分钟到：证件核验 + 安检排队 10–20 分钟，第一天更久。',
+    between: [
+      'LVCC 园区内（Central / North / West）：Vegas Loop 隧道接驳，排队 10–20 分钟；赶时间直接走，同馆之间步行 5–10 分钟。',
+      'LVCC ↔ Venetian Expo：Monorail 一站约 10 分钟，或沿 Convention Center Dr 步行 20 分钟；打车反而绕 Paradise Rd 更慢。',
+      '别在会场门口叫车，走到下一街区再叫，省 10 分钟。'
+    ],
+    leave: '收工走 Monorail 到 Strip 北段，或打车回酒店；18:00 前后是高峰，多留 20 分钟。'
+  },
+  chtf: {
+    comm: 40, pre: 25,
+    air: '宝安机场 → 深圳国际会展中心：地铁 11 号线到机场北换 20 号线到「国展北」，约 40 分钟；打车 30–40 分钟。',
+    arrival: '首场前 25 分钟到：安检 + 换证，早高峰 8:30–9:15 排队最长。',
+    between: [
+      '1–12 号馆之间步行 10–15 分钟，馆间有免费穿梭巴士，等车 5 分钟。',
+      '南北登录厅之间建议坐穿梭巴士，走地面要 20 分钟。',
+      '停车位紧张，尽量地铁来。'
+    ],
+    leave: '收工坐 20 号线到机场北换 11 号线；17:30 后国展北站限流，多留 15 分钟。'
+  }
+};
+function transit(){ return TRANSIT[state.event] || TRANSIT.ces; }
 
 function shopList(){ return SHOPS.filter(s => s.ev === state.event); }
 function conf(){ return EV_CONF[state.event] || EV_CONF.ces; }
@@ -2139,11 +2174,14 @@ function renderRoute(){
       return;
     }
     const endMin=list[list.length-1].end;
+    const T = transit();
+    const dep = Math.max(0, list[0].start - T.comm - T.pre);
     h+=`<div class="dayblock"><div class="dayhead">
       <span class="dnum">DAY ${di+1}</span>
       <span class="dname">${dayLabel(di)} · ${conf().title}</span>
       <span class="dsum">${fmt(list[0].start)} – ${fmt(endMin)} · ${list.length} 场</span>
-    </div>`;
+    </div>
+    <div class="depart"><span class="dt">${fmt(dep)} 出发</span><span>通勤约 ${T.comm} 分钟 + 提前 ${T.pre} 分钟到场</span></div>`;
     list.forEach(it=>{
       h+=`<div class="tlitem ${it.fixed?'fixed':''}">
         <span class="t">${fmt(it.start)}</span>
@@ -2164,10 +2202,21 @@ function renderRoute(){
         </div>
       </div>`;
     });
+    h+=`<div class="depart back"><span class="dt">${fmt(endMin)} 收工</span><span>返程：${transit().leave}</span></div>`;
     h+='</div>';
   });
 
-  h+=`<div class="orgsec"><h3>路线规则</h3>
+  const T2 = transit();
+  h+=`<div class="orgsec"><h3>交通安排</h3>
+    <div class="trgrid">
+      <div><b>怎么到场</b><p>${T2.air}</p><p>${T2.arrival}</p></div>
+      <div><b>馆间怎么走</b><p>${T2.between.join('</p><p>')}</p></div>
+      <div><b>怎么回去</b><p>${T2.leave}</p><p>住宿建议：离场馆步行 15 分钟内，早高峰省下的时间比省房费值。</p></div>
+    </div>
+    <p class="trnote">以上为通行时间与闸口经验值，实际以主办方公告和现场为准；票务、shuttle 时刻表出发前再核一次。</p>
+  </div>
+
+  <div class="orgsec"><h3>路线规则</h3>
     <p>同馆换展台 10 分钟 · 换馆 25 分钟 · LVCC ↔ Venetian 45 分钟 · 18:00 后自动顺延到次日 · Keynote 时段优先占位，其余绕开。</p></div>`;
   body.innerHTML=h;
   const fb = document.getElementById('fillBtn');
