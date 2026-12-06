@@ -2767,7 +2767,7 @@ renderAgenda();
 renderAll();
 renderNudge();
 renderTokenBadge();
-setTimeout(()=>{ try{ if(!localStorage.getItem('seaops_chat_seen')){ openChat(); localStorage.setItem('seaops_chat_seen','1'); } }catch(e){} }, 1400);
+setTimeout(()=>{ try{ if(document.querySelector('.wizard')) return; if(!localStorage.getItem('seaops_chat_seen')){ openChat(); localStorage.setItem('seaops_chat_seen','1'); } }catch(e){} }, 1400);
 
 function renderNudge(){
   const box = document.getElementById('meNudge');
