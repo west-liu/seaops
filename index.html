@@ -39,7 +39,7 @@
   .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh;}
 
   /* ================= 左侧导航 ================= */
-  .rail{
+  aside.rail{
     position:sticky;top:0;height:100vh;
     background:var(--surface);
     border-right:1px solid var(--line);
@@ -214,7 +214,7 @@
   .tlitem.fixed .ndot{border-color:var(--accent);background:var(--accent);}
   .tlcard{background:var(--surface);border:1px solid var(--line);padding:18px 20px;margin:8px 0 8px 18px;display:flex;align-items:flex-start;gap:16px;transition:border-color .15s;}
   .tlcard:hover{border-color:var(--line2);}
-  .tlcard .cbody{flex:1;min-width:0;}
+  .tlcard .chat .cbody{flex:1;min-width:0;}
   .tlcard .csub{font-size:13.5px;color:var(--muted);margin-top:4px;}
   .tlcard .cwhy{font-size:14.5px;color:var(--ink2);margin-top:7px;line-height:1.7;}
   .tlcard .dur{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--faint);white-space:nowrap;}
@@ -371,10 +371,111 @@
   .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,14px);background:var(--ink);color:#fff;padding:13px 24px;border-radius:3px;font-size:14.5px;opacity:0;pointer-events:none;transition:all .2s;z-index:120;box-shadow:0 12px 40px rgba(0,0,0,.28);}
   .toast.on{opacity:1;transform:translate(-50%,0);}
 
+  /* ================= 场馆平面 ================= */
+  .hallwrap{background:var(--surface);border:1px solid var(--line);padding:20px 22px 22px;margin-bottom:26px;}
+  .hh{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .hh b{font-size:15.5px;font-weight:700;}
+  .hh span{font-size:13px;color:var(--faint);}
+  .hh .reset{margin-left:auto;background:none;border:0;cursor:pointer;font-family:inherit;font-size:13px;color:var(--accent);border-bottom:1px solid var(--accent);padding:0 0 1px;}
+  .hallmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px;}
+  .hblock{appearance:none;cursor:pointer;text-align:left;font-family:inherit;background:var(--surface2);border:1px solid var(--line2);border-radius:3px;padding:14px 14px 12px;transition:all .15s;position:relative;min-height:104px;}
+  .hblock:hover{border-color:var(--ink);}
+  .hblock.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .hblock .hn{font-size:14.5px;font-weight:700;display:block;letter-spacing:-.2px;}
+  .hblock .hv{font-size:11.5px;color:var(--faint);letter-spacing:.4px;display:block;margin-top:3px;}
+  .hblock.on .hv{color:rgba(255,255,255,.55);}
+  .hblock .hc{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;margin-top:14px;display:block;letter-spacing:-.6px;line-height:1;}
+  .hblock .hc small{font-size:11.5px;font-weight:400;color:var(--faint);margin-left:4px;letter-spacing:0;}
+  .hblock.on .hc small{color:rgba(255,255,255,.5);}
+  .hblock .hp{position:absolute;right:12px;top:12px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);border:1px solid #EBC9B8;background:var(--accent-soft);border-radius:2px;padding:1px 5px;}
+  .hblock.on .hp{color:#F3C0A8;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.1);}
+
+  /* ================= 会议日程 ================= */
+  .agenda{background:var(--surface);border:1px solid var(--line);margin-bottom:34px;}
+  .aghead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  .aghead b{font-size:15.5px;}
+  .aghead span{font-size:13px;color:var(--faint);}
+  .agrow{display:grid;grid-template-columns:104px 1fr auto;gap:18px;padding:15px 20px;border-bottom:1px solid var(--line);align-items:center;}
+  .agrow:last-child{border-bottom:0;}
+  .agrow .at{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--ink);font-weight:500;}
+  .agrow .at em{display:block;font-style:normal;font-size:11.5px;color:var(--faint);font-weight:400;margin-top:2px;}
+  .agrow .an{font-size:14.5px;font-weight:500;line-height:1.6;}
+  .agrow .aw{font-size:12.5px;color:var(--faint);margin-top:4px;}
+  .agtag{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.6px;color:var(--accent);border:1px solid #EBC9B8;background:var(--accent-soft);padding:2px 6px;border-radius:2px;margin-left:9px;vertical-align:1px;}
+  .conflict{background:#FCF3E6;border:1px solid #E6C9A3;border-left:4px solid #B9812B;padding:18px 22px;margin-bottom:26px;font-size:14.5px;color:#6B4A1E;line-height:1.85;}
+  .conflict b{color:#43300F;}
+  .conflict .fix{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;}
+  .conflict .btn{background:none;border-color:#D9B98C;color:#6B4A1E;min-height:38px;padding:7px 14px;font-size:13.5px;}
+  .tlcard.ag{border-left:3px solid #B9812B;background:#FDFAF4;}
+
+  /* ================= 攻略 ================= */
+  .guide{max-width:768px;}
+  .gtitle{font-size:34px;font-weight:900;line-height:1.3;letter-spacing:-.8px;margin-bottom:12px;}
+  .gmeta{font-size:13px;color:var(--faint);font-family:'JetBrains Mono',monospace;margin-bottom:24px;letter-spacing:.3px;}
+  .gtools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px;}
+  .gbody{background:var(--surface);border:1px solid var(--line);padding:38px 44px;font-size:15.5px;line-height:1.95;color:var(--ink2);}
+  .gbody h3{font-size:19.5px;font-weight:700;color:var(--ink);margin:30px 0 10px;letter-spacing:-.3px;}
+  .gbody h3:first-child{margin-top:0;}
+  .gbody p{margin-bottom:15px;}
+  .gbody ul{margin:0 0 18px 22px;}
+  .gbody li{margin-bottom:7px;}
+  .gbody b{color:var(--ink);}
+  .gfoot{display:flex;gap:18px;align-items:center;font-size:12.5px;color:var(--faint);margin-top:16px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;}
+
+  /* ================= 对话 ================= */
+  .chatfab{position:fixed;right:26px;bottom:26px;z-index:80;background:var(--ink);color:#fff;border:0;border-radius:3px;padding:15px 20px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 12px 34px rgba(20,23,28,.26);display:flex;align-items:center;gap:10px;transition:bottom .18s;}
+  .chatfab .d{width:8px;height:8px;border-radius:50%;background:#6BE08F;flex-shrink:0;}
+  .chatfab:hover{background:#000;}
+  .chat{position:fixed;right:0;top:0;bottom:0;z-index:90;width:452px;max-width:100vw;background:var(--surface);border-left:1px solid var(--line2);z-index:70;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .24s ease;}
+  .chat.on{transform:none;box-shadow:-24px 0 70px rgba(20,23,28,.14);}
+  .chead{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 18px;border-bottom:1px solid var(--line);}
+  .chead .cmark{width:34px;height:34px;border-radius:3px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;}
+  .chead b{font-size:16px;display:block;line-height:1.4;}
+  .chead .cs{font-size:12px;color:var(--faint);line-height:1.5;}
+  .chead .x{margin-left:auto;background:none;border:0;font-size:18px;color:var(--faint);cursor:pointer;line-height:1;padding:6px 2px;}
+  .chead .x:hover{color:var(--ink);}
+  .chat .cbody{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:20px;scroll-behavior:smooth;}
+  .chat .msg{display:flex;gap:10px;font-size:15px;line-height:1.8;align-items:flex-start;}
+  .chat .msg .av{width:26px;height:26px;border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;margin-top:2px;}
+  .chat .msg.ai .av{background:var(--ink);color:#fff;}
+  .chat .msg.me{flex-direction:row-reverse;}
+  .chat .msg.me .av{background:var(--accent-soft);color:var(--accent);border:1px solid #EBC9B8;}
+  .bub{padding:12px 15px;border-radius:3px;max-width:88%;}
+  .chat .msg.ai .bub{background:var(--surface2);border:1px solid var(--line);}
+  .chat .msg.me .bub{background:var(--ink);color:#fff;max-width:78%;}
+  .chat .msg.ai .bub b{color:var(--ink);font-weight:700;}
+  .chat .bub .macts{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;}
+  .chat .bub .mact2{appearance:none;cursor:pointer;font-family:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:2px;transition:all .15s;}
+  .chat .bub .mact2:hover{border-color:var(--accent);color:var(--accent);}
+  .chat .bub .mact2.solid{border-color:var(--ink);background:var(--ink);color:#fff;}
+  .chat .bub .mact2.solid:hover{background:#000;color:#fff;}
+  .chat .bub ul{margin:8px 0 0 18px;}
+  .chat .bub li{margin-bottom:3px;}
+  .chat .ctyping{display:flex;gap:5px;padding:6px 2px;}
+  .chat .ctyping i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:blink 1.1s infinite;}
+  .chat .ctyping i:nth-child(2){animation-delay:.18s;}
+  .chat .ctyping i:nth-child(3){animation-delay:.36s;}
+  @keyframes blink{0%,60%,100%{opacity:.22;}30%{opacity:1;}}
+  .chat .cchips{display:flex;gap:7px;flex-wrap:wrap;padding:0 22px 14px;}
+  .chat .cchips button{appearance:none;cursor:pointer;font-family:inherit;font-size:13px;padding:7px 11px;border:1px dashed var(--line2);background:none;color:var(--muted);border-radius:2px;transition:all .15s;}
+  .chat .cchips button:hover{border-style:solid;border-color:var(--accent);color:var(--accent);}
+  .chat .cinput{display:flex;gap:10px;padding:14px 18px 18px;border-top:1px solid var(--line);}
+  .chat .cinput input{flex:1;border:1px solid var(--line2);border-radius:3px;padding:12px 14px;font-family:inherit;font-size:15px;outline:0;color:var(--ink);min-width:0;}
+  .chat .cinput input:focus{border-color:var(--ink);}
+  .chat .cinput button{appearance:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:700;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:3px;padding:0 20px;}
+  @media (max-width:700px){
+    .chat{width:100%;}
+    .chatfab{bottom:96px;right:16px;padding:13px 16px;font-size:14px;}
+    .agrow{grid-template-columns:84px 1fr;gap:12px;}
+    .agrow .agact{grid-column:2;}
+    .gbody{padding:24px 22px;}
+    .gtitle{font-size:26px;}
+  }
+
   /* ================= 响应式 ================= */
   @media (max-width:1100px){
     .app{grid-template-columns:minmax(0,1fr);}
-    .rail{position:sticky;top:0;height:auto;min-width:0;flex-direction:row;align-items:center;padding:14px 20px;gap:20px;overflow-x:auto;z-index:80;}
+    aside.rail{position:sticky;top:0;height:auto;min-width:0;flex-direction:row;align-items:center;padding:14px 20px;gap:20px;overflow-x:auto;z-index:80;}
     .nav{flex-shrink:0;}
     .brand{gap:10px;}
     .mark{width:36px;height:36px;font-size:14px;}
@@ -417,9 +518,11 @@
       <button class="navitem" data-view="route"><span class="idx">03</span><span>我的路线</span><span class="n" id="tabRoute">—</span></button>
       <button class="navitem" data-view="pack"><span class="idx">04</span><span>对接包</span><span class="n" id="tabPack">—</span></button>
       <button class="navitem" data-view="ledger"><span class="idx">05</span><span>人脉台账</span><span class="n" id="tabLedger">—</span></button>
+      <button class="navitem" data-view="guide"><span class="idx">06</span><span>逛展攻略</span><span class="n" id="tabGuide">—</span></button>
     </nav>
     <button class="railcta" id="railCta">建立我的画像 →</button>
     <div class="railfoot">
+      <div id="tokenBadge" style="font-size:12px;color:var(--faint);margin-bottom:10px"></div>
       <b>2027 全年 · 9 座城市</b><br>
       展会时间取自各主办方官网，未公布的标「待公布」。
     </div>
@@ -461,6 +564,15 @@
 
       <div class="evtabs" id="evTabs"></div>
 
+      <div class="hallwrap">
+        <div class="hh">
+          <b>场馆平面</b>
+          <span id="hallHint">点一个馆，只看这个馆里的人</span>
+          <button class="reset" id="hallReset" style="display:none">看全部场馆</button>
+        </div>
+        <div class="hallmap" id="hallmap"></div>
+      </div>
+
       <div class="radarlayout">
         <aside class="filters" id="filters"></aside>
         <div><div class="cards" id="cards"></div></div>
@@ -474,6 +586,7 @@
         <h2>我的路线</h2>
         <p>按场馆分区 + 步行时间自动排序，keynote 等固定时段优先占位。不会让你在 Central 和 Venetian 之间来回跑。</p>
       </div>
+      <div id="agendaBody"></div>
       <div id="routeBody"></div>
     </section>
 
@@ -519,7 +632,36 @@
       </div>
     </section>
 
+    <!-- ============ 视图：逛展攻略 ============ -->
+    <section class="view" id="view-guide">
+      <div class="pagehead">
+        <div class="eyebrow" id="guideEyebrow">CES 2027 · 内容沉淀</div>
+        <h2>逛展攻略</h2>
+        <p>把你选的展商、排好的路线、写好的话术，直接变成一篇能发的干货。发到知乎，就是下一次的客源入口。</p>
+      </div>
+      <div id="guideBody"></div>
+    </section>
+
   </main>
+</div>
+
+<button class="chatfab" id="chatFab"><span class="d"></span>问 AI · 对话式规划</button>
+
+<div class="chat" id="chat">
+  <div class="chead">
+    <div class="cmark">AI</div>
+    <div>
+      <b>SeaOps 规划助手</b>
+      <span class="cs">说人话就行：看什么、几天、给谁写话术</span>
+    </div>
+    <button class="x" id="chatClose">✕</button>
+  </div>
+  <div class="cbody" id="cbody"></div>
+  <div class="cchips" id="cchips"></div>
+  <div class="cinput">
+    <input id="cinput" type="text" placeholder="例：我想逛机器人，半天能走完" autocomplete="off">
+    <button id="cgo">发送</button>
+  </div>
 </div>
 
 <div class="actionbar" id="actionbar">
@@ -761,8 +903,11 @@ const MERGES = [
 
 const state = {
   picked: new Set(['roborock','dreame','tozo','havit','galbot']),
-  cat:'all', venue:'all', status:'all', view:'map',
-  event:'ces', receipt:null
+  cat:'all', venue:'all', status:'all', view:'map', hall:'all',
+  event:'ces', receipt:null,
+  agenda:new Set(),
+  chat:{msgs:[], ctx:null, opened:false},
+  tokens:0
 };
 
 const EV_CONF = {
@@ -771,6 +916,23 @@ const EV_CONF = {
   chtf: {title:'高交会 第 29 届', sub:'深圳 · 宝安', eyebrow:'高交会 第 29 届 · 深圳',
          days:['11/15 周一','11/16 周二','11/17 周三']}
 };
+
+const AGENDA = {
+  ces: [
+    {day:0, t:'12:30', end:'13:30', k:'press', title:'中国品牌媒体圆桌（凭媒体证入场）', where:'LVCC · Media Center'},
+    {day:0, t:'14:30', end:'15:15', k:'panel',   title:'人形机器人量产，还差哪一步', where:'LVCC North · Panel Stage'},
+    {day:1, t:'10:00', end:'11:00', k:'closed',  title:'中国硬件出海闭门圆桌（需邀请）', where:'Venetian · Eureka Park Stage'},
+    {day:1, t:'15:00', end:'16:00', k:'demo',    title:'AgiBot 灵巧手现场演示', where:'Eureka Park · AgiBot 展台', who:'agibot'},
+    {day:2, t:'11:00', end:'12:00', k:'press',   title:'Best of Innovation 颁奖与媒体场', where:'LVCC · Media Center'}
+  ],
+  chtf: [
+    {day:0, t:'10:00', end:'11:00', k:'keynote', title:'开幕式与主论坛：中国制造出海新通道', where:'深圳国际会展中心 · 主论坛区'},
+    {day:0, t:'14:00', end:'15:00', k:'demo',    title:'人形机器人专场演示', where:'1号馆 · 演示区'},
+    {day:1, t:'10:30', end:'11:30', k:'panel',   title:'东南亚渠道对接会（越南 / 印尼 / 泰国）', where:'9号馆 · 对接区'}
+  ]
+};
+const AG_K = {keynote:3, closed:2, panel:1, demo:1, press:0};
+const AG_LABEL = {keynote:'KEYNOTE', closed:'闭门', panel:'论坛', demo:'演示', press:'媒体'};
 
 const VENUE_ORDER = {'LVCC':0,'Venetian':1,'CHTF':0};
 const HALL_ORDER = {'Central Hall':0,'South Hall 1':1,'West Hall':2,'Eureka Park':3,'1号馆':0,'9号馆':1,'13号馆':2};
@@ -880,8 +1042,39 @@ function fmt(min){ return String(Math.floor(min/60)).padStart(2,'0')+':'+String(
 function travelTime(a,b){ if(!a) return 0; if(a.venue!==b.venue) return 45; if(a.hall!==b.hall) return 25; return 10; }
 function travelText(a,b){ if(!a) return '开场'; if(a.venue!==b.venue) return '跨馆 步行 45 分钟（LVCC ↔ Venetian）'; if(a.hall!==b.hall) return '换馆 步行 25 分钟'; return '同馆 步行 10 分钟'; }
 
+function agKey(a){ return a.day + '|' + a.t; }
+
+function agVenue(a){
+  if(state.event === 'chtf') return 'CHTF';
+  if(/Venetian|Eureka/i.test(a.where)) return 'Venetian';
+  return 'LVCC';
+}
+function agHall(a){
+  if(state.event === 'chtf'){
+    if(a.where.includes('9号馆')) return '9号馆';
+    if(a.where.includes('13号馆')) return '13号馆';
+    return '1号馆';
+  }
+  if(/Venetian|Eureka/i.test(a.where)) return 'Eureka Park';
+  if(/North/i.test(a.where)) return 'Central Hall';
+  return 'Central Hall';
+}
+function agItems(){
+  return (AGENDA[state.event] || []).filter(a => state.agenda.has(agKey(a))).map(a => ({
+    id:'ag:' + agKey(a), ag:true, agTitle:a.title, cn:a.title, k:a.k,
+    venue:agVenue(a), hall:agHall(a), booth:'—', hook:a.where,
+    status:'agenda', cat:'会议', city:'',
+    fixed:{day:a.day, start:a.t, end:a.end}
+  }));
+}
+function prOf(it){
+  if(!it.fixed) return 0;
+  if(it.ag) return AG_K[it.k] || 0;
+  return 3;
+}
+
 function buildRoute(){
-  const items = shopList().filter(s => state.picked.has(s.id));
+  const items = shopList().filter(s => state.picked.has(s.id)).concat(agItems());
   if (!items.length) return null;
 
   const fixed = items.filter(i=>i.fixed).sort((a,b)=>a.fixed.day-b.fixed.day||toMin(a.fixed.start)-toMin(b.fixed.start));
@@ -939,7 +1132,18 @@ function buildRoute(){
     });
   });
 
-  return {days,totalVisit,totalWalk,venues,count:items.length};
+  const conflicts = [];
+  days.forEach((list,di) => {
+    for(let i=0;i<list.length;i++){
+      for(let j=i+1;j<list.length;j++){
+        const A = list[i], B = list[j];
+        if(A.start < B.end && B.start < A.end) conflicts.push({day:di, a:A, b:B});
+      }
+    }
+  });
+
+  const shopCount = items.filter(i => !i.ag).length;
+  return {days,totalVisit,totalWalk,venues,conflicts,count:shopCount,agCount:items.length - shopCount};
 }
 
 /* =========================================================
@@ -984,8 +1188,8 @@ function renderEventUI(){
     b.addEventListener('click', () => {
       state.event = b.dataset.ev2;
       state.cat = 'all'; state.venue = 'all'; state.status = 'all';
-      state.receipt = null;
-      renderEventUI(); renderFilters(); renderCards(); renderAll();
+      state.receipt = null; state.hall = 'all';
+      renderEventUI(); renderFilters(); renderCards(); renderHallMap(); renderAgenda(); renderAll();
     });
   });
 }
@@ -1001,60 +1205,509 @@ function renderAIChips(){
   });
 }
 
-function aiPlan(text){
-  const raw = (text || '').trim();
-  if(!raw) return;
-  const q = raw.toLowerCase();
+function parseQuery(raw){
+  const q = (raw || '').toLowerCase();
+  const p = {raw:raw, concepts:[], venue:null, hall:null, confirmedOnly:false, n:null, timeNote:'默认 4 家'};
+  p.concepts = AI_CONCEPTS.filter(c => c.k.some(k => q.includes(k)));
+  if(/lvcc|拉斯维加斯/.test(q)) p.venue = 'LVCC';
+  if(/venetian|威尼斯人/.test(q)) p.venue = 'Venetian';
+  ['1号馆','9号馆','13号馆'].forEach(v => { if(q.includes(v)) p.hall = v; });
+  if(/有展位|确认的|已确认|确定的/.test(q)) p.confirmedOnly = true;
+  if(/半小时|30 ?分钟/.test(q)){ p.n = 1; p.timeNote = '半小时内只看 1 家'; }
+  else if(/两小时|2 ?小时/.test(q)){ p.n = 2; p.timeNote = '两小时内看 2 家'; }
+  else if(/半天|半日/.test(q)){ p.n = 3; p.timeNote = '半天看 3 家'; }
+  else if(/一天|全天/.test(q)){ p.n = 6; p.timeNote = '一天看 6 家'; }
+  else if(/全部|都给我|都看|所有/.test(q)){ p.n = 999; p.timeNote = '全都要'; }
+  return p;
+}
 
-  const concepts = AI_CONCEPTS.filter(c => c.k.some(k => q.includes(k)));
+function resolvePicks(p, off){
   let pool = shopList();
-
-  if(concepts.length){
-    const terms = concepts.flatMap(c => c.t);
+  if(p.concepts.length){
+    const terms = p.concepts.flatMap(c => c.t);
     pool = pool.filter(s => {
       const hay = (s.cat + ' ' + s.hook + ' ' + s.value + ' ' + s.name).toLowerCase();
       return terms.some(t => hay.includes(t));
     });
   }
+  if(p.venue) pool = pool.filter(s => s.venue === p.venue);
+  if(p.hall) pool = pool.filter(s => s.hall === p.hall);
+  if(p.confirmedOnly) pool = pool.filter(s => !String(s.booth).includes('待'));
 
-  if(/lvcc|拉斯维加斯/.test(q)) pool = pool.filter(s => s.venue === 'LVCC');
-  if(/venetian|威尼斯人/.test(q)) pool = pool.filter(s => s.venue === 'Venetian');
-  ['1号馆','9号馆','13号馆'].forEach(v => { if(q.includes(v)) pool = pool.filter(s => s.hall === v); });
-  if(/有展位|确认的|已确认/.test(q)) pool = pool.filter(s => !String(s.booth).includes('待'));
-
-  let n = 4, timeNote = '默认 4 家';
-  if(/半小时|30 ?分钟/.test(q)){ n = 1; timeNote = '半小时内只看 1 家'; }
-  else if(/两小时|2 ?小时/.test(q)){ n = 2; timeNote = '两小时内看 2 家'; }
-  else if(/半天|半日/.test(q)){ n = 3; timeNote = '半天看 3 家'; }
-  else if(/一天|全天/.test(q)){ n = 6; timeNote = '一天看 6 家'; }
-  else if(/全部|都给我|都看/.test(q)){ n = pool.length; timeNote = '全都要'; }
-
-  const preferCats = concepts.flatMap(c => c.p || []);
+  const prefer = p.concepts.flatMap(c => c.p || []);
   pool = pool.slice().sort((a,b) => {
-    const pa = preferCats.includes(a.cat) ? 0 : 1, pb = preferCats.includes(b.cat) ? 0 : 1;
+    const pa = prefer.includes(a.cat) ? 0 : 1, pb = prefer.includes(b.cat) ? 0 : 1;
     if(pa !== pb) return pa - pb;
     const sa = a.status === 'confirmed' ? 0 : 1, sb = b.status === 'confirmed' ? 0 : 1;
     if(sa !== sb) return sa - sb;
     const ba = String(a.booth).includes('待') ? 1 : 0, bb = String(b.booth).includes('待') ? 1 : 0;
     return ba - bb;
   });
+  const n = Math.min(p.n || 4, pool.length);
+  const o = Math.min(off || 0, Math.max(0, pool.length - 1));
+  return {pool, chosen: pool.slice(o, o + n)};
+}
 
-  const chosen = pool.slice(0, n);
+function aiPlan(text){
+  const raw = (text || '').trim();
+  if(!raw) return;
+  const p = parseQuery(raw);
+  const {pool, chosen} = resolvePicks(p, 0);
 
   if(!chosen.length){
-    state.receipt = `没找到匹配的展商。当前展会：<b>${conf().title}</b>。换个说法，或者切到另一个展会看看。`;
-    renderRoute(); switchView('route');
+    state.receipt = `没找到匹配的展商。当前展会：<b>${conf().title}</b>。换个说法，或者切到另一个展会看看。 <button class="btn" id="aiRedo">换一种说法</button>`;
+    renderAll(); switchView('route');
     return;
   }
-
   state.picked = new Set(chosen.map(s => s.id));
-  state.receipt = `你说：<b>${raw}</b> ｜ 我理解成：${concepts.length ? concepts.map(c => c.k[0]).join(' + ') : '不限品类'} · ${timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`;
-
-  renderAll();
-  switchView('route');
+  state.receipt = `你说：<b>${raw}</b> ｜ 我理解成：${p.concepts.length ? p.concepts.map(c => c.k[0]).join(' + ') : '不限品类'} · ${p.timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`;
+  renderAll(); switchView('route');
   const redo = document.getElementById('aiRedo');
   if(redo) redo.addEventListener('click', () => { switchView('radar'); document.getElementById('aiInput').focus(); });
 }
+
+
+/* =========================================================
+   场馆平面
+   ========================================================= */
+function renderHallMap(){
+  const box = document.getElementById('hallmap');
+  if(!box) return;
+  const list = shopList();
+  const groups = {};
+  list.forEach(s => {
+    if(!groups[s.venue]) groups[s.venue] = {venue:s.venue, halls:{}};
+    groups[s.venue].halls[s.hall] = (groups[s.venue].halls[s.hall] || 0) + 1;
+  });
+  const venueOrder = Object.keys(groups).sort((a,b) => (VENUE_ORDER[a]||0) - (VENUE_ORDER[b]||0));
+  let html = '';
+  venueOrder.forEach(v => {
+    const halls = Object.keys(groups[v].halls).sort((a,b) => (HALL_ORDER[a]||0) - (HALL_ORDER[b]||0));
+    halls.forEach(hall => {
+      const total = groups[v].halls[hall];
+      const picked = list.filter(s => s.venue === v && s.hall === hall && state.picked.has(s.id)).length;
+      const on = state.hall === hall;
+      const short = v === 'Venetian' ? 'Venetian Expo' : (v === 'CHTF' ? '深圳国际会展中心' : 'LVCC');
+      html += `<button class="hblock ${on?'on':''}" data-hall="${hall}">
+        <span class="hp">${picked?('已选 '+picked):''}</span>
+        <span class="hn">${hall}</span>
+        <span class="hv">${short}</span>
+        <span class="hc">${total}<small>家</small></span>
+      </button>`;
+    });
+  });
+  box.innerHTML = html;
+  document.getElementById('hallHint').textContent = state.hall === 'all'
+    ? '点一个馆，只看这个馆里的人'
+    : `正在只看 ${state.hall} · ${list.filter(s=>s.hall===state.hall).length} 家`;
+  document.getElementById('hallReset').style.display = state.hall === 'all' ? 'none' : 'inline-block';
+
+  box.querySelectorAll('[data-hall]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.hall = (state.hall === b.dataset.hall) ? 'all' : b.dataset.hall;
+      renderHallMap(); renderFilters(); renderCards();
+      const cards = document.getElementById('cards');
+      if(cards) cards.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+  const rst = document.getElementById('hallReset');
+  if(rst && !rst.dataset.bound){
+    rst.dataset.bound = '1';
+    rst.addEventListener('click', () => { state.hall = 'all'; renderHallMap(); renderFilters(); renderCards(); });
+  }
+}
+
+/* =========================================================
+   会议日程 + 冲突
+   ========================================================= */
+function renderAgenda(){
+  const box = document.getElementById('agendaBody');
+  if(!box) return;
+  const list = AGENDA[state.event] || [];
+  if(!list.length){ box.innerHTML = ''; return; }
+  const rows = list.map(a => {
+    const on = state.agenda.has(agKey(a));
+    return `<div class="agrow">
+      <span class="at">${a.t}<em>${dayLabel(a.day)}</em></span>
+      <div>
+        <div class="an">${a.title}<span class="agtag">${AG_LABEL[a.k]}</span></div>
+        <div class="aw">${a.where}</div>
+      </div>
+      <button class="btn ghost ${on?'on':''} agact" data-ag="${agKey(a)}">${on?'✓ 在行程里':'+ 加入行程'}</button>
+    </div>`;
+  }).join('');
+  box.innerHTML = `<div class="agenda">
+    <div class="aghead"><b>会议日程</b><span>加进行程后，路线会自动给它们留位置；撞车会当场提示</span></div>
+    ${rows}
+  </div>`;
+  box.querySelectorAll('[data-ag]').forEach(b => {
+    b.addEventListener('click', () => {
+      const k = b.dataset.ag;
+      if(state.agenda.has(k)) state.agenda.delete(k); else state.agenda.add(k);
+      renderAgenda(); renderAll();
+    });
+  });
+}
+
+function conflictHtml(r){
+  if(!r.conflicts.length) return '';
+  const c = r.conflicts[0];
+  const A = c.a.item, B = c.b.item;
+  const nameOf = it => it.ag ? ('会议「' + it.agTitle + '」') : it.cn;
+  const pa = prOf(A), pb = prOf(B);
+  const keep = pa >= pb ? A : B, drop = pa >= pb ? B : A;
+  return `<div class="conflict">
+    <b>时间撞车：${nameOf(A)}（${fmt(c.a.start)}–${fmt(c.a.end)}）与 ${nameOf(B)}（${fmt(c.b.start)}–${fmt(c.b.end)}）重叠，${dayLabel(c.day)}。</b><br>
+    优先级建议：Keynote / 已确认的展台 &gt; 闭门圆桌 &gt; 论坛与演示 &gt; 媒体场。按这个口径，先保 <b>${nameOf(keep)}</b>，${nameOf(drop)} 换成邮件或改天。
+    <div class="fix">
+      <button class="btn" id="fixConflict" data-keep="${keep.id}" data-drop="${drop.id}">按优先级自动解决</button>
+      <button class="btn" id="seeAgenda">先看日程</button>
+    </div>
+  </div>`;
+}
+
+function applyConflictFix(keepId, dropId){
+  if(dropId.indexOf('ag:') === 0) state.agenda.delete(dropId.slice(3));
+  else state.picked.delete(dropId);
+  if(keepId.indexOf('ag:') !== 0) state.picked.add(keepId);
+  renderAgenda(); renderAll();
+  toast('已按优先级排好，会议与展台不再打架');
+}
+
+/* =========================================================
+   逛展攻略
+   ========================================================= */
+function guideInputs(){
+  const items = shopList().filter(s => state.picked.has(s.id));
+  const r = buildRoute();
+  return {items, r};
+}
+
+function buildGuideMd(){
+  const {items, r} = guideInputs();
+  const ev = conf();
+  const days = r ? r.days.filter(d => d.length).length : 0;
+  const who = me.ready ? `${me.city} 的${me.role}` : '中国出海从业者';
+  const L = [];
+  L.push(`# ${ev.title}：${items.length} 家中国展商，${days} 天怎么走`);
+  L.push('');
+  L.push(`> 一位${who}的实地路线。展位取自官方名录，路线按展馆动线排过，话术可以直接抄。`);
+  L.push('');
+  L.push('## 先说结论');
+  L.push('');
+  const first = items[0];
+  L.push(`- **几天够**：${days} 天。${days >= 2 ? '别想着一天看完，' + ev.title + '的馆与馆之间走一趟就是 40 分钟。' : '一天足够，但别贪多。'}`);
+  L.push(`- **先去谁**：${first ? first.cn + '（' + first.hall + (String(first.booth).includes('待') ? '' : ' · 展位 ' + first.booth) + '）' : '—'}，${first ? first.hook : ''}`);
+  L.push(`- **留多少时间**：每家 30 分钟，路上按同馆 10 分钟、换馆 25 分钟算。`);
+  L.push('');
+  L.push('## 路线怎么排');
+  L.push('');
+  (r ? r.days : []).forEach((list, di) => {
+    if(!list.length) return;
+    L.push(`### ${dayLabel(di)}`);
+    L.push('');
+    list.forEach(it => {
+      const nm = it.item.ag ? `**${it.item.agTitle}**（${AG_LABEL[it.item.k]}）` : `**${it.item.cn}** · ${it.item.hall} · 展位 ${it.item.booth}`;
+      L.push(`- ${fmt(it.start)}–${fmt(it.end)}　${nm}　${it.item.ag ? it.item.hook : it.item.hook}`);
+    });
+    L.push('');
+  });
+  L.push('## 值得停下来的几家');
+  L.push('');
+  items.slice(0, 4).forEach(s => {
+    L.push(`### ${s.cn}`);
+    L.push('');
+    L.push(`- 在看什么：${s.hook}`);
+    L.push(`- 为什么值得停：${s.value}`);
+    L.push('');
+  });
+  L.push('## 到了展台第一句说什么');
+  L.push('');
+  items.slice(0, 2).forEach(s => {
+    L.push(`**${s.cn}**`);
+    L.push('');
+    L.push('```');
+    L.push(s.pitch);
+    L.push('```');
+    L.push('');
+  });
+  L.push('## 会后怎么收');
+  L.push('');
+  L.push('- 当天晚上把名片和聊天记录丢进人脉台账，标清楚「他要什么 / 我能给什么」。');
+  L.push('- 48 小时内发跟进邮件，附上现场拍的产品图，比名片有效十倍。');
+  L.push('- 一周后回看：谁回了、谁没回。没回的换一条线，别重复发。');
+  L.push('');
+  L.push('---');
+  L.push('');
+  L.push(`数据说明：${ev.title} 的展商与展位取自公开名录；标「预计」的是有公开依据但未最终确认，标「模拟」的是为测试流程造的样本，不作为事实引用。`);
+  return L.join('\n');
+}
+
+function mdToHtml(md){
+  const lines = md.split('\n');
+  let out = '', inList = false, inCode = false;
+  const inline = t => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  lines.forEach(raw => {
+    const line = raw;
+    if(line.trim() === '```'){ inCode = !inCode; out += inCode ? '<pre style="background:var(--surface2);border:1px solid var(--line);padding:14px 16px;font-family:\'JetBrains Mono\',monospace;font-size:13px;line-height:1.8;overflow-x:auto;margin-bottom:16px;white-space:pre-wrap">' : '</pre>'; return; }
+    if(inCode){ out += (line + '\n'); return; }
+    if(/^# /.test(line)){ return; }
+    if(/^## /.test(line)){ if(inList){ out += '</ul>'; inList = false; } out += `<h3>${inline(line.slice(3))}</h3>`; return; }
+    if(/^### /.test(line)){ if(inList){ out += '</ul>'; inList = false; } out += `<h3 style="font-size:16.5px">${inline(line.slice(4))}</h3>`; return; }
+    if(/^> /.test(line)){ if(inList){ out += '</ul>'; inList = false; } out += `<p style="color:var(--muted);border-left:3px solid var(--line2);padding-left:14px">${inline(line.slice(2))}</p>`; return; }
+    if(/^- /.test(line)){ if(!inList){ out += '<ul>'; inList = true; } out += `<li>${inline(line.slice(2))}</li>`; return; }
+    if(/^---+$/.test(line.trim())){ if(inList){ out += '</ul>'; inList = false; } out += '<hr style="border:0;border-top:1px solid var(--line);margin:26px 0">'; return; }
+    if(!line.trim()){ if(inList){ out += '</ul>'; inList = false; } return; }
+    if(inList){ out += '</ul>'; inList = false; }
+    out += `<p>${inline(line)}</p>`;
+  });
+  if(inList) out += '</ul>';
+  return out;
+}
+
+function renderGuide(){
+  const {items, r} = guideInputs();
+  const box = document.getElementById('guideBody');
+  document.getElementById('tabGuide').textContent = items.length ? items.length + '' : '—';
+  document.getElementById('guideEyebrow').textContent = conf().title + ' · 内容沉淀';
+
+  if(!items.length){
+    box.innerHTML = `<div class="empty"><div class="big">✎</div><h3>还没有东西可写</h3><p>先在展商雷达选几家，或者在右下角跟 AI 说一句「我想逛机器人，半天」。攻略会自己长出来，不用你写。</p><button class="btn primary" id="goRadar3">去选展商</button></div>`;
+    document.getElementById('goRadar3').addEventListener('click', () => switchView('radar'));
+    return;
+  }
+
+  const md = buildGuideMd();
+  const tokens = Math.round(md.length * 1.6) + 260;
+  const words = md.replace(/[#>*`\-]/g, '').replace(/\s/g, '').length;
+
+  box.innerHTML = `<div class="guide">
+    <div class="gtitle">${conf().title}：${items.length} 家中国展商，${r ? r.days.filter(d=>d.length).length : 1} 天怎么走</div>
+    <div class="gmeta">DRAFT · 约 ${words} 字 · 由 ${items.length} 家展商 + ${r ? r.count : 0} 个行程点生成</div>
+    <div class="gtools">
+      <button class="btn primary" id="gCopy">复制全文</button>
+      <button class="btn" id="gDl">下载 .md</button>
+      <button class="btn" id="gZhihu">去知乎发布 →</button>
+      <button class="btn ghost" id="gRegen">重新生成</button>
+    </div>
+    <div class="gbody">${mdToHtml(md)}</div>
+    <div class="gfoot"><span>本次生成 ${tokens} tokens</span><span>·</span><span id="gTrips">打卡 1 场</span><span>·</span><span>发布后可作为下一次的引流入口</span></div>
+  </div>`;
+
+  const mark = () => {
+    let n = 0;
+    try{ n = parseInt(localStorage.getItem('seaops_trips') || '0', 10) || 0; }catch(e){}
+    n += 1;
+    try{ localStorage.setItem('seaops_trips', String(n)); }catch(e){}
+    state.tokens += tokens;
+    const g = document.getElementById('gTrips');
+    if(g) g.textContent = '打卡 ' + n + ' 场';
+    renderTokenBadge();
+  };
+
+  document.getElementById('gCopy').addEventListener('click', () => {
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(md).then(() => { toast('攻略已复制，去知乎粘贴'); mark(); }, () => fallbackCopy(md));
+    } else fallbackCopy(md);
+  });
+  document.getElementById('gDl').addEventListener('click', () => {
+    const blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'SeaOps-' + conf().title.replace(/\s/g,'') + '-逛展攻略.md';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast('已下载 .md'); mark();
+  });
+  document.getElementById('gZhihu').addEventListener('click', () => {
+    window.open('https://www.zhihu.com/project-square', '_blank');
+    mark();
+  });
+  document.getElementById('gRegen').addEventListener('click', () => { renderGuide(); toast('按当前行程重新生成了一版'); });
+}
+
+function renderTokenBadge(){
+  const el = document.getElementById('tokenBadge');
+  if(!el) return;
+  let trips = 0;
+  try{ trips = parseInt(localStorage.getItem('seaops_trips') || '0', 10) || 0; }catch(e){}
+  el.innerHTML = `<span class="mono">${state.tokens}</span> tokens · 打卡 <span class="mono">${trips}</span> 场`;
+}
+
+/* =========================================================
+   对话式 AI
+   ========================================================= */
+function chatPush(role, html, acts){
+  state.chat.msgs.push({role:role, html:html, acts:acts || []});
+  chatRender();
+}
+
+function chatRender(){
+  const box = document.getElementById('cbody');
+  if(!box) return;
+  box.innerHTML = state.chat.msgs.map(m => `
+    <div class="msg ${m.role}">
+      <span class="av">${m.role === 'ai' ? 'AI' : '你'}</span>
+      <div class="bub">${m.html}${m.acts && m.acts.length ? `<div class="macts">${m.acts.map(a => `<button class="mact2 ${a.solid?'solid':''}" data-cmd="${encodeURIComponent(a.cmd)}">${a.label}</button>`).join('')}</div>` : ''}</div>
+    </div>`).join('');
+  box.querySelectorAll('[data-cmd]').forEach(b => {
+    b.addEventListener('click', () => chatSend(decodeURIComponent(b.dataset.cmd)));
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function chatChips(){
+  const box = document.getElementById('cchips');
+  if(!box) return;
+  const chips = state.chat.ctx ? ['看路线', '换一批', '生成逛展攻略', '再快一点', '只看已确认的'] : AI_EXAMPLES;
+  box.innerHTML = chips.map(c => `<button data-chip="${c}">${c}</button>`).join('');
+  box.querySelectorAll('[data-chip]').forEach(b => b.addEventListener('click', () => chatSend(b.dataset.chip)));
+}
+
+function chatSend(text){
+  const raw = (text || '').trim();
+  if(!raw) return;
+  chatPush('me', raw);
+  const t = document.createElement('div');
+  t.className = 'msg ai'; t.id = 'typing';
+  t.innerHTML = '<span class="av">AI</span><div class="bub"><div class="ctyping"><i></i><i></i><i></i></div></div>';
+  document.getElementById('cbody').appendChild(t);
+  document.getElementById('cbody').scrollTop = 99999;
+  setTimeout(() => {
+    const el = document.getElementById('typing');
+    if(el) el.remove();
+    const r = chatReply(raw);
+    chatPush('ai', r.html, r.acts);
+    chatChips();
+  }, 420);
+}
+
+function chatReply(text){
+  const raw = text.trim();
+  const q = raw.toLowerCase();
+  const ev = conf();
+
+  if(/攻略|文章|发知乎|发布/.test(raw)){
+    const {items} = guideInputs();
+    if(!items.length){
+      return {html:'现在一条行程都没有，写出来是空的。先说一句「我想逛机器人，半天」，我排完再写。', acts:[{label:'我想逛机器人，半天', cmd:'我想逛机器人，半天能走完', solid:true}]};
+    }
+    switchView('guide');
+    return {html:`攻略写好了：<b>${ev.title}，${items.length} 家，${buildRoute() ? buildRoute().days.filter(d=>d.length).length : 1} 天走法</b>。已经放到「逛展攻略」页，能复制、能存 .md，也能直接跳知乎发。<br><br>发之前建议改两处：开头加你自己的身份，结尾留个联系方式。`, acts:[{label:'去看看', cmd:'看攻略'} , {label:'换个说法重排', cmd:'我想逛机器人，半天能走完'}]};
+  }
+
+  if(/^(看)?攻略$|看攻略/.test(raw)){ switchView('guide'); return {html:'已经跳过去了。要不要我按现在的行程再生成一版？', acts:[{label:'重新生成', cmd:'重新生成攻略'}]}; }
+
+  if(/路线|排线|行程|怎么走|动线/.test(raw) && !/攻略/.test(raw)){
+    const r = buildRoute();
+    if(!r) return {html:'还没选人。先说一句你要看什么，比如「我想逛机器人，半天能走完」，我来排。', acts:[{label:'我想逛机器人，半天', cmd:'我想逛机器人，半天能走完', solid:true}]};
+    switchView('route');
+    return {html:`路线排好了：<b>${r.count} 家 · ${r.days.filter(d=>d.length).length} 天 · 走路 ${Math.round(r.totalWalk/6)/10} 小时</b>。${r.conflicts.length ? '<br><br>注意：有 ' + r.conflicts.length + ' 处时间撞车，我在路线顶上标了建议。' : '<br><br>没有时间冲突。'}`};
+  }
+
+  if(/话术|邮件|开场|pitch/.test(raw)){
+    if(!state.picked.size) return {html:'先选人，才有话术。要不要我先按「机器人 · 半天」给你挑几家？', acts:[{label:'好，按机器人挑', cmd:'我想逛机器人，半天', solid:true}]};
+    switchView('pack');
+    return {html:`对接包已打开，${state.picked.size} 封邮件都写好了，带展位号和英文正文。复制就能发。`};
+  }
+
+  // 加 / 减
+  const add = raw.match(/(?:再加|加上|加进|加入|补上|把)([^，。,\s]{2,10})/);
+  if(add && !/路线/.test(raw)){
+    const key = add[1].replace(/这家|那家|公司|展台/g,'');
+    const hit = shopList().find(s => (s.cn + s.name).toLowerCase().includes(key.toLowerCase()));
+    if(hit){
+      state.picked.add(hit.id); renderAll();
+      return {html:`加上了 <b>${hit.cn}</b>（${hit.hall} · 展位 ${hit.booth}）。现在 ${state.picked.size} 家。`, acts:[{label:'看路线', cmd:'看路线', solid:true}, {label:'生成攻略', cmd:'生成逛展攻略'}]};
+    }
+    return {html:`这个展会里没找到「${key}」。你可以说品类（机器人 / 储能 / AI 眼镜），或者换个展会看看。`};
+  }
+
+  const del = raw.match(/(?:去掉|删掉|不要|移除|删了)([^，。,\s]{2,10})/);
+  if(del){
+    const key = del[1].replace(/这家|那家|公司|展台/g,'');
+    const hit = shopList().find(s => (s.cn + s.name).toLowerCase().includes(key.toLowerCase()) && state.picked.has(s.id));
+    if(hit){
+      state.picked.delete(hit.id); renderAll();
+      return {html:`去掉了 <b>${hit.cn}</b>，还剩 ${state.picked.size} 家。`, acts:[{label:'看路线', cmd:'看路线', solid:true}]};
+    }
+    return {html:'这家不在你现在的行程里，没动。'} ;
+  }
+
+  if(/清空|都不要了|重新来/.test(raw)){
+    state.picked.clear(); state.agenda.clear(); state.receipt = null; renderAgenda(); renderAll();
+    return {html:'清空了。重新说一句就行。', acts:[{label:'我想逛机器人，半天', cmd:'我想逛机器人，半天能走完', solid:true}]};
+  }
+
+  if(/重新生成攻略/.test(raw)){ renderGuide(); return {html:'按现在的行程重写了一版。'}; }
+
+  if(/换一批|再来一批|别的/.test(raw)){
+    const ctx = state.chat.ctx;
+    if(!ctx) return {html:'还没有上一轮筛选，先说一句你要看什么。'};
+    const off = (ctx.off || 0) + (ctx.n || 4);
+    const {pool, chosen} = resolvePicks(ctx.p, off);
+    if(!chosen.length){
+      return {html:'这一类已经翻到底了。要不要换个关键词，或者切到另一个展会？', acts:[{label:'换展会', cmd:'高交会有什么'}]};
+    }
+    state.picked = new Set(chosen.map(s => s.id));
+    state.chat.ctx = {p:ctx.p, off:off, n:ctx.n, poolIds:pool.map(s=>s.id)};
+    renderAll(); switchView('route');
+    return {html:`换了一批：<b>${chosen.map(s=>s.cn).join('、')}</b>。`, acts:[{label:'再换一批', cmd:'换一批'}, {label:'看路线', cmd:'看路线', solid:true}]};
+  }
+
+  if(/快一点|少一点|太赶|时间紧/.test(raw)){
+    const ctx = state.chat.ctx;
+    if(!ctx) return {html:'先给我一句你想看什么，我才能帮你压缩。'};
+    ctx.p.n = Math.max(1, (ctx.p.n || 4) - 1);
+    const {chosen} = resolvePicks(ctx.p, 0);
+    state.picked = new Set(chosen.map(s=>s.id));
+    ctx.off = 0;
+    renderAll(); switchView('route');
+    return {html:`压到 <b>${chosen.length} 家</b>：${chosen.map(s=>s.cn).join('、')}。再多就要跨馆跑了。`, acts:[{label:'看路线', cmd:'看路线', solid:true}]};
+  }
+
+  if(/高交会|深圳的/.test(raw)){
+    state.event = 'chtf'; state.cat = 'all'; state.venue = 'all'; state.hall = 'all'; state.status = 'all';
+    renderEventUI(); renderFilters(); renderCards(); renderHallMap(); renderAgenda(); renderAll(); switchView('radar');
+    return {html:`切到 <b>高交会第 29 届</b>（深圳国际会展中心，12 家中国展商）。想看哪块？机器人、激光装备、低空、显示都能挑。`, acts:[{label:'机器人，半天', cmd:'机器人，半天', solid:true}, {label:'激光和装备', cmd:'激光装备，一天'}]};
+  }
+  if(/^ces|ces 呢|切回 ces/.test(raw)){
+    state.event = 'ces'; state.cat='all'; state.venue='all'; state.hall='all'; state.status='all';
+    renderEventUI(); renderFilters(); renderCards(); renderHallMap(); renderAgenda(); renderAll(); switchView('radar');
+    return {html:'切回 <b>CES 2027</b>（24 家）。'};
+  }
+
+  // 默认：约束解析，带上下文继承
+  const p = parseQuery(raw);
+  const ctx = state.chat.ctx;
+  if(ctx){
+    if(!p.concepts.length) p.concepts = ctx.p.concepts;
+    if(!p.venue && !p.hall){ p.venue = ctx.p.venue; p.hall = ctx.p.hall; }
+    if(!p.n && ( /确认|展位|只看|再|还是|那/.test(raw) )) { p.n = ctx.p.n; p.timeNote = '沿用上次的时长'; }
+  }
+  const {pool, chosen} = resolvePicks(p, 0);
+  if(!chosen.length){
+    return {html:`这个组合下 ${ev.title} 里没有匹配的人。要么放宽条件，要么切到另一个展会看看。<br><br>现在有数据的是 CES 2027 和高交会第 29 届。`, acts:[{label:'高交会有什么', cmd:'高交会有什么'}, {label:'全部给我看', cmd:'全部', solid:true}]};
+  }
+  state.picked = new Set(chosen.map(s => s.id));
+  state.chat.ctx = {p:p, off:0, n:p.n || 4, poolIds:pool.map(s=>s.id)};
+  renderAll(); switchView('route');
+  const list = chosen.map(s => `<li><b>${s.cn}</b> · ${s.hall} · 展位 ${s.booth}　<span style="color:var(--faint)">${s.hook}</span></li>`).join('');
+  return {
+    html:`我理解成：<b>${p.concepts.length ? p.concepts.map(c=>c.k[0]).join(' + ') : '不限品类'}${p.venue ? ' · ' + p.venue : ''}${p.hall ? ' · ' + p.hall : ''} · ${p.timeNote}</b>，路线已经排好：<ul>${list}</ul>`,
+    acts:[{label:'看路线', cmd:'看路线', solid:true}, {label:'换一批', cmd:'换一批'}, {label:'生成攻略', cmd:'生成逛展攻略'}]
+  };
+}
+
+function openChat(){
+  document.getElementById('chat').classList.add('on');
+  if(!state.chat.msgs.length){
+    const n = shopList().length;
+    chatPush('ai', `我是 SeaOps 的规划助手。当前是 <b>${conf().title}</b>，库里有 <b>${n} 家</b>中国展商。<br><br>你可以直接说人话：<br>· 「我想逛机器人，半天能走完」<br>· 「只看 LVCC 的，两小时」<br>· 「再加石头科技」<br>· 「生成逛展攻略」<br><br>我会边聊边改路线，不用你一个个勾。`, [{label:'我想逛机器人，半天', cmd:'我想逛机器人，半天能走完', solid:true}, {label:'储能和光伏，一天', cmd:'储能和光伏，一天'}]);
+    chatChips();
+  }
+  setTimeout(() => { const i = document.getElementById('cinput'); if(i) i.focus(); }, 260);
+}
+function closeChat(){ document.getElementById('chat').classList.remove('on'); }
 
 function renderFilters(){
   const cats = ['all',...new Set(shopList().map(s=>s.cat))];
@@ -1086,6 +1739,7 @@ function renderCards(){
   const list = shopList().filter(s=>
     (state.cat==='all'||s.cat===state.cat) &&
     (state.venue==='all'||s.venue===state.venue) &&
+    (state.hall==='all'||s.hall===state.hall) &&
     (state.status==='all'||s.status===state.status)
   );
   const box=document.getElementById('cards');
@@ -1145,6 +1799,7 @@ function renderRoute(){
   }
   const walkH = Math.round(r.totalWalk/6)/10;
   let h = state.receipt ? `<div class="receipt">${state.receipt}</div>` : '';
+  h += conflictHtml(r);
   h += `<div class="routetop">
     <div class="stat hl"><div class="n">${r.count}<small>家</small></div><div class="l">目标展商</div></div>
     <div class="stat"><div class="n">${Math.round(r.totalVisit/6)/10}<small>小时</small></div><div class="l">展台停留</div></div>
@@ -1167,14 +1822,14 @@ function renderRoute(){
         <div class="rail"><span class="ndot"></span></div>
         <div>
           ${it.travel?`<div class="walk"><span class="dash"></span><span>${it.travel}</span></div>`:''}
-          <div class="tlcard">
+          <div class="tlcard ${it.item.ag?'ag':''}">
             <div class="cbody">
-              <div class="cname2"><span>${it.item.cn}</span>
-                ${it.fixed?'<span class="tag key">Keynote · 提前 30 分钟到</span>':''}
+              <div class="cname2"><span>${it.item.ag ? it.item.agTitle : it.item.cn}</span>
+                ${it.item.ag ? `<span class="tag key">${AG_LABEL[it.item.k] || '会议'}</span>` : (it.fixed?'<span class="tag key">Keynote · 提前 30 分钟到</span>':'')}
                 ${it.item.status==='expected'?'<span class="tag exp">待确认展位</span>':''}
               </div>
-              <div class="csub">${VENUE_LABEL[it.item.venue]} · ${it.item.hall} · 展位 ${it.item.booth}</div>
-              <div class="cwhy">${it.item.hook}</div>
+              <div class="csub">${it.item.ag ? it.item.hook : (VENUE_LABEL[it.item.venue] + ' · ' + it.item.hall + ' · 展位 ' + it.item.booth)}</div>
+              <div class="cwhy">${it.item.ag ? (it.item.k==='keynote' ? '提前 10 分钟到，坐前排，讲完直接堵讲者换名片。' : '坐前排，散场时跟着讲者走到门口，这段路上最好聊。') : it.item.hook}</div>
             </div>
             <div class="dur">${it.end-it.start} min</div>
           </div>
@@ -1187,6 +1842,10 @@ function renderRoute(){
   h+=`<div class="orgsec"><h3>路线规则</h3>
     <p>同馆换展台 10 分钟 · 换馆 25 分钟 · LVCC ↔ Venetian 45 分钟 · 18:00 后自动顺延到次日 · Keynote 时段优先占位，其余绕开。</p></div>`;
   body.innerHTML=h;
+  const fx = document.getElementById('fixConflict');
+  if(fx) fx.addEventListener('click', ()=>applyConflictFix(fx.dataset.keep, fx.dataset.drop));
+  const sa = document.getElementById('seeAgenda');
+  if(sa) sa.addEventListener('click', ()=>{ const el=document.getElementById('agendaBody'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); });
 }
 
 /* =========================================================
@@ -1195,11 +1854,11 @@ function renderRoute(){
 function buildMail(s){
   const booth = s.booth.includes('待') ? 'your booth' : `Booth ${s.booth}`;
   const known = me.ready;
-  const headline = known ? `Subject: ${me.role} — 20 min at ${booth}, CES 2027`
-                         : `Subject: 20 min at ${booth}, CES 2027`;
+  const headline = known ? `Subject: ${me.role} — 20 min at ${booth}, ${conf().title}`
+                         : `Subject: 20 min at ${booth}, ${conf().title}`;
   const intro = known
-    ? `I'm a ${me.role} based in ${me.city}, in town for CES 2027.`
-    : `I'm [your role] based in [your city], in town for CES 2027.`;
+    ? `I'm a ${me.role} based in ${me.city}, in town for ${conf().title}.`
+    : `I'm [your role] based in [your city], in town for ${conf().title}.`;
   const offer = known
     ? me.offer.slice(0,3).map(o=>`  · ${o}`).join('\n')
     : `  · [what you can offer — fill this in]`;
@@ -1345,7 +2004,7 @@ function mePitch(m){
   const give = m.give[0] || m.e.need[0] || 'an intro';
   return `Hi ${m.e.name} team,
 
-I'm a ${me.role} based in ${me.city}, in town for CES 2027.
+I'm a ${me.role} based in ${me.city}, in town for ${conf().title}.
 
 I'm specifically looking for ${want}, and ${m.e.name} is the first name on my list.
 On my side I can offer ${give}.
@@ -1569,10 +2228,19 @@ function switchView(v){
   document.querySelectorAll('.navitem').forEach(t=>t.classList.toggle('on',t.dataset.view===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
   window.scrollTo({top:0,behavior:'smooth'});
-  if(v==='route') renderRoute();
+  if(v==='route'){ renderAgenda(); renderRoute(); }
   if(v==='pack') renderPack();
   if(v==='ledger') renderLedger();
+  if(v==='guide') renderGuide();
   document.getElementById('actionbar').classList.toggle('show', v!=='map' && state.picked.size>0);
+  updateFab();
+}
+
+function updateFab(){
+  const fab = document.getElementById('chatFab');
+  if(!fab) return;
+  const abOn = document.getElementById('actionbar').classList.contains('show');
+  fab.style.bottom = abOn ? '104px' : '26px';
 }
 
 function renderAll(){
@@ -1583,13 +2251,21 @@ function renderAll(){
   document.getElementById('tabRoute').textContent = r ? (r.count+'/'+r.days.filter(d=>d.length).length+'天') : '—';
   document.getElementById('abHint').textContent = r ? `预计 ${r.days.filter(d=>d.length).length} 天走完，含 ${Math.round(r.totalWalk/6)/10} 小时步行` : '勾选后自动排线';
   renderCards();
+  renderHallMap();
   if(state.view==='route') renderRoute();
   if(state.view==='pack') renderPack();
+  if(state.view==='guide') renderGuide();
   document.getElementById('actionbar').classList.toggle('show', state.view!=='map' && n>0);
+  updateFab();
 }
 
 document.querySelectorAll('.navitem').forEach(t=>t.addEventListener('click',()=>switchView(t.dataset.view)));
-document.getElementById('aiGo').addEventListener('click',()=>aiPlan(document.getElementById('aiInput').value));
+  document.getElementById('aiGo').addEventListener('click',()=>aiPlan(document.getElementById('aiInput').value));
+document.getElementById('chatFab').addEventListener('click', openChat);
+document.getElementById('chatClose').addEventListener('click', closeChat);
+document.getElementById('cgo').addEventListener('click', ()=>{ const i=document.getElementById('cinput'); chatSend(i.value); i.value=''; });
+document.getElementById('cinput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ chatSend(e.target.value); e.target.value=''; } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeChat(); });
 document.getElementById('aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') aiPlan(e.target.value); });
 document.getElementById('abRoute').addEventListener('click',()=>switchView('route'));
 document.getElementById('abClear').addEventListener('click',()=>{ state.picked.clear(); renderAll(); toast('已清空'); });
@@ -1603,8 +2279,12 @@ renderEventUI();
 renderAIChips();
 renderFilters();
 renderLedger();
+renderHallMap();
+renderAgenda();
 renderAll();
 renderNudge();
+renderTokenBadge();
+setTimeout(()=>{ try{ if(!localStorage.getItem('seaops_chat_seen')){ openChat(); localStorage.setItem('seaops_chat_seen','1'); } }catch(e){} }, 1400);
 
 function renderNudge(){
   const box = document.getElementById('meNudge');
@@ -1638,6 +2318,9 @@ function renderNudge(){
 </script>
 </body>
 </html>
+
+
+
 
 
 
