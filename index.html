@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>出海作战地图 · 2027 全球展会</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+  :root{
+    --bg:#F5F3EE;
+    --surface:#FFFFFF;
+    --surface2:#FBFAF7;
+    --ink:#14171C;
+    --ink2:#3D434D;
+    --muted:#6D7481;
+    --faint:#9AA0AB;
+    --line:#E1DCD2;
+    --line2:#CFC8BA;
+    --accent:#C1440E;
+    --accent-soft:#FBEDE6;
+    --teal:#0F6F66;
+    --teal-soft:#E6F2F0;
+    --need:#A63D33;
+    --need-soft:#FAEBE9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    font-size:16px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;}
+
+  /* ================= 布局 ================= */
+  .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh;}
+
+  /* ================= 左侧导航 ================= */
+  .rail{
+    position:sticky;top:0;height:100vh;
+    background:var(--surface);
+    border-right:1px solid var(--line);
+    padding:30px 22px;
+    display:flex;flex-direction:column;gap:34px;
+  }
+  .brand{display:flex;align-items:center;gap:13px;}
+  .mark{
+    width:44px;height:44px;flex-shrink:0;border-radius:3px;
+    background:var(--ink);color:#F5F3EE;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:17px;letter-spacing:-.5px;
+  }
+  .bname{display:flex;flex-direction:column;line-height:1.35;}
+  .bname b{font-size:17px;font-weight:900;letter-spacing:.5px;}
+  .bname em{font-style:normal;font-size:11px;color:var(--faint);letter-spacing:2px;font-weight:500;}
+
+  .nav{display:flex;flex-direction:column;gap:2px;}
+  .navitem{
+    appearance:none;border:0;background:none;cursor:pointer;font-family:inherit;
+    display:flex;align-items:center;gap:12px;
+    padding:14px 14px;border-radius:3px;
+    font-size:16px;font-weight:500;color:var(--ink2);text-align:left;
+    position:relative;transition:background .15s,color .15s;
+    min-height:48px;
+  }
+  .navitem:hover{background:var(--surface2);color:var(--ink);}
+  .navitem.on{background:var(--ink);color:#fff;font-weight:700;}
+  .navitem .idx{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);width:16px;}
+  .navitem.on .idx{color:rgba(255,255,255,.5);}
+  .navitem .n{margin-left:auto;font-size:12.5px;color:var(--faint);font-family:'JetBrains Mono',monospace;}
+  .navitem.on .n{color:rgba(255,255,255,.65);}
+
+  .railfoot{margin-top:auto;font-size:12.5px;color:var(--faint);line-height:1.9;border-top:1px solid var(--line);padding-top:18px;}
+  .railfoot b{color:var(--ink2);font-weight:500;}
+
+  /* ================= 主内容 ================= */
+  main{padding:44px 56px 120px;max-width:1180px;}
+  .view{display:none;}
+  .view.on{display:block;animation:fade .22s ease;}
+  @keyframes fade{from{transform:translateY(10px);}to{transform:none;}}
+
+  .pagehead{margin-bottom:34px;}
+  .pagehead .eyebrow{font-size:12.5px;letter-spacing:2.4px;color:var(--accent);font-weight:700;margin-bottom:10px;text-transform:uppercase;}
+  .pagehead h2{font-size:34px;font-weight:900;letter-spacing:-.5px;line-height:1.25;margin-bottom:12px;}
+  .pagehead p{font-size:15.5px;color:var(--muted);max-width:640px;line-height:1.8;}
+
+  /* ================= 全年节奏 ================= */
+  .yearwrap{background:var(--surface);border:1px solid var(--line);padding:24px 26px 26px;margin-bottom:46px;}
+  .yhead{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;flex-wrap:wrap;}
+  .yhead b{font-size:16px;font-weight:700;}
+  .yhead span{font-size:13.5px;color:var(--faint);}
+  .yearbar{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;}
+  .ycell{border-left:1px solid var(--line);padding-left:7px;min-height:96px;display:flex;flex-direction:column;gap:6px;}
+  .ycell .m{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--faint);font-weight:500;}
+  .ycell .ev{
+    font-size:12.5px;padding:4px 7px;border-radius:2px;cursor:pointer;
+    background:var(--surface2);border:1px solid var(--line2);color:var(--ink2);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:all .15s;line-height:1.5;
+  }
+  .ycell .ev:hover{border-color:var(--ink);color:var(--ink);}
+  .ycell .ev.live{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700;}
+
+  /* ================= 城市分组 ================= */
+  .citysec{margin-bottom:52px;}
+  .cityhead{display:flex;align-items:baseline;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--ink);margin-bottom:22px;}
+  .cityhead .cname{font-size:24px;font-weight:900;letter-spacing:-.3px;}
+  .cityhead .ccountry{font-size:13px;color:var(--faint);letter-spacing:1.5px;}
+  .cityhead .cn{margin-left:auto;font-size:13px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+  .evgrid{display:grid;grid-template-columns:1fr;gap:14px;}
+  .evcard{
+    background:var(--surface);border:1px solid var(--line);
+    padding:22px 24px;display:flex;gap:20px;cursor:pointer;
+    transition:border-color .18s,box-shadow .18s,transform .18s;
+  }
+  .evcard:hover{border-color:var(--ink);box-shadow:0 8px 28px rgba(20,23,28,.08);transform:translateY(-2px);}
+  .evcard.live{border-left:4px solid var(--accent);}
+  .evdate{flex-shrink:0;width:66px;border-right:1px solid var(--line);padding-right:18px;}
+  .evdate .mm{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;line-height:1;letter-spacing:-1px;}
+  .evdate .dd{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--faint);margin-top:6px;}
+  .evbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
+  .evtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .evname{font-size:18px;font-weight:700;letter-spacing:-.2px;}
+  .evstat{font-size:11.5px;padding:2px 8px;border-radius:2px;letter-spacing:.5px;font-weight:500;}
+  .evstat.live{background:var(--accent);color:#fff;}
+  .evstat.plan{background:var(--surface2);color:var(--muted);border:1px solid var(--line2);}
+  .evvenue{font-size:14px;color:var(--muted);}
+  .evtags{display:flex;gap:6px;flex-wrap:wrap;}
+  .evtags span{font-size:12.5px;color:var(--ink2);border:1px solid var(--line2);border-radius:2px;padding:1px 8px;}
+  .evnote{font-size:14px;color:var(--ink2);line-height:1.75;margin-top:2px;}
+  .evfoot{display:flex;align-items:center;gap:12px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line);}
+  .evscale{font-size:12.5px;color:var(--faint);font-family:'JetBrains Mono',monospace;}
+  .evfoot .arrow{margin-left:auto;font-size:14px;color:var(--accent);font-weight:700;}
+
+  /* ================= 雷达 ================= */
+  .radarlayout{display:grid;grid-template-columns:190px 1fr;gap:40px;align-items:start;}
+  .filters{position:sticky;top:44px;}
+  .fgroup{margin-bottom:30px;}
+  .fgroup h4{font-size:12px;color:var(--faint);letter-spacing:1.6px;margin-bottom:10px;font-weight:700;}
+  .fbtn{
+    appearance:none;cursor:pointer;font-family:inherit;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    text-align:left;background:none;border:0;border-radius:3px;
+    padding:9px 10px;font-size:15px;color:var(--ink2);margin-bottom:2px;
+    transition:background .15s,color .15s;min-height:40px;
+  }
+  .fbtn:hover{background:var(--surface);}
+  .fbtn.on{background:var(--ink);color:#fff;font-weight:700;}
+  .fbtn .cnt{font-size:12.5px;color:var(--faint);font-family:'JetBrains Mono',monospace;}
+  .fbtn.on .cnt{color:rgba(255,255,255,.6);}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px;}
+  .card{background:var(--surface);border:1px solid var(--line);padding:22px 24px;display:flex;flex-direction:column;gap:12px;transition:border-color .18s,box-shadow .18s;}
+  .card:hover{border-color:var(--line2);box-shadow:0 6px 22px rgba(20,23,28,.06);}
+  .card.picked{border-color:var(--accent);border-left:4px solid var(--accent);}
+  .crow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  .ctop{display:flex;flex-direction:column;gap:5px;min-width:0;}
+  .cname2{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;letter-spacing:-.2px;}
+  .cloc{font-size:13px;color:var(--faint);}
+  .tag{font-size:11.5px;padding:2px 8px;border-radius:2px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap;font-weight:500;}
+  .tag.exp{color:var(--faint);border-style:dashed;}
+  .tag.open{color:var(--teal);border-color:#BFDCD8;background:var(--teal-soft);}
+  .tag.key{color:var(--accent);border-color:#EBC9B8;background:var(--accent-soft);}
+  .booth{font-size:13px;color:var(--accent);background:var(--accent-soft);border:1px solid #EBC9B8;border-radius:2px;padding:5px 10px;white-space:nowrap;align-self:flex-start;font-family:'JetBrains Mono',monospace;}
+  .booth.tbd{color:var(--faint);background:var(--surface2);border-color:var(--line);}
+  .cline{display:flex;gap:12px;font-size:15px;line-height:1.75;}
+  .cline .lab{flex-shrink:0;width:58px;color:var(--faint);font-size:13px;padding-top:1px;}
+  .cline .val{color:var(--ink2);}
+  .cfoot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);}
+  .pitchbox{display:none;margin-top:2px;padding:14px 16px;border-radius:2px;background:var(--surface2);border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.8;color:var(--ink2);}
+  .pitchbox.on{display:block;}
+
+  /* ================= 按钮 ================= */
+  .btn{
+    appearance:none;cursor:pointer;font-family:inherit;font-size:15px;
+    border-radius:3px;padding:10px 18px;border:1px solid var(--line2);
+    background:var(--surface);color:var(--ink);
+    transition:all .15s;display:inline-flex;align-items:center;gap:8px;
+    min-height:44px;font-weight:500;line-height:1.2;
+  }
+  .btn:hover{border-color:var(--ink);}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;}
+  .btn.primary:hover{background:#000;}
+  .btn.ghost{background:none;color:var(--ink2);border-color:var(--line2);}
+  .btn.ghost:hover{border-color:var(--ink);color:var(--ink);}
+  .btn.ghost.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700;}
+
+  /* ================= 路线 ================= */
+  .routetop{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:44px;}
+  .stat{background:var(--surface);border:1px solid var(--line);padding:20px 22px;}
+  .stat .n{font-size:34px;font-weight:700;letter-spacing:-1.5px;line-height:1.1;}
+  .stat .n small{font-size:14px;color:var(--muted);font-weight:400;margin-left:4px;letter-spacing:0;}
+  .stat .l{font-size:13px;color:var(--faint);margin-top:6px;}
+  .stat.hl{background:var(--ink);border-color:var(--ink);}
+  .stat.hl .n{color:#fff;}
+  .stat.hl .l{color:rgba(255,255,255,.55);}
+
+  .dayblock{margin-bottom:46px;}
+  .dayhead{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--ink);margin-bottom:20px;}
+  .dayhead .dnum{font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:2px;padding:3px 10px;letter-spacing:1px;font-family:'JetBrains Mono',monospace;}
+  .dayhead .dname{font-size:18px;font-weight:700;}
+  .dayhead .dsum{font-size:13px;color:var(--muted);margin-left:auto;font-family:'JetBrains Mono',monospace;}
+
+  .tlitem{display:grid;grid-template-columns:80px 20px 1fr;}
+  .tlitem .t{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--ink);padding-top:17px;text-align:right;padding-right:16px;font-weight:500;}
+  .tlitem .rail{position:relative;display:flex;justify-content:center;}
+  .tlitem .rail::before{content:'';position:absolute;top:0;bottom:0;width:1px;background:var(--line2);}
+  .tlitem:last-child .rail::before{bottom:50%;}
+  .tlitem .ndot{width:11px;height:11px;border-radius:50%;background:var(--surface);border:2px solid var(--line2);margin-top:22px;position:relative;z-index:2;}
+  .tlitem.fixed .ndot{border-color:var(--accent);background:var(--accent);}
+  .tlcard{background:var(--surface);border:1px solid var(--line);padding:18px 20px;margin:8px 0 8px 18px;display:flex;align-items:flex-start;gap:16px;transition:border-color .15s;}
+  .tlcard:hover{border-color:var(--line2);}
+  .tlcard .cbody{flex:1;min-width:0;}
+  .tlcard .csub{font-size:13.5px;color:var(--muted);margin-top:4px;}
+  .tlcard .cwhy{font-size:14.5px;color:var(--ink2);margin-top:7px;line-height:1.7;}
+  .tlcard .dur{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--faint);white-space:nowrap;}
+  .walk{display:flex;align-items:center;gap:9px;margin-left:100px;padding:5px 0;font-size:13px;color:var(--faint);}
+  .walk .dash{width:16px;height:1px;background:var(--line2);}
+
+  .empty{background:var(--surface);border:1px dashed var(--line2);padding:80px 32px;text-align:center;}
+  .empty h3{font-size:20px;font-weight:700;margin-bottom:10px;}
+  .empty p{color:var(--muted);font-size:15px;max-width:440px;margin:0 auto 24px;line-height:1.8;}
+  .empty .big{font-size:44px;color:var(--line2);margin-bottom:18px;}
+
+  /* ================= 对接包 ================= */
+  .packgrid{display:grid;gap:16px;}
+  .packcard{background:var(--surface);border:1px solid var(--line);}
+  .packhead{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--line);background:var(--surface2);flex-wrap:wrap;}
+  .packhead .pname{font-size:17px;font-weight:700;}
+  .packhead .pmeta{font-size:13px;color:var(--faint);font-family:'JetBrains Mono',monospace;}
+  .packhead .spacer{margin-left:auto;}
+  .mailbody{padding:20px 22px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.95;color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;}
+  .mailbody::-webkit-scrollbar{width:8px;}
+  .mailbody::-webkit-scrollbar-thumb{background:var(--line2);}
+  .mailbody .v{color:var(--teal);font-weight:500;}
+
+  .orgsec{margin-top:52px;}
+  .orgsec h3{font-size:22px;font-weight:900;margin-bottom:8px;}
+  .orgsec > p{font-size:14.5px;color:var(--muted);margin-bottom:22px;}
+  .orglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;}
+  .org{background:var(--surface);border:1px solid var(--line);padding:18px 20px;display:flex;gap:14px;}
+  .org .oidx{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);flex-shrink:0;font-weight:700;}
+  .org .obody{display:flex;flex-direction:column;gap:5px;min-width:0;}
+  .org .oname{font-size:15.5px;font-weight:700;}
+  .org .odesc{font-size:13.5px;color:var(--muted);line-height:1.75;}
+  .org .ouse{font-size:13px;color:var(--teal);line-height:1.7;}
+
+  /* ================= 人脉台账 ================= */
+  .ledgersec{margin-bottom:50px;}
+  .lhead{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;flex-wrap:wrap;padding-bottom:12px;border-bottom:2px solid var(--ink);}
+  .lhead .ltitle{font-size:22px;font-weight:900;}
+  .lhead .lsub{font-size:13.5px;color:var(--faint);}
+
+  .matchgrid{display:grid;gap:14px;}
+  .matchcard{background:var(--surface);border:1px solid var(--line);padding:24px 26px;transition:border-color .15s;}
+  .matchcard:hover{border-color:var(--line2);}
+  .matchcard.top{border-left:4px solid var(--accent);}
+  .mlayout{display:grid;grid-template-columns:1fr 92px 1fr;gap:18px;align-items:center;}
+  .mside{display:flex;flex-direction:column;gap:7px;min-width:0;}
+  .mside.right{text-align:right;align-items:flex-end;}
+  .mside .mco{font-size:17px;font-weight:700;}
+  .mside .mcity{font-size:13px;color:var(--faint);}
+  .mpills{display:flex;gap:6px;flex-wrap:wrap;}
+  .mside.right .mpills{justify-content:flex-end;}
+  .mpill{font-size:12.5px;padding:2px 9px;border-radius:2px;white-space:nowrap;}
+  .mpill.need{color:var(--need);background:var(--need-soft);border:1px solid #EFD2CE;}
+  .mpill.offer{color:var(--teal);background:var(--teal-soft);border:1px solid #C9E2DE;}
+  .mscore{display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .mscore .sv{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;line-height:1;color:var(--accent);letter-spacing:-1px;}
+  .mscore .sl{font-size:10.5px;color:var(--faint);letter-spacing:1.5px;}
+  .mwhy{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14.5px;color:var(--ink2);line-height:1.85;}
+  .mwhy b{color:var(--ink);font-weight:700;}
+  .mact{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap;}
+  .mact .mtime{font-size:13.5px;color:var(--teal);font-weight:500;}
+  .mergeq{display:none;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.9;color:var(--ink2);background:var(--surface2);border:1px solid var(--line);padding:16px 18px;white-space:pre-wrap;}
+  .mergeq.on{display:block;}
+
+  .mergegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;}
+  .mergeitem{background:var(--surface);border:1px solid var(--line);padding:18px 20px;}
+  .mergeitem .mtop2{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .mergeitem .mto{font-size:15.5px;font-weight:700;}
+  .mergeitem .mcnt{font-size:12px;color:var(--accent);border:1px solid #EBC9B8;background:var(--accent-soft);border-radius:2px;padding:0 7px;font-family:'JetBrains Mono',monospace;}
+  .mergeitem .mraw{font-size:13.5px;color:var(--muted);line-height:1.9;}
+  .mergeitem .mraw s{color:var(--faint);text-decoration-color:#D8A79E;}
+  .mergeitem .mkey{font-size:13px;color:var(--teal);margin-top:7px;}
+
+  .entgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;}
+  .entcard{background:var(--surface);border:1px solid var(--line);padding:18px 20px;display:flex;flex-direction:column;gap:9px;}
+  .entcard .etop{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .entcard .ename{font-size:15.5px;font-weight:700;}
+  .entcard .etype{font-size:11.5px;color:var(--muted);border:1px solid var(--line2);border-radius:2px;padding:0 7px;}
+  .entcard .ebooth{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--accent);font-weight:500;}
+  .entcard .ecity{font-size:13px;color:var(--faint);}
+  .eline{display:flex;gap:10px;align-items:flex-start;font-size:13px;}
+  .eline .el{flex-shrink:0;width:34px;color:var(--faint);font-size:12.5px;padding-top:2px;}
+  .eline .mpill{margin-right:4px;}
+
+  /* ================= 弹层 ================= */
+  .mask{position:fixed;inset:0;background:rgba(20,23,28,.5);z-index:100;display:none;align-items:center;justify-content:center;padding:28px;overflow-y:auto;}
+  .mask.on{display:flex;animation:fade .16s ease;}
+  .modal{width:100%;max-width:660px;background:var(--surface);padding:36px 40px;box-shadow:0 30px 80px rgba(0,0,0,.25);border-top:4px solid var(--accent);}
+  .modal .mtop{display:flex;align-items:flex-start;gap:16px;margin-bottom:8px;}
+  .modal h3{font-size:26px;font-weight:900;line-height:1.3;letter-spacing:-.4px;}
+  .modal .mclose{margin-left:auto;cursor:pointer;color:var(--faint);font-size:22px;line-height:1;background:none;border:0;font-family:inherit;padding:4px 8px;min-height:44px;}
+  .modal .mclose:hover{color:var(--ink);}
+  .modal .msub{font-size:14.5px;color:var(--muted);margin-bottom:24px;}
+  .modal .mrow{display:flex;gap:16px;padding:14px 0;border-top:1px solid var(--line);font-size:14.5px;}
+  .modal .mrow .ml{flex-shrink:0;width:80px;color:var(--faint);font-size:13.5px;}
+  .modal .mrow .mv{color:var(--ink2);line-height:1.8;}
+  .modal .mnote{margin-top:22px;padding:16px 18px;background:var(--accent-soft);border-left:3px solid var(--accent);font-size:14px;color:#7A3A22;line-height:1.85;}
+  .modal .mfoot{display:flex;gap:12px;margin-top:26px;}
+
+  /* ================= 底栏 ================= */
+  .actionbar{position:fixed;left:260px;right:0;bottom:0;z-index:70;background:var(--ink);transform:translateY(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);}
+  .actionbar.show{transform:none;}
+  .abwrap{max-width:1180px;padding:14px 56px;display:flex;align-items:center;gap:16px;}
+  .abinfo{font-size:14.5px;color:rgba(255,255,255,.72);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .abinfo b{color:#fff;font-family:'JetBrains Mono',monospace;font-size:16px;}
+  .abwrap .spacer{margin-left:auto;}
+  .actionbar .btn{border-color:rgba(255,255,255,.24);background:none;color:#fff;}
+  .actionbar .btn:hover{border-color:#fff;}
+  .actionbar .btn.primary{background:#fff;color:var(--ink);border-color:#fff;}
+
+  .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,14px);background:var(--ink);color:#fff;padding:13px 24px;border-radius:3px;font-size:14.5px;opacity:0;pointer-events:none;transition:all .2s;z-index:120;box-shadow:0 12px 40px rgba(0,0,0,.28);}
+  .toast.on{opacity:1;transform:translate(-50%,0);}
+
+  /* ================= 响应式 ================= */
+  @media (max-width:1100px){
+    .app{grid-template-columns:minmax(0,1fr);}
+    .rail{position:sticky;top:0;height:auto;min-width:0;flex-direction:row;align-items:center;padding:14px 20px;gap:20px;overflow-x:auto;z-index:80;}
+    .nav{flex-shrink:0;}
+    .brand{gap:10px;}
+    .mark{width:36px;height:36px;font-size:14px;}
+    .bname b{font-size:15px;}
+    .bname em{display:none;}
+    .nav{flex-direction:row;gap:4px;}
+    .navitem{padding:10px 14px;font-size:15px;white-space:nowrap;min-height:44px;}
+    .navitem .idx{display:none;}
+    .railfoot{display:none;}
+    main{padding:30px 22px 130px;}
+    .pagehead h2{font-size:26px;}
+    .radarlayout{grid-template-columns:1fr;}
+    .filters{position:static;display:flex;flex-wrap:wrap;gap:24px;}
+    .fgroup{margin-bottom:0;}
+    .evgrid,.cards,.entgrid,.mergegrid,.orglist{grid-template-columns:1fr;}
+    .yearbar{grid-template-columns:repeat(4,1fr);gap:10px;}
+    .actionbar{left:0;}
+    .abwrap{padding:12px 22px;}
+    .mlayout{grid-template-columns:1fr;gap:14px;}
+    .mside.right{text-align:left;align-items:flex-start;}
+    .mside.right .mpills{justify-content:flex-start;}
+    .mscore{flex-direction:row;gap:10px;align-items:baseline;justify-content:flex-start;}
+    .tmleft{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ 左侧导航 ============ -->
+  <aside class="rail">
+    <div class="brand">
+      <div class="mark">CN</div>
+      <div class="bname"><b>出海作战地图</b><em>GO-GLOBAL</em></div>
+    </div>
+    <nav class="nav">
+      <button class="navitem on" data-view="map"><span class="idx">01</span><span>展会地图</span><span class="n">9</span></button>
+      <button class="navitem" data-view="radar"><span class="idx">02</span><span>展商雷达</span><span class="n" id="tabCount">0</span></button>
+      <button class="navitem" data-view="route"><span class="idx">03</span><span>我的路线</span><span class="n" id="tabRoute">—</span></button>
+      <button class="navitem" data-view="pack"><span class="idx">04</span><span>对接包</span><span class="n" id="tabPack">—</span></button>
+      <button class="navitem" data-view="ledger"><span class="idx">05</span><span>人脉台账</span><span class="n" id="tabLedger">—</span></button>
+    </nav>
+    <div class="railfoot">
+      <b>2027 全年 · 9 座城市</b><br>
+      展会时间取自各主办方官网，未公布的标「待公布」。
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- ============ 视图：展会地图 ============ -->
+    <section class="view on" id="view-map">
+      <div class="pagehead">
+        <div class="eyebrow">2027 全年</div>
+        <h2>一年该跑哪些展会</h2>
+        <p>全球主要出海展会按城市归类。先看全年节奏，再点进具体展会看谁在场、该见谁。</p>
+      </div>
+
+      <div class="yearwrap">
+        <div class="yhead"><b>全年节奏</b><span>跑完这 9 场，基本覆盖主要出海市场</span></div>
+        <div class="yearbar" id="yearbar"></div>
+      </div>
+
+      <div id="mapBody"></div>
+    </section>
+
+    <!-- ============ 视图：展商雷达 ============ -->
+    <section class="view" id="view-radar">
+      <div class="pagehead">
+        <div class="eyebrow">CES 2027 · 拉斯维加斯</div>
+        <h2>展商雷达</h2>
+        <p>中国参展企业已按「看什么 / 能聊什么 / 开场怎么说」拆好。勾选你想见的，系统按展馆动线排成一条走得完的路线。</p>
+      </div>
+      <div class="radarlayout">
+        <aside class="filters" id="filters"></aside>
+        <div><div class="cards" id="cards"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：我的路线 ============ -->
+    <section class="view" id="view-route">
+      <div class="pagehead">
+        <div class="eyebrow">CES 2027 · 动线</div>
+        <h2>我的路线</h2>
+        <p>按场馆分区 + 步行时间自动排序，keynote 等固定时段优先占位。不会让你在 Central 和 Venetian 之间来回跑。</p>
+      </div>
+      <div id="routeBody"></div>
+    </section>
+
+    <!-- ============ 视图：对接包 ============ -->
+    <section class="view" id="view-pack">
+      <div class="pagehead">
+        <div class="eyebrow">CES 2027 · 约见</div>
+        <h2>对接包</h2>
+        <p>每家的约见邮件和开场话术都生成好了，改个日期就能发。</p>
+      </div>
+      <div id="packBody"></div>
+      <div class="orgsec">
+        <h3>组团方与官方渠道</h3>
+        <p>这几条比展台更值钱 —— 他们从中国带团过去，团里全是决策层。</p>
+        <div class="orglist" id="orglist"></div>
+      </div>
+    </section>
+
+    <!-- ============ 视图：人脉台账 ============ -->
+    <section class="view" id="view-ledger">
+      <div class="pagehead">
+        <div class="eyebrow">名单 → 撮合</div>
+        <h2>人脉台账</h2>
+        <p>公开展商库 + 你自己的名单，归并去重后看「谁该认识谁」。不依赖其他用户，一个人用也有结论。</p>
+      </div>
+      <div class="routetop" id="ledgerStats"></div>
+      <div class="ledgersec">
+        <div class="lhead"><span class="ltitle">撮合建议</span><span class="lsub">按需求⇄供给的双向匹配度排序，同城与同馆加权</span></div>
+        <div class="matchgrid" id="matchList"></div>
+      </div>
+      <div class="ledgersec">
+        <div class="lhead"><span class="ltitle">归并记录</span><span class="lsub">同一家公司的不同写法先并成一条，否则名单永远是重复的</span></div>
+        <div class="mergegrid" id="mergeList"></div>
+      </div>
+      <div class="ledgersec">
+        <div class="lhead"><span class="ltitle">主体台账</span><span class="lsub">红=我要找的，绿=我能给的。没有这两列，名单就只是通讯录</span></div>
+        <div class="entgrid" id="entList"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="actionbar" id="actionbar">
+  <div class="abwrap">
+    <div class="abinfo">已选 <b id="abCount">0</b> 家 · <span id="abHint">勾选后自动排线</span></div>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="abClear">清空</button>
+    <button class="btn primary" id="abRoute">生成路线 →</button>
+  </div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <div class="mtop">
+      <h3 id="mTitle">—</h3>
+      <button class="mclose" id="mClose">✕</button>
+    </div>
+    <div class="msub" id="mSub">—</div>
+    <div id="mRows"></div>
+    <div class="mnote" id="mNote"></div>
+    <div class="mfoot"><button class="btn primary" id="mOk">知道了</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   展会数据（时间均取自主办方官网）
+   ========================================================= */
+const EVENTS = [
+  { id:'ces', name:'CES 2027', city:'拉斯维加斯', country:'美国', m:1, dates:'1/6–1/9',
+    venue:'LVCC + Venetian Expo', tags:['消费电子','智能出行','机器人','具身智能'],
+    scale:'4,000+ 展商 · 13 万+ 专业观众', china:'中国硬件出海主场，头部企业几乎全到',
+    live:true, official:'exhibitors.ces.tech' },
+  { id:'mwc', name:'MWC27 巴塞罗那', city:'巴塞罗那', country:'西班牙', m:3, dates:'3/1–3/4',
+    venue:'Fira Gran Via', tags:['通信','连接','AI','终端'],
+    scale:'2,900+ 展商 · 10.5 万观众', china:'华为、小米、中兴、智元、宇树都参展',
+    live:false, official:'mwcbarcelona.com' },
+  { id:'hke', name:'香港电子展 · 春季', city:'香港', country:'中国香港', m:4, dates:'4/13–4/16',
+    venue:'香港会展中心 HKCEC', tags:['消费电子','元器件','智能家居'],
+    scale:'8.8 万买家', china:'内地厂走香港机场最顺，签证与物流灵活',
+    live:false, official:'hktdc.com' },
+  { id:'canton', name:'广交会 · 第 141 届', city:'广州', country:'中国', m:4, dates:'4/15–4/19 / 4/23–4/27 / 5/1–5/5',
+    venue:'广交会展馆（琶洲）', tags:['全品类出口','建材家具','电子家电'],
+    scale:'13 板块 · 54 展区', china:'中国出口基本盘，海外买家最集中',
+    live:false, official:'cantonfair.org.cn' },
+  { id:'computex', name:'COMPUTEX 2027', city:'台北', country:'中国台湾', m:6, dates:'6/1–6/4',
+    venue:'台北南港展览馆', tags:['计算','AI 硬件','服务器','PC'],
+    scale:'全球最大 ICT 采购展', china:'台系供应链主场，AI 服务器必看',
+    live:false, official:'computextaipei.com.tw' },
+  { id:'mwcs', name:'MWC27 上海', city:'上海', country:'中国', m:6, dates:'6/23–6/25',
+    venue:'上海新国际博览中心 SNIEC', tags:['连接','AI','行业方案'],
+    scale:'3.7 万观众 · 400+ 展商', china:'主场作战，适合首发与媒体曝光',
+    live:false, official:'mwcshanghai.cn' },
+  { id:'ifa', name:'IFA 2027', city:'柏林', country:'德国', m:9, dates:'9/3–9/7（媒体日 9/1–9/2）',
+    venue:'Messe Berlin', tags:['消费电子','家电','机器人'],
+    scale:'2,000+ 展商 · 24 万观众', china:'欧洲零售渠道最重要一站，家电出海必去',
+    live:false, official:'ifa-berlin.com' },
+  { id:'chtf', name:'高交会 · 第 29 届', city:'深圳', country:'中国', m:11, dates:'11/15–11/17',
+    venue:'深圳国际会展中心（宝安）', tags:['科技全品类','成果交易'],
+    scale:'5,000+ 参展主体', china:'家门口，地方政府补贴最多',
+    live:false, official:'chtf.com' },
+  { id:'gitex', name:'GITEX Global 2027', city:'迪拜', country:'阿联酋', m:12, dates:'待公布',
+    venue:'Dubai World Trade Centre / Expo City', tags:['科技','AI','政务','金融科技'],
+    scale:'中东最大科技展', china:'中东市场入口，预算足、竞争少',
+    live:false, official:'gitex.com' }
+];
+
+/* =========================================================
+   CES 展商数据
+   ========================================================= */
+const SHOPS = [
+  {id:'roborock',name:'石头科技 Roborock',cn:'Roborock',city:'北京',venue:'LVCC',hall:'Central Hall',booth:'26015',cat:'智能家居',status:'confirmed',open:true,fixed:{day:0,start:'12:00',end:'13:00'},
+   hook:'1/6 12:00–13:00 官方 Keynote「Innovation Beyond the Threshold」',
+   value:'唯一开 keynote 的中国硬件公司。讲完当场堵人效率最高，提前半小时到。',
+   pitch:'Hi Roborock team — I run a Chinese tech media & community (3,000+ members). I will be at your CES keynote on Jan 6, and would love 20 minutes at Booth 26015 afterwards to discuss your overseas channel story.'},
+  {id:'dreame',name:'追觅科技 Dreame',cn:'Dreame',city:'苏州',venue:'LVCC',hall:'Central Hall',booth:'24108',cat:'智能家居',status:'confirmed',open:true,fixed:null,
+   hook:'全屋智能生态、清洁机器人全线新品',
+   value:'出海标杆，渠道与品牌都跑通了，适合聊北美分销和本地化团队怎么搭。',
+   pitch:'Hi Dreame team — Chinese tech media & community organizer here. Would love 20 minutes at Booth 24108 to learn how you built your North America channel.'},
+  {id:'tozo',name:'TOZO / 深圳前海沃尔科技',cn:'TOZO',city:'深圳',venue:'LVCC',hall:'Central Hall',booth:'20748',cat:'消费电子',status:'confirmed',open:true,fixed:null,
+   hook:'音频、IoT、VR 与数码配件',
+   value:'深圳系，供应链话题最顺，问得出真价格和真账期。',
+   pitch:'Hi TOZO team — Shenzhen-based media & community organizer. I would like 20 minutes at Booth 20748 to talk about supply chain and your Amazon-first strategy.'},
+  {id:'havit',name:'HAVIT',cn:'HAVIT',city:'广州',venue:'LVCC',hall:'South Hall 1',booth:'30841',cat:'消费电子',status:'confirmed',open:true,fixed:null,
+   hook:'降噪与游戏音频新品',
+   value:'官宣明确开放媒体与商务接待，是少数可以直接约到 PR 的展台。',
+   pitch:'Hi HAVIT team — I saw your CES 2027 press release. Chinese tech media & community organizer, requesting 20 minutes at Booth 30841; happy to bring a camera crew.'},
+  {id:'geely',name:'吉利汽车 Geely Auto',cn:'Geely',city:'杭州',venue:'LVCC',hall:'West Hall',booth:'G6201（待公布）',cat:'智能出行',status:'confirmed',open:false,fixed:null,
+   hook:'EVA Cab 换电 Robotaxi（曹操出行）+ 战剑 700',
+   value:'出行主场，中国车企最高规格展台，媒体曝光位最密。',
+   pitch:'Hi Geely global team — Chinese tech media organizer covering CES mobility. Would like 20 minutes at your West Hall booth around the EVA Cab Robotaxi reveal.'},
+  {id:'xpeng',name:'小鹏 XPeng',cn:'XPeng',city:'广州',venue:'LVCC',hall:'West Hall',booth:'待公布',cat:'智能出行',status:'confirmed',open:false,fixed:null,
+   hook:'G / P / MONA 系列、IRON 人形机器人、Robotaxi',
+   value:'IRON 2027 进入量产，人形机器人 + 整车两条叙事线，话题性最强。',
+   pitch:'Hi XPeng team — Chinese tech media & community. IRON mass production is a huge story for our readers; requesting 20 minutes at your CES booth.'},
+  {id:'galbot',name:'银河通用机器人 Galbot',cn:'Galbot',city:'北京',venue:'Venetian',hall:'Eureka Park',booth:'创新奖展区',cat:'具身智能',status:'confirmed',open:true,fixed:null,
+   hook:'银河星仔 ET1 获 Best of Innovation（首个人形机器人拿此奖）',
+   value:'全场媒体必访点。Eureka Park 在 Venetian，和 LVCC 隔一条街，要单独留半天。',
+   pitch:'Hi Galbot team — congratulations on Best of Innovation. Chinese tech media organizer, requesting 20 minutes at your Eureka Park booth; we would love to film ET1.'},
+  {id:'agibot',name:'智元机器人 AgiBot',cn:'AgiBot',city:'上海',venue:'Venetian',hall:'Eureka Park',booth:'创新奖 Honoree 展区',cat:'具身智能',status:'confirmed',open:true,fixed:null,
+   hook:'灵巧手与具身智能本体',
+   value:'具身智能供应链核心，能问到灵巧手的真实成本结构。',
+   pitch:'Hi AgiBot team — Chinese tech media & community organizer. Could we get 20 minutes at your Eureka Park booth on Jan 7 to talk dexterous hands?'},
+  {id:'byd',name:'比亚迪 BYD（预计）',cn:'BYD',city:'深圳',venue:'LVCC',hall:'West Hall',booth:'待确认',cat:'智能出行',status:'expected',open:false,fixed:null,
+   hook:'整车与电池技术（36氪引 CES 官方口径，未最终确认）',
+   value:'2026 在场，2027 大概率延续。现场按名字搜展商目录再决定去不去。',
+   pitch:'Hi BYD global team — Chinese tech media organizer covering CES mobility; requesting 20 minutes at your booth if you are exhibiting in 2027.'},
+  {id:'xiaomi',name:'小米 Xiaomi（预计）',cn:'Xiaomi',city:'北京',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'消费电子',status:'expected',open:false,fixed:null,
+   hook:'人车家全生态',
+   value:'生态叙事完整，适合聊「一个中国品牌怎么在海外做多品类」。',
+   pitch:'Hi Xiaomi global PR — Chinese tech media & community. Would like 20 minutes at CES to discuss your human-car-home ecosystem rollout overseas.'},
+  {id:'unitree',name:'宇树科技 Unitree（预计）',cn:'Unitree',city:'杭州',venue:'Venetian',hall:'Eureka Park',booth:'待确认',cat:'具身智能',status:'expected',open:false,fixed:null,
+   hook:'四足与人形机器人',
+   value:'海外关注度极高的中国机器人品牌，现场人流会挤，早去。',
+   pitch:'Hi Unitree team — Chinese tech media & community organizer; requesting 20 minutes at your CES booth, ideally before the hall gets crowded.'},
+  {id:'ecovacs',name:'科沃斯 Ecovacs（预计）',cn:'Ecovacs',city:'苏州',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'智能家居',status:'expected',open:false,fixed:null,
+   hook:'扫地机器人与家用服务机器人',
+   value:'和石头、追觅同馆，可以一次性看完清洁赛道三家。',
+   pitch:'Hi Ecovacs global team — Chinese tech media & community; requesting 20 minutes at CES to compare notes on the North America cleaning category.'},
+  {id:'tcl',name:'TCL（预计）',cn:'TCL',city:'深圳',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'消费电子',status:'expected',open:false,fixed:null,
+   hook:'显示与智能终端',
+   value:'展台极大，媒体资源成熟，适合约高层而不是约 PR。',
+   pitch:'Hi TCL global communications — Chinese tech media organizer; requesting 20 minutes with your overseas business lead at CES.'},
+  {id:'hisense',name:'海信 Hisense（预计）',cn:'Hisense',city:'青岛',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'消费电子',status:'expected',open:false,fixed:null,
+   hook:'显示、激光电视与车载显示',
+   value:'车载显示是新故事线，和出行赛道能串起来讲。',
+   pitch:'Hi Hisense global team — Chinese tech media & community; requesting 20 minutes at CES on your automotive display line.'},
+  {id:'tuya',name:'涂鸦智能 Tuya（预计）',cn:'Tuya',city:'杭州',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'智能家居',status:'expected',open:false,fixed:null,
+   hook:'IoT 开发平台与出海方案',
+   value:'B 端平台方，聊的是「帮别人出海」，和你的服务型视角最贴。',
+   pitch:'Hi Tuya team — Chinese tech media & community organizer. We work with export-stage hardware teams; would love 20 minutes on your go-global playbook.'}
+];
+
+const ORGANIZERS = [
+  {name:'钛媒体 · CES 科技创新考察团',desc:'1/6–1/12，约 20 人小团，前段看展、后段转硅谷走访。同期有中国创新之夜。',use:'一次认识一圈决策层，硅谷段正好接 1/9 之后的行程。'},
+  {name:'Go Blue 亚太 AI 科技出海联盟',desc:'23 家中美媒体与内容机构联合探展，全网粉丝合计超 1 亿，办「中国硬科技出海之夜」。',use:'要曝光走这条最短；出海之夜是全场中国人最集中的一场。'},
+  {name:'中国电子商会 · AI 出海内圈计划',desc:'三天三晚闭环：接机 + 中美内圈大会 VIP + 参访 4 家全球 AI 企业 + 投资者之夜 + 资源对接酒会。',use:'面向核心决策者的北美资源入口，不是普通看展团，席位限量。'},
+  {name:'中关村科学城展区（政府组团）',desc:'管委会征集海淀企业组团参展，展位费与特装费由管委会承担。',use:'如果身份是参展方而非观众，这是成本最低的路径。'},
+  {name:'深圳市商务局 / 深圳出海e站通',desc:'已在硅谷建北美深圳产品展示与出海服务中心，首批入驻跃然创新、零零科技、来画、万魔。',use:'深圳本地最对口的官方出海通道，能直接连到 CES 资源。'},
+  {name:'中国机电产品进出口商会',desc:'CES 中国组展方之一，负责展位统筹、组团与补贴申报协助。',use:'问展位、问组团、问地方补贴能不能报。'},
+  {name:'新天国际会展（CES 官方认证中国代理）',desc:'展位 / 签证 / 搭建 / 运输 / 行程 / 考察 / 会议活动一条龙。',use:'顺手拿「观众团」报价，和自己自由行方案比总价。'},
+  {name:'香港 HKTDC + HKSTP 香港科技馆',desc:'Eureka Park 里的 Hong Kong Tech Pavilion，2026 年带 60+ 家港企。',use:'走香港机场过去，签证与物流比内地团灵活。'},
+  {name:'CES International Delegation Program',desc:'团长带 ≥15 人即可成团，团员免费注册 + 官方签证邀请函。',use:'2027 团长申请已截止，但可作为团员加入已有团 —— 拿免费 badge 的正规路子。'},
+  {name:'CES 官方与媒体通道',desc:'展商全名录 exhibitors.ces.tech；媒体证对合格媒体免费，可进 Media Days（1/4–1/5）。',use:'先申请媒体证，比 349 美元门票划算，还多两天。'}
+];
+
+const ENTITIES = [
+  {id:'tozo',name:'沃尔科技 TOZO',city:'深圳',type:'展商',booth:'20748',merged:3,
+   need:['北美渠道','内容曝光'],offer:['产能','小单快反','内容素材']},
+  {id:'havit',name:'HAVIT',city:'广州',type:'展商',booth:'30841',merged:1,
+   need:['产能','小单快反','工业设计'],offer:['北美渠道','欧洲渠道','本地售后']},
+  {id:'dreame',name:'追觅 Dreame',city:'苏州',type:'展商',booth:'24108',merged:1,
+   need:['中东渠道','本地售后'],offer:['北美渠道','欧洲渠道','内容曝光']},
+  {id:'roborock',name:'石头科技 Roborock',city:'北京',type:'展商',booth:'26015',merged:2,
+   need:['内容曝光'],offer:['北美渠道','欧洲渠道','资本']},
+  {id:'galbot',name:'银河通用 Galbot',city:'北京',type:'展商',booth:'Eureka',merged:1,
+   need:['资本','供应链'],offer:['内容曝光','技术']},
+  {id:'agibot',name:'智元 AgiBot',city:'上海',type:'展商',booth:'Eureka',merged:1,
+   need:['产能','供应链'],offer:['资本','内容曝光']},
+  {id:'tuya',name:'涂鸦智能 Tuya',city:'杭州',type:'展商',booth:'待确认',merged:1,
+   need:['企业案例'],offer:['合规认证','供应链']},
+  {id:'anker',name:'安克创新 Anker',city:'深圳',type:'展商',booth:'待确认',merged:1,
+   need:['品牌联名'],offer:['北美渠道','欧洲渠道','电商代运营']},
+  {id:'onemore',name:'万魔 1MORE',city:'东莞',type:'展商',booth:'待确认',merged:2,
+   need:['中东渠道','内容曝光'],offer:['北美渠道','产能']},
+  {id:'fed',name:'联邦家私',city:'佛山',type:'展商',booth:'待确认',merged:1,
+   need:['北美渠道','工业设计'],offer:['产能','小单快反']},
+  {id:'deer',name:'顺德德尔小家电',city:'佛山',type:'展商',booth:'待确认',merged:1,
+   need:['欧洲渠道','合规认证'],offer:['产能']},
+  {id:'haitong',name:'海贸通（出海服务商）',city:'深圳',type:'服务商',booth:'',merged:1,
+   need:['企业案例'],offer:['电商代运营','北美渠道']},
+  {id:'szgov',name:'深圳出海e站通',city:'深圳',type:'政府',booth:'',merged:1,
+   need:['企业案例'],offer:['合规认证','政策补贴']},
+  {id:'zgcgov',name:'中关村科学城',city:'北京',type:'政府',booth:'',merged:1,
+   need:['企业案例'],offer:['政策补贴','场地']},
+  {id:'gulf',name:'GulfLink（中东渠道商）',city:'迪拜',type:'渠道',booth:'',merged:1,
+   need:['产能','品牌联名'],offer:['中东渠道','本地售后']},
+  {id:'mm',name:'MediaMarkt 采购（欧洲零售）',city:'柏林',type:'渠道',booth:'',merged:1,
+   need:['产能','合规认证'],offer:['欧洲渠道']},
+  {id:'freevc',name:'峰瑞资本',city:'北京',type:'资本',booth:'',merged:1,
+   need:['技术','团队'],offer:['资本']},
+  {id:'media',name:'硅谷晚八点（你）',city:'深圳',type:'媒体',booth:'',merged:1,
+   need:['内容素材','企业案例'],offer:['内容曝光','北美渠道']}
+];
+
+const MERGES = [
+  {to:'沃尔科技 TOZO', raws:['TOZO','深圳前海沃尔科技','TOZO Technology Co., Ltd.'], key:'域名 tozo.com + 展位 20748'},
+  {to:'万魔 1MORE', raws:['万魔声学','1MORE','万魔声学科技（深圳）'], key:'英文名映射 + 同城'},
+  {to:'石头科技 Roborock', raws:['石头科技','Roborock','北京石头世纪科技'], key:'品牌名 + 展位 26015'}
+];
+
+const state = {
+  picked: new Set(['roborock','dreame','tozo','havit','galbot']),
+  cat:'all', venue:'all', status:'all', view:'map'
+};
+const VENUE_ORDER = {'LVCC':0,'Venetian':1};
+const HALL_ORDER = {'Central Hall':0,'South Hall 1':1,'West Hall':2,'Eureka Park':3};
+const VENUE_LABEL = {'LVCC':'LVCC 拉斯维加斯会展中心','Venetian':'Venetian Expo'};
+const DAY_LABEL = ['1/6 周三','1/7 周四','1/8 周五'];
+const DAY_START = 9.5*60, DAY_END = 18*60, VISIT_MIN = 30;
+
+/* =========================================================
+   展会地图
+   ========================================================= */
+function renderYearBar(){
+  const cells = [];
+  for (let m = 1; m <= 12; m++){
+    const evs = EVENTS.filter(e => e.m === m);
+    const items = evs.map(e => {
+      const short = e.name.replace(/ · .*|（.*?）/g,'').split(' ')[0].slice(0,7);
+      return `<span class="ev ${e.live?'live':''}" data-ev="${e.id}">${short}</span>`;
+    }).join('');
+    cells.push(`<div class="ycell"><span class="m">${String(m).padStart(2,'0')}</span>${items}</div>`);
+  }
+  document.getElementById('yearbar').innerHTML = cells.join('');
+  document.querySelectorAll('.ycell .ev').forEach(el => {
+    el.addEventListener('click', () => openEvent(el.dataset.ev));
+  });
+}
+
+function renderMap(){
+  const cities = {};
+  EVENTS.forEach(e => {
+    if (!cities[e.city]) cities[e.city] = {city:e.city, country:e.country, evs:[], m:e.m};
+    cities[e.city].evs.push(e);
+    cities[e.city].m = Math.min(cities[e.city].m, e.m);
+  });
+  const list = Object.values(cities).sort((a,b) => a.m - b.m);
+
+  document.getElementById('mapBody').innerHTML = list.map(c => `
+    <div class="citysec">
+      <div class="cityhead">
+        <span class="cname">${c.city}</span>
+        <span class="ccountry">${c.country}</span>
+        <span class="cn">${c.evs.length} 场</span>
+      </div>
+      <div class="evgrid">
+        ${c.evs.map(e => `
+          <article class="evcard ${e.live?'live':''}" data-ev="${e.id}">
+            <div class="evdate">
+              <div class="mm">${String(e.m).padStart(2,'0')}</div>
+              <div class="dd">${e.dates.includes('待') ? '待公布' : e.dates.split('–')[0]}</div>
+            </div>
+            <div class="evbody">
+              <div class="evtop">
+                <span class="evname">${e.name}</span>
+                <span class="evstat ${e.live?'live':'plan'}">${e.live?'数据已接入':'待接入'}</span>
+              </div>
+              <span class="evvenue">${e.dates} · ${e.venue}</span>
+              <div class="evtags">${e.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+              <span class="evnote">${e.china}</span>
+              <div class="evfoot">
+                <span class="evscale">${e.scale}</span>
+                <span class="arrow">${e.live?'进入作战地图 →':'查看详情 →'}</span>
+              </div>
+            </div>
+          </article>`).join('')}
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('.evcard').forEach(el => {
+    el.addEventListener('click', () => openEvent(el.dataset.ev));
+  });
+}
+
+function openEvent(id){
+  const e = EVENTS.find(x => x.id === id);
+  if (!e) return;
+  if (e.live){ switchView('radar'); return; }
+
+  document.getElementById('mTitle').textContent = e.name;
+  document.getElementById('mSub').textContent = `${e.city} · ${e.country} · ${e.dates}`;
+  document.getElementById('mRows').innerHTML = `
+    <div class="mrow"><span class="ml">场馆</span><span class="mv">${e.venue}</span></div>
+    <div class="mrow"><span class="ml">行业</span><span class="mv">${e.tags.join(' / ')}</span></div>
+    <div class="mrow"><span class="ml">规模</span><span class="mv">${e.scale}</span></div>
+    <div class="mrow"><span class="ml">中国侧</span><span class="mv">${e.china}</span></div>
+    <div class="mrow"><span class="ml">官方名录</span><span class="mv mono" style="color:var(--teal)">${e.official}</span></div>`;
+  document.getElementById('mNote').innerHTML =
+    `这一场的<b>展商级数据还没接入</b>。做法和 CES 一样：抓官方展商库 → 按国家、类目、展馆清洗 → 生成看点与话术。<br>我们先把 CES 打通到能现场演示，其余 8 场按同样的管线接进来。`;
+  document.getElementById('mask').classList.add('on');
+}
+
+/* =========================================================
+   时间 & 路线
+   ========================================================= */
+function toMin(t){ const [h,m] = t.split(':').map(Number); return h*60+m; }
+function fmt(min){ return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0'); }
+function travelTime(a,b){ if(!a) return 0; if(a.venue!==b.venue) return 45; if(a.hall!==b.hall) return 25; return 10; }
+function travelText(a,b){ if(!a) return '开场'; if(a.venue!==b.venue) return '跨馆 步行 45 分钟（LVCC ↔ Venetian）'; if(a.hall!==b.hall) return '换馆 步行 25 分钟'; return '同馆 步行 10 分钟'; }
+
+function buildRoute(){
+  const items = SHOPS.filter(s => state.picked.has(s.id));
+  if (!items.length) return null;
+
+  const fixed = items.filter(i=>i.fixed).sort((a,b)=>a.fixed.day-b.fixed.day||toMin(a.fixed.start)-toMin(b.fixed.start));
+  const normal = items.filter(i=>!i.fixed).sort((a,b)=>{
+    const v = VENUE_ORDER[a.venue]-VENUE_ORDER[b.venue];
+    if (v!==0) return v;
+    return HALL_ORDER[a.hall]-HALL_ORDER[b.hall];
+  });
+
+  const days=[[],[],[]], busy=[[],[],[]];
+  fixed.forEach(it=>{
+    const d=it.fixed.day, s=toMin(it.fixed.start), e=toMin(it.fixed.end);
+    days[d].push({item:it,start:s,end:e,travel:'',fixed:true});
+    busy[d].push([s,e]);
+  });
+  busy.forEach(b=>b.sort((x,y)=>x[0]-y[0]));
+
+  let day=0, cursor=DAY_START, prev=null;
+
+  function nextFree(d,want,dur){
+    let s=want, moved=true;
+    while(moved){
+      moved=false;
+      for(const [bs,be] of busy[d]){
+        if (s<be && s+dur>bs){ s=be+10; moved=true; }
+      }
+    }
+    return s;
+  }
+
+  normal.forEach(it=>{
+    let guard=0;
+    while(guard++<6){
+      const tv = prev ? travelTime(prev.item,it) : 0;
+      let start = (prev && prev.day===day) ? cursor+tv : cursor;
+      start = Math.max(start, DAY_START);
+      start = nextFree(day, start, VISIT_MIN);
+      const end = start+VISIT_MIN;
+      if (end>DAY_END && day<2){ day++; cursor=DAY_START; prev=null; continue; }
+      days[day].push({item:it,start,end,travel:prev?travelText(prev.item,it):'开场 · 从入口进',fixed:false});
+      cursor=end; prev={item:it,day};
+      break;
+    }
+  });
+
+  days.forEach(d=>d.sort((a,b)=>a.start-b.start));
+
+  let totalVisit=0,totalWalk=0; const venues=new Set();
+  days.forEach(d=>{
+    let p=null;
+    d.forEach(it=>{
+      totalVisit += it.end-it.start;
+      totalWalk += p ? travelTime(p,it.item) : 15;
+      p = it.item; venues.add(it.item.venue);
+    });
+  });
+
+  return {days,totalVisit,totalWalk,venues,count:items.length};
+}
+
+/* =========================================================
+   雷达
+   ========================================================= */
+function renderFilters(){
+  const cats = ['all',...new Set(SHOPS.map(s=>s.cat))];
+  const countOf = fn => SHOPS.filter(fn).length;
+  let h='';
+  h+='<div class="fgroup"><h4>类目</h4>';
+  cats.forEach(c=>{
+    const n = c==='all'?SHOPS.length:countOf(s=>s.cat===c);
+    h+=`<button class="fbtn ${state.cat===c?'on':''}" data-f="cat" data-v="${c}"><span>${c==='all'?'全部类目':c}</span><span class="cnt">${n}</span></button>`;
+  });
+  h+='</div><div class="fgroup"><h4>场馆</h4>';
+  [['all','全部场馆'],['LVCC','LVCC'],['Venetian','Venetian Expo']].forEach(([v,l])=>{
+    const n = v==='all'?SHOPS.length:countOf(s=>s.venue===v);
+    h+=`<button class="fbtn ${state.venue===v?'on':''}" data-f="venue" data-v="${v}"><span>${l}</span><span class="cnt">${n}</span></button>`;
+  });
+  h+='</div><div class="fgroup"><h4>参展状态</h4>';
+  [['all','全部状态'],['confirmed','已确认参展'],['expected','预计参展']].forEach(([v,l])=>{
+    const n = v==='all'?SHOPS.length:countOf(s=>s.status===v);
+    h+=`<button class="fbtn ${state.status===v?'on':''}" data-f="status" data-v="${v}"><span>${l}</span><span class="cnt">${n}</span></button>`;
+  });
+  h+='</div>';
+  document.getElementById('filters').innerHTML=h;
+  document.querySelectorAll('.fbtn').forEach(b=>{
+    b.addEventListener('click',()=>{ state[b.dataset.f]=b.dataset.v; renderFilters(); renderCards(); });
+  });
+}
+
+function renderCards(){
+  const list = SHOPS.filter(s=>
+    (state.cat==='all'||s.cat===state.cat) &&
+    (state.venue==='all'||s.venue===state.venue) &&
+    (state.status==='all'||s.status===state.status)
+  );
+  const box=document.getElementById('cards');
+  if(!list.length){
+    box.innerHTML='<div class="empty"><div class="big">∅</div><h3>这个组合下没有展商</h3><p>换个类目或场馆试试。</p></div>';
+    return;
+  }
+  box.innerHTML = list.map(s=>{
+    const picked = state.picked.has(s.id);
+    const tags=[];
+    if(s.status==='expected') tags.push('<span class="tag exp">预计</span>');
+    if(s.open) tags.push('<span class="tag open">开放接待</span>');
+    if(s.fixed) tags.push('<span class="tag key">Keynote</span>');
+    return `<article class="card ${picked?'picked':''}" data-id="${s.id}">
+      <div class="crow">
+        <div class="ctop">
+          <div class="cname2"><span>${s.cn}</span>${tags.join('')}</div>
+          <span class="cloc">${s.city} · 中国 · ${VENUE_LABEL[s.venue].split(' ')[0]} ${s.hall}</span>
+        </div>
+        <span class="booth ${s.booth.includes('待')?'tbd':''}">${s.booth}</span>
+      </div>
+      <div class="cline"><span class="lab">看什么</span><span class="val">${s.hook}</span></div>
+      <div class="cline"><span class="lab">能聊什么</span><span class="val">${s.value}</span></div>
+      <div class="pitchbox" data-pitch="${s.id}">${s.pitch}</div>
+      <div class="cfoot">
+        <button class="btn ghost ${picked?'on':''}" data-act="pick" data-id="${s.id}"><span>${picked?'✓ 已在路线':'+ 加入路线'}</span></button>
+        <button class="btn ghost" data-act="pitch" data-id="${s.id}"><span>开场话术</span></button>
+      </div>
+    </article>`;
+  }).join('');
+
+  box.querySelectorAll('[data-act]').forEach(b=>{
+    b.addEventListener('click',e=>{
+      e.stopPropagation();
+      const id=b.dataset.id;
+      if(b.dataset.act==='pick'){
+        if(state.picked.has(id)) state.picked.delete(id); else state.picked.add(id);
+        renderAll();
+      } else {
+        document.querySelector(`[data-pitch="${id}"]`).classList.toggle('on');
+      }
+    });
+  });
+}
+
+/* =========================================================
+   路线渲染
+   ========================================================= */
+function renderRoute(){
+  const r=buildRoute();
+  const body=document.getElementById('routeBody');
+  if(!r){
+    body.innerHTML=`<div class="empty"><div class="big">◎</div><h3>还没有选定目标</h3><p>回到展商雷达，勾几家你想见的，这里会自动排出一条按展馆动线的路线。</p><button class="btn primary" id="goRadar">去选展商</button></div>`;
+    document.getElementById('goRadar').addEventListener('click',()=>switchView('radar'));
+    return;
+  }
+  const walkH = Math.round(r.totalWalk/6)/10;
+  let h=`<div class="routetop">
+    <div class="stat hl"><div class="n">${r.count}<small>家</small></div><div class="l">目标展商</div></div>
+    <div class="stat"><div class="n">${Math.round(r.totalVisit/6)/10}<small>小时</small></div><div class="l">展台停留</div></div>
+    <div class="stat"><div class="n">${walkH}<small>小时</small></div><div class="l">在场馆里走路</div></div>
+    <div class="stat"><div class="n">${r.venues.size}<small>个</small></div><div class="l">覆盖场馆</div></div>
+    <div class="stat"><div class="n">${r.days.filter(d=>d.length).length}<small>天</small></div><div class="l">实际行程</div></div>
+  </div>`;
+
+  r.days.forEach((list,di)=>{
+    if(!list.length) return;
+    const endMin=list[list.length-1].end;
+    h+=`<div class="dayblock"><div class="dayhead">
+      <span class="dnum">DAY ${di+1}</span>
+      <span class="dname">${DAY_LABEL[di]} · CES 2027</span>
+      <span class="dsum">${fmt(list[0].start)} – ${fmt(endMin)} · ${list.length} 场</span>
+    </div>`;
+    list.forEach(it=>{
+      h+=`<div class="tlitem ${it.fixed?'fixed':''}">
+        <span class="t">${fmt(it.start)}</span>
+        <div class="rail"><span class="ndot"></span></div>
+        <div>
+          ${it.travel?`<div class="walk"><span class="dash"></span><span>${it.travel}</span></div>`:''}
+          <div class="tlcard">
+            <div class="cbody">
+              <div class="cname2"><span>${it.item.cn}</span>
+                ${it.fixed?'<span class="tag key">Keynote · 提前 30 分钟到</span>':''}
+                ${it.item.status==='expected'?'<span class="tag exp">待确认展位</span>':''}
+              </div>
+              <div class="csub">${VENUE_LABEL[it.item.venue]} · ${it.item.hall} · 展位 ${it.item.booth}</div>
+              <div class="cwhy">${it.item.hook}</div>
+            </div>
+            <div class="dur">${it.end-it.start} min</div>
+          </div>
+        </div>
+      </div>`;
+    });
+    h+='</div>';
+  });
+
+  h+=`<div class="orgsec"><h3>路线规则</h3>
+    <p>同馆换展台 10 分钟 · 换馆 25 分钟 · LVCC ↔ Venetian 45 分钟 · 18:00 后自动顺延到次日 · Keynote 时段优先占位，其余绕开。</p></div>`;
+  body.innerHTML=h;
+}
+
+/* =========================================================
+   对接包
+   ========================================================= */
+function buildMail(s){
+  const booth = s.booth.includes('待') ? 'your booth' : `Booth ${s.booth}`;
+  return `Subject: Chinese tech media & community — 20 min at ${booth}, CES 2027
+
+Hi ${s.cn} team,
+
+I'm West Liu, founder of 硅谷晚八点 — a Chinese tech media &
+community with 3,000+ members (engineers, founders, investors).
+
+We'll be on the ground in Las Vegas, Jan 6–9, covering CES 2027.
+I'd like to request ${'<span class="v">'}20 minutes at ${booth}${'</span>'} to talk about
+${'<span class="v">'}${s.cat}${'</span>'} and your overseas go-to-market.
+
+We can offer:
+  · a Chinese-language feature across our channels
+  · raw footage / photos from the booth, free to use
+  · an intro to our Shenzhen / Hong Kong hardware network
+
+Happy to work around your schedule — keynote morning works too.
+
+Best,
+West Liu
+硅谷晚八点 · Chinese Tech Media & Community`;
+}
+
+function renderPack(){
+  const items=SHOPS.filter(s=>state.picked.has(s.id));
+  const body=document.getElementById('packBody');
+  if(!items.length){
+    body.innerHTML=`<div class="empty"><div class="big">✉</div><h3>还没有要发的人</h3><p>先在展商雷达勾选目标，这里会为每一家生成一封可以直接发的约见邮件。</p><button class="btn primary" id="goRadar2">去选展商</button></div>`;
+    document.getElementById('goRadar2').addEventListener('click',()=>switchView('radar'));
+  } else {
+    body.innerHTML='<div class="packgrid">'+items.map(s=>`
+      <div class="packcard">
+        <div class="packhead">
+          <span class="pname">${s.cn}</span>
+          <span class="pmeta">${s.hall} · ${s.booth}</span>
+          <span class="spacer"></span>
+          <button class="btn ghost" data-copy="${s.id}">复制邮件</button>
+        </div>
+        <div class="mailbody" data-mail="${s.id}">${buildMail(s)}</div>
+      </div>`).join('')+'</div>';
+    body.querySelectorAll('[data-copy]').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const txt=document.querySelector(`[data-mail="${b.dataset.copy}"]`).innerText;
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(txt).then(()=>toast('邮件已复制，改个日期就能发'),()=>fallbackCopy(txt));
+        } else fallbackCopy(txt);
+      });
+    });
+  }
+  document.getElementById('orglist').innerHTML=ORGANIZERS.map((o,i)=>`
+    <div class="org"><span class="oidx">${String(i+1).padStart(2,'0')}</span>
+      <div class="obody"><span class="oname">${o.name}</span><span class="odesc">${o.desc}</span><span class="ouse">→ ${o.use}</span></div>
+    </div>`).join('');
+}
+
+function fallbackCopy(txt){
+  const ta=document.createElement('textarea');
+  ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('邮件已复制'); }catch(e){ toast('复制失败，请手动选中'); }
+  document.body.removeChild(ta);
+}
+
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('on'),2200);
+}
+
+/* =========================================================
+   人脉台账
+   ========================================================= */
+function inter(a,b){ return a.filter(x=>b.includes(x)); }
+
+function computeMatches(){
+  const pairs=[];
+  for(let i=0;i<ENTITIES.length;i++){
+    for(let j=i+1;j<ENTITIES.length;j++){
+      const A=ENTITIES[i], B=ENTITIES[j];
+      const ab=inter(A.need,B.offer), ba=inter(B.need,A.offer);
+      if(!ab.length && !ba.length) continue;
+      let s = ab.length*34 + ba.length*34;
+      if(A.city===B.city) s+=6;
+      if(A.booth && B.booth) s+=4;
+      pairs.push({A,B,ab,ba,score:Math.min(99,s+8)});
+    }
+  }
+  return pairs.sort((x,y)=>y.score-x.score).slice(0,8);
+}
+
+function matchWhy(p){
+  const parts=[];
+  if(p.ab.length) parts.push(`<b>${p.A.name}</b> 想找「${p.ab.join('、')}」，<b>${p.B.name}</b> 手上正好有。`);
+  if(p.ba.length) parts.push(`反过来，<b>${p.B.name}</b> 要「${p.ba.join('、')}」，<b>${p.A.name}</b> 能给。`);
+  return parts.join(' ');
+}
+
+function matchAction(p){
+  if(p.A.booth && p.B.booth) return `同场可直接约：${p.A.booth} ⇄ ${p.B.booth}，留 15 分钟，别超过半小时`;
+  if(p.A.city===p.B.city) return `同城，展后一周内线下见一次，成本最低`;
+  return `展后 48 小时内发引荐邮件，越晚越凉`;
+}
+
+function matchPitch(p){
+  return `Hi ${p.B.name} team,
+
+I'm connecting two sides of the same problem at CES 2027.
+
+${p.A.name} (${p.A.city}) is looking for ${p.ab[0]||''}.
+${p.B.name} (${p.B.city}) already has ${p.ba[0]||p.ab[0]||''} in place.
+
+Would a 15-minute intro at ${p.B.booth||'the show'} on Jan 7 work?
+Happy to make the introduction either way.
+
+West Liu
+硅谷晚八点 · Chinese Tech Media & Community`;
+}
+
+function renderLedger(){
+  const pairs = computeMatches();
+  const rawCount = ENTITIES.reduce((s,e)=>s+e.merged,0);
+
+  document.getElementById('tabLedger').textContent = ENTITIES.length + '';
+  document.getElementById('ledgerStats').innerHTML = `
+    <div class="stat hl"><div class="n">${ENTITIES.length}<small>个</small></div><div class="l">归并后主体</div></div>
+    <div class="stat"><div class="n">${rawCount}<small>条</small></div><div class="l">原始记录</div></div>
+    <div class="stat"><div class="n">${rawCount-ENTITIES.length}<small>条</small></div><div class="l">合并掉的重复</div></div>
+    <div class="stat"><div class="n">${pairs.length}<small>组</small></div><div class="l">可撮合配对</div></div>`;
+
+  document.getElementById('matchList').innerHTML = pairs.map((p,i)=>`
+    <div class="matchcard ${i===0?'top':''}">
+      <div class="mlayout">
+        <div class="mside">
+          <span class="mco">${p.A.name}</span>
+          <span class="mcity">${p.A.city} · ${p.A.type}${p.A.booth?' · '+p.A.booth:''}</span>
+          <div class="mpills">${p.A.need.map(n=>`<span class="mpill need">想找 ${n}</span>`).join('')}</div>
+        </div>
+        <div class="mscore"><span class="sv">${p.score}</span><span class="sl">MATCH</span></div>
+        <div class="mside right">
+          <span class="mco">${p.B.name}</span>
+          <span class="mcity">${p.B.type} · ${p.B.city}${p.B.booth?' · '+p.B.booth:''}</span>
+          <div class="mpills">${p.B.offer.map(n=>`<span class="mpill offer">能给 ${n}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="mwhy">${matchWhy(p)}</div>
+      <div class="mact">
+        <span class="mtime">→ ${matchAction(p)}</span>
+        <button class="btn ghost" data-mq="${i}">看引荐话术</button>
+      </div>
+      <div class="mergeq" data-mqbox="${i}">${matchPitch(p)}</div>
+    </div>`).join('');
+
+  document.querySelectorAll('[data-mq]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelector(`[data-mqbox="${b.dataset.mq}"]`).classList.toggle('on');
+    });
+  });
+
+  document.getElementById('mergeList').innerHTML = MERGES.map(m=>`
+    <div class="mergeitem">
+      <div class="mtop2"><span class="mto">${m.to}</span><span class="mcnt">${m.raws.length}→1</span></div>
+      <div class="mraw">${m.raws.map(r=>`<s>${r}</s>`).join(' &nbsp;·&nbsp; ')}</div>
+      <div class="mkey">匹配依据：${m.key}</div>
+    </div>`).join('');
+
+  document.getElementById('entList').innerHTML = ENTITIES.map(e=>`
+    <div class="entcard">
+      <div class="etop">
+        <span class="ename">${e.name}</span>
+        <span class="etype">${e.type}</span>
+        ${e.booth?`<span class="ebooth">${e.booth}</span>`:''}
+      </div>
+      <span class="ecity">${e.city}${e.merged>1?` · 已归并 ${e.merged} 条`:''}</span>
+      <div class="eline"><span class="el">想要</span><span>${e.need.map(n=>`<span class="mpill need">${n}</span>`).join('')}</span></div>
+      <div class="eline"><span class="el">能给</span><span>${e.offer.map(n=>`<span class="mpill offer">${n}</span>`).join('')}</span></div>
+    </div>`).join('');
+}
+
+/* =========================================================
+   视图切换
+   ========================================================= */
+function switchView(v){
+  state.view=v;
+  document.querySelectorAll('.navitem').forEach(t=>t.classList.toggle('on',t.dataset.view===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(v==='route') renderRoute();
+  if(v==='pack') renderPack();
+  if(v==='ledger') renderLedger();
+  document.getElementById('actionbar').classList.toggle('show', v!=='map' && state.picked.size>0);
+}
+
+function renderAll(){
+  const n=state.picked.size;
+  document.getElementById('tabCount').textContent=n;
+  document.getElementById('abCount').textContent=n;
+  const r=buildRoute();
+  document.getElementById('tabRoute').textContent = r ? (r.count+'/'+r.days.filter(d=>d.length).length+'天') : '—';
+  document.getElementById('abHint').textContent = r ? `预计 ${r.days.filter(d=>d.length).length} 天走完，含 ${Math.round(r.totalWalk/6)/10} 小时步行` : '勾选后自动排线';
+  renderCards();
+  if(state.view==='route') renderRoute();
+  if(state.view==='pack') renderPack();
+  document.getElementById('actionbar').classList.toggle('show', state.view!=='map' && n>0);
+}
+
+document.querySelectorAll('.navitem').forEach(t=>t.addEventListener('click',()=>switchView(t.dataset.view)));
+document.getElementById('abRoute').addEventListener('click',()=>switchView('route'));
+document.getElementById('abClear').addEventListener('click',()=>{ state.picked.clear(); renderAll(); toast('已清空'); });
+document.getElementById('mClose').addEventListener('click',()=>document.getElementById('mask').classList.remove('on'));
+document.getElementById('mOk').addEventListener('click',()=>document.getElementById('mask').classList.remove('on'));
+document.getElementById('mask').addEventListener('click',e=>{ if(e.target.id==='mask') e.currentTarget.classList.remove('on'); });
+
+renderYearBar();
+renderMap();
+renderFilters();
+renderLedger();
+renderAll();
+</script>
+</body>
+</html>

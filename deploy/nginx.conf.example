@@ -1,0 +1,19 @@
+# 出海作战地图 —— nginx 静态托管示例
+# 只挂在子路径 /goglobal/，不占用站点根路径
+
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    # 根路径不接管
+    location = / {
+        default_type text/plain;
+        return 404 "not found";
+    }
+
+    location /goglobal/ {
+        alias /var/www/goglobal/;
+        index index.html;
+        try_files $uri $uri/ /goglobal/index.html;
+    }
+}
