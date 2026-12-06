@@ -371,6 +371,11 @@
   .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,14px);background:var(--ink);color:#fff;padding:13px 24px;border-radius:3px;font-size:14.5px;opacity:0;pointer-events:none;transition:all .2s;z-index:120;box-shadow:0 12px 40px rgba(0,0,0,.28);}
   .toast.on{opacity:1;transform:translate(-50%,0);}
 
+  .fillbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--ink);color:#fff;padding:18px 22px;margin-bottom:26px;font-size:14.5px;line-height:1.7;}
+  .fillbar b{color:#fff;}
+  .fillbar .btn{margin-left:auto;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+  .fillbar .btn:hover{background:#A33A0C;}
+
   /* ================= 关于 ================= */
   .about{margin-top:56px;border-top:2px solid var(--ink);padding-top:26px;}
   .abhead{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;flex-wrap:wrap;}
@@ -949,7 +954,7 @@ const state = {
   picked: new Set(['roborock','dreame','tozo','havit','galbot']),
   cat:'all', venue:'all', status:'all', view:'map', hall:'all',
   event:'ces', receipt:null,
-  agenda:new Set(),
+  agenda:new Set(), perDay:0,
   chat:{msgs:[], ctx:null, opened:false},
   tokens:0
 };
@@ -1152,6 +1157,9 @@ function buildRoute(){
   normal.forEach(it=>{
     let guard=0;
     while(guard++<6){
+      if(state.perDay && day < 2 && days[day].filter(x=>!x.fixed).length >= state.perDay){
+        day++; cursor=DAY_START; prev=null; continue;
+      }
       const tv = prev ? travelTime(prev.item,it) : 0;
       let start = (prev && prev.day===day) ? cursor+tv : cursor;
       start = Math.max(start, DAY_START);
@@ -1201,7 +1209,8 @@ const AI_EXAMPLES = [
   '只看 LVCC 的，两小时',
   '找做小单快反的代工',
   'AI 眼镜和 AR 相关的都给我',
-  '储能和光伏，一天'
+  '储能和光伏，一天',
+  '排满 3 天'
 ];
 
 const AI_CONCEPTS = [
@@ -1257,7 +1266,9 @@ function parseQuery(raw){
   if(/venetian|威尼斯人/.test(q)) p.venue = 'Venetian';
   ['1号馆','9号馆','13号馆'].forEach(v => { if(q.includes(v)) p.hall = v; });
   if(/有展位|确认的|已确认|确定的/.test(q)) p.confirmedOnly = true;
-  if(/半小时|30 ?分钟/.test(q)){ p.n = 1; p.timeNote = '半小时内只看 1 家'; }
+  if(/排满|待满|三天|3 ?天|三天都/.test(q)){ const pd = (/每天\s*(\d+)\s*家/.exec(q) || [])[1]; p.days = conf().days.length; p.perDay = pd ? +pd : 8; p.n = Math.min(shopList().length, p.days * p.perDay); p.timeNote = '按 ' + p.days + ' 天排，每天约 ' + p.perDay + ' 家'; }
+  else if(/两天|2 ?天/.test(q)){ p.days = 2; p.n = 12; p.timeNote = '按 2 天排，每天约 6 家'; }
+  else if(/半小时|30 ?分钟/.test(q)){ p.n = 1; p.timeNote = '半小时内只看 1 家'; }
   else if(/两小时|2 ?小时/.test(q)){ p.n = 2; p.timeNote = '两小时内看 2 家'; }
   else if(/半天|半日/.test(q)){ p.n = 3; p.timeNote = '半天看 3 家'; }
   else if(/一天|全天/.test(q)){ p.n = 6; p.timeNote = '一天看 6 家'; }
@@ -1304,6 +1315,7 @@ function aiPlan(text){
     return;
   }
   state.picked = new Set(chosen.map(s => s.id));
+  state.perDay = p.days ? Math.ceil(chosen.length / p.days) : 0;
   state.receipt = `你说：<b>${raw}</b> ｜ 我理解成：${p.concepts.length ? p.concepts.map(c => c.k[0]).join(' + ') : '不限品类'} · ${p.timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`;
   renderAll(); switchView('route');
   const redo = document.getElementById('aiRedo');
@@ -1481,6 +1493,7 @@ function buildGuideMd(dayIdx){
       const alts = shopList().filter(s => !state.picked.has(s.id) && s.status === 'confirmed').slice(0,2);
       L.push(`这天还没排。建议三种用法：`);
       L.push('');
+      L.push('- 想让这天有事做：回路线页点「按 ' + total + ' 天排满」，库里的展商一键铺到三天');
       L.push('- 现场补漏：前几天排队没进去的展台，一早人最少');
       L.push('- 二刷重点客户：谈得好的那家再去一次，带上样品或方案');
       if(alts.length) L.push(`- 顺手看的备选：${alts.map(s => s.cn + '（' + s.hall + '）').join('、')}`);
@@ -1604,6 +1617,7 @@ function renderGuide(){
       <button class="btn" id="gDl">下载 .md</button>
       <button class="btn ghost" id="gAll">复制全 ${total} 篇</button>
       <button class="btn" id="gZhihu">去知乎发布 →</button>
+      <a class="btn ghost" href="https://www.zhihu.com/creator" target="_blank" rel="noopener" style="text-decoration:none">打不开？去创作中心</a>
       <button class="btn ghost" id="gRegen">重新生成</button>
     </div>
     <div class="gbody">${mdToHtml(md)}</div>
@@ -1650,7 +1664,7 @@ function renderGuide(){
   });
   document.getElementById('gZhihu').addEventListener('click', () => {
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md);
-    window.open('https://www.zhihu.com/write', '_blank');
+    window.open('https://zhuanlan.zhihu.com/write', '_blank');
     toast('已复制，粘到知乎编辑器里直接发');
     mark();
   });
@@ -1781,6 +1795,7 @@ function chatReply(text){
       return {html:'这一类已经翻到底了。要不要换个关键词，或者切到另一个展会？', acts:[{label:'换展会', cmd:'高交会有什么'}]};
     }
     state.picked = new Set(chosen.map(s => s.id));
+    state.perDay = ctx.p.days ? Math.ceil(chosen.length / ctx.p.days) : 0;
     state.chat.ctx = {p:ctx.p, off:off, n:ctx.n, poolIds:pool.map(s=>s.id)};
     renderAll(); switchView('route');
     return {html:`换了一批：<b>${chosen.map(s=>s.cn).join('、')}</b>。`, acts:[{label:'再换一批', cmd:'换一批'}, {label:'看路线', cmd:'看路线', solid:true}]};
@@ -1821,6 +1836,7 @@ function chatReply(text){
     return {html:`这个组合下 ${ev.title} 里没有匹配的人。要么放宽条件，要么切到另一个展会看看。<br><br>现在有数据的是 CES 2027 和高交会第 29 届。`, acts:[{label:'高交会有什么', cmd:'高交会有什么'}, {label:'全部给我看', cmd:'全部', solid:true}]};
   }
   state.picked = new Set(chosen.map(s => s.id));
+  state.perDay = p.days ? Math.ceil(chosen.length / p.days) : 0;
   state.chat.ctx = {p:p, off:0, n:p.n || 4, poolIds:pool.map(s=>s.id)};
   renderAll(); switchView('route');
   const list = chosen.map(s => `<li><b>${s.cn}</b> · ${s.hall} · 展位 ${s.booth}　<span style="color:var(--faint)">${s.hook}</span></li>`).join('');
@@ -1910,6 +1926,7 @@ function renderCards(){
       const id=b.dataset.id;
       if(b.dataset.act==='pick'){
         if(state.picked.has(id)) state.picked.delete(id); else state.picked.add(id);
+        state.perDay = 0;
         renderAll();
       } else {
         document.querySelector(`[data-pitch="${id}"]`).classList.toggle('on');
@@ -1921,6 +1938,21 @@ function renderCards(){
 /* =========================================================
    路线渲染
    ========================================================= */
+function fillDays(){
+  const total = conf().days.length;
+  const n = Math.min(shopList().length, total * 8);
+  const pool = shopList().slice().sort((a,b) => {
+    const sa = a.status === 'confirmed' ? 0 : 1, sb = b.status === 'confirmed' ? 0 : 1;
+    if(sa !== sb) return sa - sb;
+    return (VENUE_ORDER[a.venue]||0) - (VENUE_ORDER[b.venue]||0) || (HALL_ORDER[a.hall]||0) - (HALL_ORDER[b.hall]||0);
+  });
+  state.picked = new Set(pool.slice(0, n).map(s => s.id));
+  state.perDay = 8;
+  state.receipt = `按 <b>${total} 天</b>排满：每天约 8 家，共 ${n} 家。钱要花在刀刃上 —— 每天留 1 小时机动，别排死。`;
+  renderAll(); renderRoute();
+  toast(`已按 ${total} 天排满，${n} 家`);
+}
+
 function renderRoute(){
   const r=buildRoute();
   const body=document.getElementById('routeBody');
@@ -1932,6 +1964,16 @@ function renderRoute(){
   const walkH = Math.round(r.totalWalk/6)/10;
   let h = state.receipt ? `<div class="receipt">${state.receipt}</div>` : '';
   h += conflictHtml(r);
+
+  const emptyDays = r.days.map((d,i)=>({d,i})).filter(x=>!x.d.length).map(x=>x.i);
+  const rest = shopList().length - state.picked.size;
+  if(emptyDays.length && rest > 0){
+    const names = emptyDays.map(i => dayLabel(i)).join('、');
+    h += `<div class="fillbar">
+      <b>${names} 还空着。</b>库里还有 ${rest} 家没选 —— 要么手动加，要么按 ${conf().title} 的 ${conf().days.length} 天直接排满（每天约 6 家）。
+      <button class="btn primary" id="fillBtn">按 ${conf().days.length} 天排满</button>
+    </div>`;
+  }
   h += `<div class="routetop">
     <div class="stat hl"><div class="n">${r.count}<small>家</small></div><div class="l">目标展商</div></div>
     <div class="stat"><div class="n">${Math.round(r.totalVisit/6)/10}<small>小时</small></div><div class="l">展台停留</div></div>
@@ -1974,6 +2016,8 @@ function renderRoute(){
   h+=`<div class="orgsec"><h3>路线规则</h3>
     <p>同馆换展台 10 分钟 · 换馆 25 分钟 · LVCC ↔ Venetian 45 分钟 · 18:00 后自动顺延到次日 · Keynote 时段优先占位，其余绕开。</p></div>`;
   body.innerHTML=h;
+  const fb = document.getElementById('fillBtn');
+  if(fb) fb.addEventListener('click', fillDays);
   const fx = document.getElementById('fixConflict');
   if(fx) fx.addEventListener('click', ()=>applyConflictFix(fx.dataset.keep, fx.dataset.drop));
   const sa = document.getElementById('seeAgenda');
