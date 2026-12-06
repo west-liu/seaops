@@ -121,6 +121,12 @@ python3 -m http.server 8080
 
 若赛事项目允许登记本地回调，例如 `http://127.0.0.1:8089/seaops/auth/zhihu/callback`，可将 `SEAOPS_AUTH_PORT` 同时设为 `8089`，启动服务后直接在同一台电脑访问 `http://127.0.0.1:8089/seaops/`。本地模式由 Node.js 提供页面，公开部署仍需 HTTPS。
 
+在已通过 macOS 系统钥匙串配置网络证书的环境中，若 Node.js 报 `SELF_SIGNED_CERT_IN_CHAIN`，可用支持 `--use-system-ca` 的 Node.js 版本启动服务，继续校验证书链：
+
+```bash
+node --use-system-ca --env-file=.env server/auth.mjs
+```
+
 运行模拟 OAuth 验证：`node --test server/auth.test.mjs`。
 
 ## 4. 数据是怎么来的
