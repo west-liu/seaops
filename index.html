@@ -311,6 +311,8 @@
   .navitem .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;}
   .navitem.on .dot{background:#fff;}
 
+  .ledger-note{font-size:13.5px;color:var(--muted);line-height:1.9;margin-top:20px;padding:14px 18px;border-left:3px solid var(--accent);background:var(--surface2);}
+  .ledger-note b{color:var(--ink2);}
   /* ================= 画像向导 ================= */
   .wizard{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);padding:30px 32px;}
   .wstep{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--faint);letter-spacing:2px;margin-bottom:12px;}
@@ -486,6 +488,7 @@
       <div class="ledgersec">
         <div class="lhead"><span class="ltitle">主体台账</span><span class="lsub">红=我要找的，绿=我能给的。没有这两列，名单就只是通讯录</span></div>
         <div class="entgrid" id="entList"></div>
+        <p class="ledger-note"><b>真实度说明：</b>公司真实 ≠ 数据真实。带「示例」标记的 4 个主体为虚构，仅用于演示撮合链路；其余公司真实存在，其中 8 家 CES 2027 的展位号已按官方展商名录核对。但每家「想找什么 / 能给什么」是建模假设，不是对方公开信息 —— 真实用起来时，这一层必须由你自己的名单和调研覆盖。</p>
       </div>
     </section>
 
@@ -659,17 +662,17 @@ const ENTITIES = [
    need:['中东渠道','内容曝光'],offer:['北美渠道','产能']},
   {id:'fed',name:'联邦家私',city:'佛山',type:'展商',booth:'待确认',merged:1,
    need:['北美渠道','工业设计'],offer:['产能','小单快反']},
-  {id:'deer',name:'顺德德尔小家电',city:'佛山',type:'展商',booth:'待确认',merged:1,
+  {id:'deer',name:'顺德德尔小家电',city:'佛山',type:'展商',booth:'待确认',merged:1,demo:true,
    need:['欧洲渠道','合规认证'],offer:['产能']},
-  {id:'haitong',name:'海贸通（出海服务商）',city:'深圳',type:'服务商',booth:'',merged:1,
+  {id:'haitong',name:'海贸通（出海服务商）',city:'深圳',type:'服务商',booth:'',merged:1,demo:true,
    need:['企业案例'],offer:['电商代运营','北美渠道']},
   {id:'szgov',name:'深圳出海e站通',city:'深圳',type:'政府',booth:'',merged:1,
    need:['企业案例'],offer:['合规认证','政策补贴']},
   {id:'zgcgov',name:'中关村科学城',city:'北京',type:'政府',booth:'',merged:1,
    need:['企业案例'],offer:['政策补贴','场地']},
-  {id:'gulf',name:'GulfLink（中东渠道商）',city:'迪拜',type:'渠道',booth:'',merged:1,
+  {id:'gulf',name:'GulfLink（中东渠道商）',city:'迪拜',type:'渠道',booth:'',merged:1,demo:true,
    need:['产能','品牌联名'],offer:['中东渠道','本地售后']},
-  {id:'mm',name:'MediaMarkt 采购（欧洲零售）',city:'柏林',type:'渠道',booth:'',merged:1,
+  {id:'mm',name:'MediaMarkt 采购（欧洲零售）',city:'柏林',type:'渠道',booth:'',merged:1,demo:true,
    need:['产能','合规认证'],offer:['欧洲渠道']},
   {id:'freevc',name:'峰瑞资本',city:'北京',type:'资本',booth:'',merged:1,
    need:['技术','团队'],offer:['资本']}
@@ -1273,7 +1276,7 @@ function renderLedger(){
             </div>
             <div class="mscore"><span class="sv">${m.score}</span><span class="sl">MATCH</span></div>
             <div class="mside right">
-              <span class="mco">${m.e.name}</span>
+              <span class="mco">${m.e.name}${m.e.demo?'<span class="tag exp" style="margin-left:6px;font-size:10.5px">示例</span>':''}</span>
               <span class="mcity">${m.e.type} · ${m.e.city}${m.e.booth?' · '+m.e.booth:''}</span>
               <div class="mpills">${m.e.offer.slice(0,3).map(n=>`<span class="mpill offer">能给 ${n}</span>`).join('')}</div>
             </div>
@@ -1337,6 +1340,7 @@ function renderLedger(){
       <div class="etop">
         <span class="ename">${e.name}</span>
         <span class="etype">${e.type}</span>
+        ${e.demo?'<span class="tag exp">示例</span>':''}
         ${e.booth?`<span class="ebooth">${e.booth}</span>`:''}
       </div>
       <span class="ecity">${e.city}${e.merged>1?` · 已归并 ${e.merged} 条`:''}</span>
