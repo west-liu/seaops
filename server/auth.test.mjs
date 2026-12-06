@@ -13,8 +13,8 @@ const config = {
   redirectUri: publicOrigin + callbackPath,
 };
 
-async function start(t, upstream) {
-  const server = createAuthServer(config, upstream);
+async function start(t, upstream, serverConfig = config) {
+  const server = createAuthServer(serverConfig, upstream);
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((resolve) => server.close(resolve)));
@@ -105,4 +105,18 @@ test('rejects missing, mismatched, or unbound state before contacting Zhihu', as
     assert.equal(response.headers.get('set-cookie'), null);
   }
   assert.equal(calls, 0);
+});
+
+test('serves the preview over loopback HTTP without allowing public HTTP callbacks', async (t) => {
+  assert.throws(() => createAuthServer({
+    ...config, redirectUri: 'http://seaops.example' + callbackPath,
+  }), /Use an exact HTTPS or local/);
+
+  const browser = await start(t, undefined, {
+    ...config, redirectUri: 'http://127.0.0.1:8089' + callbackPath,
+  });
+  const response = await browser('/seaops/');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /text\/html/);
+  assert.match(await response.text(), /用知乎登录/);
 });

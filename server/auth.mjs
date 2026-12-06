@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 
@@ -25,10 +26,11 @@ export function createAuthServer({ appId, appKey, redirectUri }, request = fetch
 
   const callback = new URL(redirectUri);
   const callbackSuffix = '/auth/zhihu/callback';
-  if (callback.protocol !== 'https:' || !callback.pathname.endsWith(callbackSuffix) ||
+  const localPreview = callback.protocol === 'http:' && callback.hostname === '127.0.0.1';
+  if ((callback.protocol !== 'https:' && !localPreview) || !callback.pathname.endsWith(callbackSuffix) ||
       callback.username || callback.password || callback.search || callback.hash ||
       callback.href !== redirectUri) {
-    throw new Error('Use an exact public HTTPS callback URL ending in /auth/zhihu/callback.');
+    throw new Error('Use an exact HTTPS or local http://127.0.0.1 callback ending in /auth/zhihu/callback.');
   }
 
   const sitePath = callback.pathname.slice(0, -callbackSuffix.length) + '/';
@@ -155,6 +157,16 @@ export function createAuthServer({ appId, appKey, redirectUri }, request = fetch
       setCookie(res, sessionCookie, '', 0);
       setCookie(res, stateCookie, '', 0);
       return res.writeHead(204).end();
+    }
+
+    if (localPreview && req.method === 'GET' &&
+        (url.pathname === sitePath || url.pathname === sitePath + 'index.html')) {
+      try {
+        const page = await readFile(new URL('../index.html', import.meta.url));
+        return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page);
+      } catch {
+        return json(res, 500, { error: 'SeaOps could not load index.html' });
+      }
     }
 
     json(res, 404, { error: 'Not found' });

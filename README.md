@@ -119,6 +119,8 @@ python3 -m http.server 8080
 
 登录服务使用单进程内存会话，重启后需要重新登录。昵称和头像用于登录展示，原有路线和画像继续按 Demo 的本地逻辑运行。只做基础登录无需开放平台 Access Secret。
 
+若赛事项目允许登记本地回调，例如 `http://127.0.0.1:8089/seaops/auth/zhihu/callback`，可将 `SEAOPS_AUTH_PORT` 同时设为 `8089`，启动服务后直接在同一台电脑访问 `http://127.0.0.1:8089/seaops/`。本地模式由 Node.js 提供页面，公开部署仍需 HTTPS。
+
 运行模拟 OAuth 验证：`node --test server/auth.test.mjs`。
 
 ## 4. 数据是怎么来的
