@@ -164,3 +164,7 @@ MIT
 
 
 
+
+## 演示用模型 Key
+
+线上 Demo（47.106.89.38/seaops/）默认注入了演示用 DeepSeek Key，聊天直接用真模型；仓库里 `window.SEAOPS_DS_KEY` 留空，不提交任何 Key。访客也可以点对话框右上角 ⚙ 填自己的 Key 覆盖。
