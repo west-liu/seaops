@@ -131,7 +131,7 @@ python3 -m http.server 8080
 | 成员 | 分工 |
 | --- | --- |
 | West Liu | 增长与组织、渠道对接 |
-| （队长） | 架构与前端交互 |
+| MUSHENZHEN（队长） | 架构与前端交互 |
 | yixiang | 高级软件工程师 |
 | 朱依静 | 人工智能 |
 
@@ -142,6 +142,7 @@ python3 -m http.server 8080
 ## License
 
 MIT
+
 
 
 
