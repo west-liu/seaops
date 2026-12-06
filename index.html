@@ -371,6 +371,9 @@
   .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,14px);background:var(--ink);color:#fff;padding:13px 24px;border-radius:3px;font-size:14.5px;opacity:0;pointer-events:none;transition:all .2s;z-index:120;box-shadow:0 12px 40px rgba(0,0,0,.28);}
   .toast.on{opacity:1;transform:translate(-50%,0);}
 
+  .emptyday{padding:22px 0 26px 78px;font-size:15px;line-height:2;border-bottom:1px solid var(--line);}
+  .dayblock.empty .dsum{color:var(--accent);}
+
   .fillbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--ink);color:#fff;padding:18px 22px;margin-bottom:26px;font-size:14.5px;line-height:1.7;}
   .fillbar b{color:#fff;}
   .fillbar .btn{margin-left:auto;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
@@ -961,7 +964,7 @@ const state = {
 
 const EV_CONF = {
   ces:  {title:'CES 2027', sub:'拉斯维加斯', eyebrow:'CES 2027 · 拉斯维加斯',
-         days:['1/6 周三','1/7 周四','1/8 周五']},
+         days:['1/6 周三','1/7 周四','1/8 周五','1/9 周六']},
   chtf: {title:'高交会 第 29 届', sub:'深圳 · 宝安', eyebrow:'高交会 第 29 届 · 深圳',
          days:['11/15 周一','11/16 周二','11/17 周三']}
 };
@@ -1133,7 +1136,8 @@ function buildRoute(){
     return HALL_ORDER[a.hall]-HALL_ORDER[b.hall];
   });
 
-  const days=[[],[],[]], busy=[[],[],[]];
+  const TOTAL = conf().days.length;
+  const days = Array.from({length:TOTAL},()=>[]), busy = Array.from({length:TOTAL},()=>[]);
   fixed.forEach(it=>{
     const d=it.fixed.day, s=toMin(it.fixed.start), e=toMin(it.fixed.end);
     days[d].push({item:it,start:s,end:e,travel:'',fixed:true});
@@ -1157,7 +1161,7 @@ function buildRoute(){
   normal.forEach(it=>{
     let guard=0;
     while(guard++<6){
-      if(state.perDay && day < 2 && days[day].filter(x=>!x.fixed).length >= state.perDay){
+      if(state.perDay && day < TOTAL-1 && days[day].filter(x=>!x.fixed).length >= state.perDay){
         day++; cursor=DAY_START; prev=null; continue;
       }
       const tv = prev ? travelTime(prev.item,it) : 0;
@@ -1165,7 +1169,7 @@ function buildRoute(){
       start = Math.max(start, DAY_START);
       start = nextFree(day, start, VISIT_MIN);
       const end = start+VISIT_MIN;
-      if (end>DAY_END && day<2){ day++; cursor=DAY_START; prev=null; continue; }
+      if (end>DAY_END && day<TOTAL-1){ day++; cursor=DAY_START; prev=null; continue; }
       days[day].push({item:it,start,end,travel:prev?travelText(prev.item,it):'开场 · 从入口进',fixed:false});
       cursor=end; prev={item:it,day};
       break;
@@ -1983,7 +1987,18 @@ function renderRoute(){
   </div>`;
 
   r.days.forEach((list,di)=>{
-    if(!list.length) return;
+    if(!list.length){
+      h+=`<div class="dayblock empty"><div class="dayhead">
+        <span class="dnum">DAY ${di+1}</span>
+        <span class="dname">${dayLabel(di)} · ${conf().title}</span>
+        <span class="dsum">这天还没排</span>
+      </div>
+      <div class="emptyday">
+        <div>这天 ${conf().title} 还开着，别浪费。</div>
+        <div style="color:var(--mut);font-size:13.5px">也可以直接问 AI：「${dayLabel(di)} 给我排 6 家」。</div>
+      </div></div>`;
+      return;
+    }
     const endMin=list[list.length-1].end;
     h+=`<div class="dayblock"><div class="dayhead">
       <span class="dnum">DAY ${di+1}</span>
