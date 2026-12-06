@@ -139,9 +139,21 @@ export function createZhihuResearch(secret, request) {
         ],
       });
       const content = result?.choices?.[0]?.message?.content;
-      if (typeof content !== 'string' || content.length > 12000) throw new Error('Invalid Zhihu plan');
-      const plan = JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/gi, ''));
-      if (!Array.isArray(plan?.picks)) throw new Error('Invalid Zhihu plan');
+      if (typeof content !== 'string' || !content.trim() || content.length > 12000) {
+        throw new Error('Invalid Zhihu plan');
+      }
+      // Zhida can wrap the JSON in a Markdown fence and add explanatory prose.
+      const fenced = content.match(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/i);
+      const json = fenced?.[1] ?? content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1);
+      let plan;
+      try {
+        plan = JSON.parse(json);
+      } catch {
+        return { answer: cleanText(content, 2000), picks: [], sources };
+      }
+      if (!Array.isArray(plan?.picks)) {
+        return { answer: cleanText(content, 2000), picks: [], sources };
+      }
       const allowed = new Set(candidates.map(({ id }) => id));
       const picks = [];
       for (const pick of plan.picks) {

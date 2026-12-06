@@ -133,7 +133,7 @@ node --use-system-ca --env-file=.env server/auth.mjs
 
 在[知乎数据开放平台](https://developer.zhihu.com/)个人中心创建 Access Secret，将其设置为服务端的 `ZHIHU_ACCESS_SECRET` 并重启服务。配置后，CES 2027 展商雷达会显示「查知乎资料」，登录用户也可使用「知乎直答规划」。知乎搜索资料提供作者和原文链接，展会时间、展位和参展状态仍基于现有展商库。
 
-规划会将用户输入和候选展商提交知乎，并使用已查到的参考资料辅助推荐。每次规划至多调用一次站内搜索和一次直答，展商资料查询调用一次站内搜索。查看[配额](https://developer.zhihu.com/docs?key=quota)和[价目表](https://developer.zhihu.com/docs?key=billing_price)了解调用额度与价格。
+规划会将用户输入和候选展商提交知乎，并使用已查到的参考资料辅助推荐。直答只返回文字分析时，页面会展示分析和来源，路线由本地规则生成。每次规划至多调用一次站内搜索和一次直答，展商资料查询调用一次站内搜索。查看[配额](https://developer.zhihu.com/docs?key=quota)和[价目表](https://developer.zhihu.com/docs?key=billing_price)了解调用额度与价格。
 
 ## 4. 数据是怎么来的
 

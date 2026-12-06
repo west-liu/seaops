@@ -322,6 +322,8 @@
   .receipt b{color:var(--ink);}
   .receipt .btn{margin-left:auto;background:none;border-color:#E0B49E;color:#7A3A22;}
   .receipt .zhihu-sources{width:100%;}
+  .zhihu-plan-answer{flex-basis:100%;}
+  .zhihu-plan-answer p{white-space:pre-wrap;overflow-wrap:anywhere;}
   .zhihu-sources{margin:8px 0;padding-left:22px;}
   .zhihu-sources li{margin:7px 0;overflow-wrap:anywhere;}
   .zhihu-sources a{color:var(--ink);text-decoration:underline;}
@@ -1098,6 +1100,11 @@ async function generatePlan(text){
   try {
     const result = await callZhihuResearch('plan', { query, candidates, limit:Math.min(limit, candidates.length) });
     if(state.event !== 'ces' || state.view !== 'radar' || !state.zhihuUser) return;
+    if(result.answer){
+      aiPlan(query, '<div class="zhihu-plan-answer"><b>知乎直答分析</b><p>' +
+        receiptText(result.answer) + '</p></div><b>本地路线规划</b> ', result.sources);
+      return;
+    }
     const names = new Map(eligible.map(shop => [shop.id, shop.cn]));
     const picks = result.picks.filter(pick => names.has(pick.id));
     const summary = picks.length
@@ -1118,7 +1125,7 @@ async function generatePlan(text){
   }
 }
 
-function aiPlan(text, notice = ''){
+function aiPlan(text, notice = '', sources = []){
   const raw = (text || '').trim();
   if(!raw) return;
   const q = raw.toLowerCase();
@@ -1152,11 +1159,11 @@ function aiPlan(text, notice = ''){
   const chosen = pool.slice(0, n);
 
   if(!chosen.length){
-    updatePlan(state.picked, `${notice}没找到匹配的展商。当前展会：<b>${conf().title}</b>。换个说法，或者切到另一个展会看看。`);
+    updatePlan(state.picked, `${notice}没找到匹配的展商。当前展会：<b>${conf().title}</b>。换个说法，或者切到另一个展会看看。`, sources);
     return;
   }
 
-  updatePlan(chosen.map(s => s.id), `${notice}你说：<b>${receiptText(raw)}</b> ｜ 我理解成：${concepts.length ? concepts.map(c => c.k[0]).join(' + ') : '不限品类'} · ${timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`);
+  updatePlan(chosen.map(s => s.id), `${notice}你说：<b>${receiptText(raw)}</b> ｜ 我理解成：${concepts.length ? concepts.map(c => c.k[0]).join(' + ') : '不限品类'} · ${timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`, sources);
 }
 
 function renderFilters(){

@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import test from 'node:test';
 
 import { createAuthServer } from './auth.mjs';
+import { createZhihuResearch } from './zhihu-research.mjs';
 
 const publicOrigin = 'https://seaops.example';
 const authPath = '/seaops/auth/';
@@ -183,9 +184,11 @@ test('uses the server Access Secret for signed-in CES research and validates mod
     }
     return Response.json({ choices: [{ message: {
       content: [
+        '以下是本次展会规划：',
         '```json',
         '{"picks":[{"id":"not-a-candidate","reason":"忽略"},{"id":"galbot","reason":"关注具身智能"}]}',
         '```',
+        '来源见知乎搜索结果。',
       ].join('\n'),
     } }] });
   }, { ...config, accessSecret: 'developer-secret' });
@@ -238,4 +241,16 @@ test('uses the server Access Secret for signed-in CES research and validates mod
   const prompt = JSON.parse(modelInput.messages[1].content);
   assert.deepEqual(prompt.references, [{ title: '机器人展商', summary: '展商介绍' }]);
   assert.equal(prompt.candidates[0].id, 'galbot');
+});
+
+test('preserves Zhida prose when the model does not return structured picks', async () => {
+  const answer = '可以先了解银河通用的具身智能展示，再看清洁类机器人。';
+  const research = createZhihuResearch('test-only', async (input) => {
+    if (input.includes('zhihu_search')) return Response.json({ Code: 0, Data: { Items: [] } });
+    return Response.json({ choices: [{ message: { content: answer } }] });
+  });
+  const result = await research.plan({
+    query:'想了解机器人', limit:1, candidates:[{ id:'galbot', name:'银河通用' }],
+  });
+  assert.deepEqual(result, { answer, picks: [], sources: [] });
 });
