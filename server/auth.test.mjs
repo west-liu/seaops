@@ -13,8 +13,9 @@ const config = {
   redirectUri: publicOrigin + callbackPath,
 };
 
-async function start(t, upstream, serverConfig = config) {
+async function start(t, upstream, serverConfig = config, onRequest) {
   const server = createAuthServer(serverConfig, upstream);
+  if (onRequest) server.on('request', onRequest);
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((resolve) => server.close(resolve)));
@@ -105,6 +106,50 @@ test('rejects missing, mismatched, or unbound state before contacting Zhihu', as
     assert.equal(response.headers.get('set-cookie'), null);
   }
   assert.equal(calls, 0);
+});
+
+test('overlapping callbacks for the same code return the same session', async (t) => {
+  const calls = { token: 0, profile: 0 };
+  const tokenStarted = Promise.withResolvers();
+  const releaseToken = Promise.withResolvers();
+  const duplicateReceived = Promise.withResolvers();
+  let matchingCallbacks = 0;
+  t.after(() => releaseToken.resolve());
+  const browser = await start(t, async (url) => {
+    if (url.endsWith('/access_token')) {
+      calls.token++;
+      tokenStarted.resolve();
+      await releaseToken.promise;
+      return Response.json({ access_token: 'test-token' });
+    }
+    calls.profile++;
+    return Response.json({ hash_id: 'test-user' });
+  }, config, (request) => {
+    if (request.url.endsWith('authorization_code=valid-code') && ++matchingCallbacks === 2) {
+      duplicateReceived.resolve();
+    }
+  });
+
+  const attempt = await beginLogin(browser);
+  const options = { headers: { Cookie: attempt.cookie } };
+  const path = callbackPath + '?state=' + attempt.state + '&authorization_code=';
+  const first = browser(path + 'valid-code', options);
+  await tokenStarted.promise;
+
+  const duplicate = browser(path + 'valid-code', options);
+  await duplicateReceived.promise;
+  const different = await browser(path + 'different-code', options);
+  releaseToken.resolve();
+  assert.equal(different.headers.get('location'), '/seaops/?auth=failed');
+  const [initial, repeated] = await Promise.all([first, duplicate]);
+  assert.equal(initial.headers.get('location'), '/seaops/');
+  assert.equal(repeated.headers.get('location'), '/seaops/');
+  assert.deepEqual(initial.headers.getSetCookie(), repeated.headers.getSetCookie());
+  assert.deepEqual(calls, { token: 1, profile: 1 });
+
+  const replay = await browser(path + 'valid-code', options);
+  assert.equal(replay.headers.get('location'), '/seaops/?auth=failed');
+  assert.deepEqual(calls, { token: 1, profile: 1 });
 });
 
 test('serves the preview over loopback HTTP without allowing public HTTP callbacks', async (t) => {

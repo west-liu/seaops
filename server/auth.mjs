@@ -75,11 +75,29 @@ export function createAuthServer({ appId, appKey, redirectUri }, request = fetch
       return redirect(res, sitePath + '?auth=failed');
     }
 
-    pending.delete(state);
-    setCookie(res, stateCookie, '', 0);
     const code = url.searchParams.get('authorization_code') || url.searchParams.get('code');
-    if (!code) return redirect(res, sitePath + '?auth=failed');
+    if (attempt.exchange && code !== attempt.code) {
+      return redirect(res, sitePath + '?auth=failed');
+    }
 
+    setCookie(res, stateCookie, '', 0);
+    if (!code) {
+      pending.delete(state);
+      return redirect(res, sitePath + '?auth=failed');
+    }
+
+    if (!attempt.exchange) {
+      attempt.code = code;
+      // A browser can issue the callback twice before the first response arrives.
+      attempt.exchange = establishSession(code, readCookie(req, sessionCookie))
+        .finally(() => pending.delete(state));
+    }
+    const sessionId = await attempt.exchange;
+    setCookie(res, sessionCookie, sessionId, sessionSeconds);
+    redirect(res, sitePath);
+  }
+
+  async function establishSession(code, previousSessionId) {
     const tokenResult = await getZhihuJson('/access_token', {
       method: 'POST',
       body: new URLSearchParams({
@@ -103,11 +121,10 @@ export function createAuthServer({ appId, appKey, redirectUri }, request = fetch
       avatar: typeof profile.avatar_path === 'string' && /^https:\/\//i.test(profile.avatar_path)
         ? profile.avatar_path : '',
     };
-    sessions.delete(readCookie(req, sessionCookie));
+    sessions.delete(previousSessionId);
     const sessionId = randomId();
     sessions.set(sessionId, { user, expiresAt: Date.now() + sessionSeconds * 1000 });
-    setCookie(res, sessionCookie, sessionId, sessionSeconds);
-    redirect(res, sitePath);
+    return sessionId;
   }
 
   const server = createServer(async (req, res) => {
