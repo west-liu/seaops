@@ -2746,18 +2746,31 @@ function renderLedger(){
   const body = document.getElementById('matchList');
 
   if(!me.ready && !wiz){
-    wiz = {step:0, role:'', city:'', need:new Set(), offer:new Set()};
+    title.textContent = '你的画像';
+    sub.textContent = '不用填表 —— 点一下，我在对话里一句一句问你';
+    body.innerHTML = `<div class="empty"><div class="big">◎</div><h3>先让我问你三句</h3>
+      <p>卖家还是买家 → 从哪座城市出发 → 最想拿到什么、能给什么。答完，下面的撮合分才有意义。</p>
+      <button class="btn primary" id="ledgerFill">在对话里问我 →</button></div>`;
+    document.getElementById('ledgerFill').addEventListener('click', ()=>{ openChat(); fillStart(); });
+    return;
   }
 
-  if(wiz || !me.ready){
+  if(wiz){
     title.textContent = '你的画像';
     sub.textContent = '30 秒，四句话。每个人的资源不一样，撮合结果也不该一样';
     body.innerHTML = wizHTML();
     bindWiz();
   } else {
     title.textContent = '你的撮合';
-    const sd2 = sideOf(me.role);
-    sub.textContent = `你是${sd2 || '从业者'} · ${me.role} · ${me.city} ｜ 想找 ${me.need.length} 项，能给 ${me.offer.length} 项`;
+    const sd2 = sideOf(me.role || '');
+    sub.textContent = (sd2 ? `你是${sd2} · ` : '') + `${me.city || '未填城市'} ｜ 想找 ${me.need.length} 项，能给 ${me.offer.length} 项`;
+    if(!me.need.length && !me.offer.length){
+      body.innerHTML = `<div class="empty"><div class="big">◎</div><h3>画像只有身份，还没有资源</h3>
+        <p>现在这些分数是按品类默认算的，不准。告诉我你想拿到什么、能给什么，分数和「该见谁」会立刻变。</p>
+        <button class="btn primary" id="ledgerFill2">让 AI 问我 →</button></div>`;
+      document.getElementById('ledgerFill2').addEventListener('click', ()=>{ openChat(); fillNeedAsk(); });
+      return;
+    }
     if(!list.length){
       body.innerHTML = `<div class="empty"><div class="big">∅</div><h3>这份名单里没有对上的人</h3><p>你想要的这些，他们都没有；他们想要的，你也没在给。要么换个展会，要么把画像改宽一点。</p><button class="btn primary editMe">改一下画像</button></div>`;
     } else {
