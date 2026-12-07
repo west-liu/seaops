@@ -2467,8 +2467,9 @@ function wizStep(raw){
     chatChips(); return;
   }
   if(!((me.region&&me.region.length) || (me.cat&&me.cat.length))){
-    chatPush('ai', '<div>记下了：<b>' + esc2(me.city) + ' · ' + (/卖家/.test(me.side) ? '卖家' : '买家') + '</b>。最后一件：这趟想看什么？</div>'
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">点一个类别，或者直接说「去 CES 看机器人，三天」。</div>',
+    const dNote = me.days ? '（' + me.days + ' 天记下了）' : '';
+    chatPush('ai', '<div>记下了：<b>' + esc2(me.city) + ' · ' + (/卖家/.test(me.side) ? '卖家' : '买家') + dNote + '</b>。还差最后一件：这趟想看什么？</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">点一个类别，或者直接说「机器人 + 储能」。</div>',
       ['机器人','智能家居','智能出行','消费电子','储能','低空经济'].map(x => ({label:x, cmd:x})));
     chatChips(); return;
   }
