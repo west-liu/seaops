@@ -2180,8 +2180,10 @@ function flowNext(){
   }
   if(f === 'ledger'){
     setFlow('ledger'); switchView('ledger');
-    flowSay('<div><b>人脉台账已生成</b>：这批人按「谁值得先见」排了序，每条写清他能给你什么、你能给他什么。</div>'
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">不是重复对接包 —— 对接包是「见了说什么」，台账是「先见谁、为什么」。</div>',
+    const hasNO = (me.need && me.need.length) || (me.offer && me.offer.length);
+    flowSay('<div><b>人脉台账已生成</b>：这 ' + ((state.picked && state.picked.size) || 0) + ' 家的人按相关度排序，先见谁一目了然。</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">不是重复对接包 —— 对接包是「见了说什么」，台账是「先见谁」。</div>'
+      + (hasNO ? '' : '<div style="margin-top:6px;font-size:13px;color:var(--mut)">要按撮合重排，说一句「我想找北美渠道，能给供应链」就行。</div>'),
       [{label:'看台账', cmd:'@openledger', solid:true}, {label:'下一步：生成攻略 →', cmd:'@toguide'}]);
     return;
   }
