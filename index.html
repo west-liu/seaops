@@ -2620,6 +2620,9 @@ function renderTokenBadge(){
   if(!el) return;
   let trips = 0;
   try{ trips = parseInt(localStorage.getItem('seaops_trips') || '0', 10) || 0; }catch(e){}
+  el.title = '点开看额度 / 兑换';
+  el.style.cursor = 'pointer';
+  el.onclick = function(){ if(typeof openWallet === 'function') openWallet(); };
   const w = window.SEAOPS_WALLET || { loggedIn: false, signupBonus: 600 };
   el.innerHTML = w.loggedIn
     ? `<span class="mono">${w.tokens}</span> tokens · 打卡 <span class="mono">${trips}</span> 场`
@@ -4565,6 +4568,78 @@ window.spendTokens = async function(amount, reason){
     }
     return j;
   }catch(e){ return {ok:false, offline:true}; }
+};
+window.openWallet = function(){
+  var m = document.getElementById('walletModal');
+  if(!m){
+    m = document.createElement('div');
+    m.id = 'walletModal';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(13,13,11,.5);display:flex;align-items:center;justify-content:center;z-index:9999';
+    m.innerHTML = ''
+      + '<div style="background:#fff;width:430px;max-width:92vw;padding:26px;border:2px solid #0D0D0B;box-shadow:8px 8px 0 #B7EF3F">'
+      + '  <div style="display:flex;justify-content:space-between;align-items:baseline">'
+      + '    <div style="font-size:19px;font-weight:800;letter-spacing:-.3px">我的额度</div>'
+      + '    <button id="wClose" style="border:0;background:none;font-size:20px;cursor:pointer;line-height:1">×</button>'
+      + '  </div>'
+      + '  <div id="wBal" style="margin:10px 0 4px;font-family:ui-monospace,Menlo,monospace;font-size:38px;font-weight:700;letter-spacing:-1px">–</div>'
+      + '  <div id="wSub" style="font-size:12px;color:#666;font-family:ui-monospace,Menlo,monospace"></div>'
+      + '  <div style="height:1px;background:#0D0D0B;opacity:.15;margin:16px 0"></div>'
+      + '  <div style="font-size:13px;line-height:1.85;color:#222">'
+      + '    一篇文章 = <b>50</b> tokens<br>新号登录送 <b>600</b>（能写 12 篇）'
+      + '  </div>'
+      + '  <div style="margin-top:16px;font-size:12px;font-weight:700;letter-spacing:.5px;color:#666">有兑换码？</div>'
+      + '  <div style="display:flex;gap:8px;margin-top:8px">'
+      + '    <input id="wCode" placeholder="SEA-XXXX-XXXX" autocomplete="off" style="flex:1;padding:9px 10px;border:1.5px solid #0D0D0B;font-family:ui-monospace,Menlo,monospace;font-size:13px;text-transform:uppercase">'
+      + '    <button id="wRedeem" style="padding:9px 16px;background:#0D0D0B;color:#fff;border:1.5px solid #0D0D0B;font-weight:700;cursor:pointer">兑换</button>'
+      + '  </div>'
+      + '  <div id="wMsg" style="font-size:12px;margin-top:8px;min-height:16px"></div>'
+      + '  <div style="margin-top:18px;background:#F5F5F0;padding:12px 14px;font-size:12.5px;line-height:1.95;color:#222">'
+      + '    <b>没有兑换码，三条路补额度：</b><br>'
+      + '    ① 发一篇逛展攻略到知乎，把链接发我 → 直接充<br>'
+      + '    ② 用兑换码（朋友代充/活动发放）<br>'
+      + '    ③ 找 West 手动加'
+      + '  </div>'
+      + '</div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function(e){ if(e.target === m) m.style.display = 'none'; });
+    m.querySelector('#wClose').onclick = function(){ m.style.display = 'none'; };
+    m.querySelector('#wRedeem').onclick = async function(){
+      var box = document.getElementById('wCode');
+      var msg = document.getElementById('wMsg');
+      var code = (box.value || '').trim().toUpperCase();
+      if(!code){ msg.style.color = '#C0392B'; msg.textContent = '先填兑换码'; return; }
+      var r = await fetch('/seaops/api/redeem', {
+        method:'POST', credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({code: code})
+      });
+      var j = await r.json();
+      if(j.ok){
+        msg.style.color = '#1E7B34';
+        msg.textContent = '兑换成功，+ ' + j.added + ' tokens';
+        box.value = '';
+        await window.loadWallet();
+        window.paintWallet();
+      }else{
+        msg.style.color = '#C0392B';
+        msg.textContent = {invalid_code:'没有这个码', already_used:'这个码已经被用过了', login_required:'先用知乎账号登录'}[j.error] || ('兑换失败：' + (j.error || '未知'));
+      }
+    };
+  }
+  m.style.display = 'flex';
+  window.paintWallet();
+};
+window.paintWallet = function(){
+  var w = window.SEAOPS_WALLET || {loggedIn:false, signupBonus:600};
+  var bal = document.getElementById('wBal'), sub = document.getElementById('wSub');
+  if(!bal) return;
+  if(w.loggedIn){
+    bal.textContent = w.tokens + ' tokens';
+    sub.textContent = w.name + ' · 已用 ' + (w.spent || 0) + ' · 还能写 ' + Math.floor(w.tokens / 50) + ' 篇';
+  }else{
+    bal.textContent = (w.signupBonus || 600) + ' 待领';
+    sub.textContent = '还没登录知乎，登录后自动到账 ' + (w.signupBonus || 600);
+  }
 };
 window.addEventListener('load', function(){ setTimeout(function(){ window.loadWallet(); }, 400); });
 </script>
