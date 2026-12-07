@@ -1965,18 +1965,19 @@ function handleMe(txt){
       + meExtraHtml()
       + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">想改就说「我是卖家 / 我是买家」，要补城市和资源点下面，我一句句问你。</div>', acts};
   }
+  const changedSide = me.side !== hit;
   me.side = hit; me.ready = true;
+  // 重新选身份 = 重开画像，清掉上次的城市/类别/天数
+  if(changedSide){ me.city = ''; me.region = []; me.cat = []; me.days = 0; me.perDay = 0; me.focus = ''; }
   const c = txt.match(/深圳|广州|佛山|北京|上海|杭州|苏州|香港|台北/);
   if(c) me.city = c[0];
   saveMe();
   if(!me.city){
-    return {html:'<div>记下了：<b>' + esc2(meLine()) + '</b>。你从哪座城市出发？</div>'
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">城市只影响文案（攻略开头写「一位 XX 的卖家」）。选完我接着问你最想拿到什么。</div>',
-      acts:['深圳','广州','上海','北京'].map(x => ({label:x, cmd:'@city:' + x})).concat([{label:'先不填，继续', cmd:'@city:未填', solid:false}])};
+    return {html:'<div>记下了：<b>' + esc2(meLine()) + '</b>。你从哪座城市出发？</div>',
+      acts:['深圳','广州','上海','北京'].map(x => ({label:x, cmd:'@city:' + x}))};
   }
   setTimeout(() => pickAsk('dim'), 400);
-  return {html:'<div>记下了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
-    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接着问：这趟你最想拿到什么。</div>', acts};
+  return {html:'<div>记下了：<b>' + esc2(meLine()) + '</b></div>'};
 }
 
 function fillCityAsk(){
@@ -2201,8 +2202,8 @@ function chatSend(text){
   const dm = raw.match(/@days:(\d)/);
   if(dm){ me.days = +dm[1]; me.perDay = ({4:6,2:4,3:3})[me.days] || 6; me.ready = true; saveMe(); chatPush('me', '走 ' + me.days + ' 天'); setFlow('route'); flowNext(); return; }
   if(raw === '@resume'){ chatResume(); return; }
-  if(raw === '@clear'){ state.chat.msgs = []; try{ localStorage.removeItem('seaops_chat'); }catch(e){} chatRender(); greetMe(); return; }
-  if(raw === '@route'){ setFlow('route'); switchView('route'); chatPush('ai','路线在这儿（左边「2 路线」）。',[{label:'下一步：对接包 →',cmd:'@next',solid:true}]); chatChips(); return; }
+  if(raw === '@clear'){ state.chat.msgs = []; try{ localStorage.removeItem('seaops_chat'); }catch(e){} state.flow = 'me'; renderSteps(); chatRender(); greetMe(); return; }
+  if(raw === '@route'){ chatResume(); return; }
   if(raw === '@next'){ flowNext(); return; }
   if(raw === '@radar'){ switchView('radar'); chatPush('ai','展商雷达：按你的地区和类别筛出来了。点「+ 加入路线」就进你四天。',[{label:'看路线 →',cmd:'@next',solid:true}]); chatChips(); return; }
   if(raw === '@flow'){ state.flow = 'me'; flowNext(); return; }
@@ -2226,6 +2227,12 @@ function chatSend(text){
     chatPush('ai', '攻略在这儿（左边「5 攻略」），标题和正文分开复制，粘进知乎写作页就能发。',
       [{label:'复制标题', cmd:'@copytitle'}, {label:'复制正文', cmd:'@copybody'}]);
     chatChips(); return;
+  }
+  // 画像阶段：一律走三步向导，不让本地规则或题库插嘴
+  if(!/^@/.test(raw) && (state.flow === 'me' || profileMissing())){
+    chatPush('me', raw);
+    wizStep(raw);
+    return;
   }
   // 自由文字回答当前选择题：先做同义词/包含匹配，能认出来就直接提交，不再重复问
   if(pick && !/^@/.test(raw) && raw.length <= 40){
@@ -2417,10 +2424,58 @@ async function aiAsk(text){
   return {say: o.say || raw || '（模型没返回内容）', plan: (o.plan || '').trim()};
 }
 
+// —— 画像三步严格向导：身份 → 出发城市 → 想看什么，填完直接出路线 ——
+function normSide(raw){
+  if(/卖家|参展|我方有产品/.test(raw)) return '卖家（我方有产品 / 参展）';
+  if(/买家|采购|找渠道|采购方/.test(raw)) return '买家（我方采购 / 找渠道）';
+  return null;
+}
+const CAT_ALIAS_W = {'机器人':'机器人','具身':'机器人','人形':'机器人','家电':'智能家居','家居':'智能家居','储能':'储能','光伏':'储能','眼镜':'消费电子','AR':'消费电子','VR':'消费电子','低空':'低空经济','无人机':'低空经济','出行':'智能出行','汽车':'智能出行','消费电子':'消费电子'};
+function wizStep(raw){
+  let changed = false;
+  const s = normSide(raw);
+  if(s){ if(me.side !== s){ me.city=''; me.region=[]; me.cat=[]; me.days=0; } me.side = s; changed = true; }
+  const cm = raw.match(/深圳|广州|上海|北京|杭州|苏州|香港|台北|东莞|佛山/);
+  if(cm){ me.city = cm[0]; changed = true; }
+  Object.keys(CAT_ALIAS_W).forEach(k => {
+    if(raw.indexOf(k) >= 0){ const v = CAT_ALIAS_W[k]; me.cat = (me.cat||[]); if(me.cat.indexOf(v) < 0) me.cat.push(v); changed = true; }
+  });
+  REGION_OPTS.forEach(o => { if(raw.indexOf(o) >= 0){ me.region = (me.region||[]); if(me.region.indexOf(o) < 0) me.region.push(o); changed = true; } });
+  const dm = raw.match(/([一二三四两1-4])\s*天/);
+  if(dm){ const nd = {'一':1,'二':2,'两':2,'三':3,'四':4}[dm[1]] || parseInt(dm[1],10); if(nd){ me.days = nd; changed = true; } }
+  if(changed){ me.ready = true; saveMe(); }
+
+  // 依次问缺的那一件
+  if(!me.side){
+    chatPush('ai', changed ? '<div>记下了。</div><div style="margin-top:6px">第一件：这趟你是<b>卖家</b>还是<b>买家</b>？</div>'
+                          : '<div>第一件：这趟你是<b>卖家</b>还是<b>买家</b>？</div>',
+      [{label:'我是卖家', cmd:'我是卖家', solid:true},{label:'我是买家', cmd:'我是买家'}]);
+    chatChips(); return;
+  }
+  if(!me.city){
+    chatPush('ai', '<div>记下了：<b>' + (/卖家/.test(me.side) ? '卖家' : '买家') + '</b>。你从哪座城市出发？</div>',
+      ['深圳','广州','上海','北京'].map(x => ({label:x, cmd:'@city:' + x})));
+    chatChips(); return;
+  }
+  if(!((me.region&&me.region.length) || (me.cat&&me.cat.length))){
+    chatPush('ai', '<div>记下了：<b>' + esc2(me.city) + ' · ' + (/卖家/.test(me.side) ? '卖家' : '买家') + '</b>。最后一件：这趟想看什么？</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">点一个类别，或者直接说「去 CES 看机器人，三天」。</div>',
+      ['机器人','智能家居','智能出行','消费电子','储能','低空经济'].map(x => ({label:x, cmd:x})));
+    chatChips(); return;
+  }
+  // 三件齐了 → 直接出路线
+  if(!me.days) me.days = 4;
+  setFlow('route');
+  flowNext();
+}
+
 function chatReply(text){
   const raw = text.trim();
   const q = raw.toLowerCase();
   const ev = conf();
+
+  // 画像阶段：严格三步，不让用户落到别的问答
+  if(!/^@/.test(raw) && (state.flow === 'me' || profileMissing())){ wizStep(raw); return; }
 
   // 问某一天 / 某几个日期逛什么
   function dayIdxFromText(txt){
@@ -2598,24 +2653,17 @@ function chatReply(text){
 }
 
 function greetMe(){
-  if(!profileMissing()){
-    chatPush('ai', '<div>上次填的画像还在：<b>' + esc2(meLine()) + '</b></div>'
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">从第 2 步「路线」接着走。</div>',
-      [{label:'下一步 · 路线 →', cmd:'@route', solid:true}]);
-    chatChips(); return;
-  }
-  if(me.side || me.city){
-    chatPush('ai', '<div>上次到这儿：<b>' + esc2(meLine()) + '</b>，还差「' + esc2(profileMissing()) + '」。</div>',
-      [{label:'接着补 →', cmd:'@resume', solid:true}]);
-    chatChips(); return;
-  }
-  // 第一次进来：先建用户画像，只问一个问题
-  chatPush('ai', '<div>先建你的<b>用户画像</b>。只问三件：身份、出发城市、想看什么。</div>'
+  state.flow = 'me'; renderSteps();
+  // 一律从画像第一问开始；上次的画像只作为「沿用」的快捷方式
+  const hasOld = !profileMissing() || me.side || me.city;
+  const acts = [
+    {label:'我是卖家', cmd:'我是卖家', solid:true},
+    {label:'我是买家', cmd:'我是买家'}
+  ];
+  if(hasOld) acts.push({label:'沿用上次：' + esc2(meLine()), cmd:'@resume'});
+  chatPush('ai', '<div>先建你的<b>用户画像</b>，只问三件：身份、出发城市、想看什么。</div>'
     + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">第一件：这趟你是卖家还是买家？</div>',
-    [
-      {label:'我是卖家', cmd:'我是卖家', solid:true},
-      {label:'我是买家', cmd:'我是买家'}
-    ]);
+    acts);
   chatChips();
 }
 
@@ -2958,7 +3006,7 @@ function saveMe(){ try{ localStorage.setItem('seaops_me', JSON.stringify(me)); }
 const me = loadMe();
 let wiz = null;
 
-function inter(a,b){ return a.filter(x=>b.includes(x)); }
+function inter(a,b){ return (a||[]).filter(x => (b||[]).includes(x)); }
 
 /* 你 ⇄ 某一家的匹配 */
 function scoreMe(e){
