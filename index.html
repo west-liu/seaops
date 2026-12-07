@@ -3288,7 +3288,7 @@ function renderCards(){
       <div class="crow">
         <div class="ctop">
           <div class="cname2"><span>${s.cn}</span>${tags.join('')}</div>
-          <span class="cloc">${s.city} · ${s.country || '中国'} · ${VENUE_LABEL[s.venue].split(' ')[0]} ${s.hall}</span>
+          <span class="cloc">${s.city} · ${s.country || '中国'} · ${venueShort(s.venue)} ${s.hall}</span>
         </div>
         <span class="booth ${s.booth.includes('待')?'tbd':''}">${s.booth}</span>
       </div>
