@@ -730,7 +730,7 @@
     <!-- ============ 视图：我的路线 ============ -->
     <section class="view" id="view-route">
       <div class="pagehead">
-        <div class="eyebrow">CES 2027 · 动线</div>
+        <div class="eyebrow" id="routeEyebrow">CES 2027 · 动线</div>
         <h2>我的路线</h2>
         <p>按场馆分区 + 步行时间自动排序，keynote 等固定时段优先占位。不会让你在 Central 和 Venetian 之间来回跑。</p>
       </div>
@@ -3639,6 +3639,7 @@ function fillDays(){
 }
 
 function renderRoute(){
+  { const _e=document.getElementById('routeEyebrow'); if(_e) _e.textContent = conf().title + ' · 动线'; }
   const r=buildRoute();
   const body=document.getElementById('routeBody');
   if(!r){
