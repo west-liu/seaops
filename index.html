@@ -574,6 +574,28 @@
   .zh .znm{font-size:12px;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .zh .zmeta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);width:100%;line-height:1.5}
 </style>
+
+<style id="yj-style">
+/* ===== 游佳版：12 格时间轴 + 轻量侧栏 ===== */
+#yearbar{grid-template-columns:repeat(12,1fr);gap:0;border-top:1px solid var(--line);margin-top:14px;}
+#yearbar .ycell{border-left:none;border-right:1px solid var(--line);padding:12px 7px 16px;min-height:120px;gap:5px;}
+#yearbar .ycell .m{font-size:11px;letter-spacing:.6px;color:var(--faint);}
+#yearbar .ycell .ev{font-size:10.5px;padding:3px 5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;background:transparent;border:1px solid var(--line2,#e6e1d7);}
+#yearbar .ycell .ev.live{background:var(--ink);color:#fff;border-color:var(--ink);}
+.yearwrap{background:transparent;border:none;padding:0;margin-bottom:52px;}
+.yearwrap .yhead{border-bottom:1px solid var(--line);padding-bottom:10px;}
+.nudge{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--ink);}
+.nudge .ntxt span{color:#6b665c;}
+.nudge .nbtn{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:600;}
+.nudge .nbtn:hover{background:var(--surface2);border-color:var(--ink);color:var(--ink);}
+.nudge .nbtn.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+.railcta{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700;box-shadow:none;}
+.railcta:hover{border-color:var(--ink);}
+.navitem .dot{background:var(--ink2,#4a4a4a);opacity:.55;}
+.ycell .m{opacity:.9;} #yearbar .ycell{justify-content:flex-start;}
+@media(max-width:1000px){#yearbar{grid-template-columns:repeat(6,1fr);} #yearbar .ycell{border-right:none;border-left:1px solid var(--line);}}
+@media(max-width:700px){#yearbar{grid-template-columns:repeat(3,1fr);gap:0;} #yearbar .ycell{min-height:auto;padding:9px 6px 12px;} #yearbar .ycell .ev{font-size:10.5px;}}
+</style>
 </head>
 <body>
 
@@ -3370,6 +3392,25 @@ function renderNudge(){
     if(!r.ok) throw 0;
     render(await r.json());
   }catch(e){}
+})();
+</script>
+
+<script>
+(function(){
+  var MAP = {'MU Shenzhen':'MU 深圳','MWC27 上海':'MWC 上海','香港电子展':'香港电子','COMPUTEX':'COMPUTEX','高交会':'高交会'};
+  var _r;
+  function polish(){ document.querySelectorAll('#yearbar .ev').forEach(function(el){
+      var t = el.textContent.trim();
+      if(MAP[t]) el.textContent = MAP[t];
+      el.title = t;
+  }); }
+  window.addEventListener('load', function(){
+    _r = window.renderYearBar;
+    if(typeof _r === 'function'){
+      window.renderYearBar = function(){ _r.apply(null, arguments); polish(); };
+    }
+    polish();
+  });
 })();
 </script>
 </body>
