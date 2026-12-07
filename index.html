@@ -1888,7 +1888,7 @@ function chatRender(){
 function chatChips(){
   const box = document.getElementById('cchips');
   if(!box) return;
-  const chips = state.chat.ctx ? ['看路线', '换一批', '生成逛展攻略', '再快一点', '只看已确认的'] : AI_EXAMPLES;
+  const chips = state.chat.ctx ? ['看路线', '换一批', '生成逛展攻略', '再快一点', '只看已确认的'] : [];
   box.innerHTML = chips.map(c => `<button data-chip="${c}">${c}</button>`).join('');
   box.querySelectorAll('[data-chip]').forEach(b => b.addEventListener('click', () => chatSend(b.dataset.chip)));
 }
@@ -2024,26 +2024,44 @@ function profileReady(){
   chatChips();
 }
 function fillNeedAsk(){ pickAsk('need'); }function fillOfferAsk(){ pickAsk('offer'); }
+/* 返回第一个还没填的画像字段，齐了返回空串 */
+function profileMissing(){
+  if(!me.side) return '身份（卖家还是买家）';
+  if(!me.city) return '出发城市';
+  if(!((me.region && me.region.length) || (me.cat && me.cat.length))) return '看哪一类（地区或类别）';
+  if(!(me.need && me.need.length)) return '你想拿到什么';
+  if(!(me.offer && me.offer.length)) return '你能给什么';
+  return '';
+}
 function askMissing(){
-  if(!me.side){
-    chatPush('ai', '<div>先一句话：这趟你是卖家还是买家？</div>',
-      [{label:'我是卖家', cmd:'我是卖家', solid:true}, {label:'我是买家', cmd:'我是买家'}]); chatChips(); return;
+  const gap = profileMissing();
+  // 同一个问题 45 秒内不重复发（避免连点「继续」时刷屏）
+  if(state.chat.lastGap === gap && gap && (Date.now() - (state.chat.lastGapAt || 0)) < 45000) return;
+  if(gap){ state.chat.lastGap = gap; state.chat.lastGapAt = Date.now(); }
+  if(gap === '身份（卖家还是买家）'){
+    chatPush('ai', '<div>先问一个：<b>这趟你是卖家还是买家？</b></div>',
+      [
+        {label:'我是卖家', cmd:'我是卖家', solid:true},
+        {label:'我是买家', cmd:'我是买家'},
+        {label:'两样都是', cmd:'两样都是'},
+        {label:'先看看', cmd:'先看看'}
+      ]); chatChips(); return;
   }
-  if(!me.city){ fillCityAsk(); return; }
-  if(!((me.region && me.region.length) || (me.cat && me.cat.length))){ pickAsk('dim'); return; }
-  if(!(me.need && me.need.length)){ pickAsk('need'); return; }
-  if(!(me.offer && me.offer.length)){ pickAsk('offer'); return; }
+  if(gap === '出发城市'){ fillCityAsk(); return; }
+  if(gap === '看哪一类（地区或类别）'){ pickAsk('dim'); return; }
+  if(gap === '你想拿到什么'){ pickAsk('need'); return; }
+  if(gap === '你能给什么'){ pickAsk('offer'); return; }
   profileReady();
 }
-function fillStart(){
-  if(!me.side){
-    chatPush('ai', '<div>先一句话：这趟你是卖家还是买家？</div>',
-      [{label:'我是卖家', cmd:'我是卖家', solid:true}, {label:'我是买家', cmd:'我是买家'}]);
-    chatChips(); return;
-  }
-  if(!me.city){ fillCityAsk(); return; }
-  fillNeedAsk();
+/* 「继续」永远从下一个没做完的步骤开始，不会跳到最后一步 */
+function chatResume(){
+  if(profileMissing()){ askMissing(); return; }
+  setFlow('route'); switchView('route');
+  chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b>。路线在这儿（左边「2 路线」）。</div>',
+    [{label:'下一步：对接包 →', cmd:'@next', solid:true}, {label:'重看攻略 →', cmd:'@guide'}]);
+  chatChips();
 }
+function fillStart(){ askMissing(); }
 
 /* ---- 主线：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎 ---- */
 function flowSay(html, acts){ chatPush('ai', html, acts); chatChips(); }
@@ -2126,6 +2144,8 @@ function chatSend(text){
   const raw = (text || '').trim();
   if(!raw) return;
   if(raw === '@wiz'){ startWiz(); return; }
+  if(raw === '@resume'){ chatResume(); return; }
+  if(raw === '@route'){ setFlow('route'); switchView('route'); chatPush('ai','路线在这儿（左边「2 路线」）。',[{label:'下一步：对接包 →',cmd:'@next',solid:true}]); chatChips(); return; }
   if(raw === '@next'){ flowNext(); return; }
   if(raw === '@radar'){ switchView('radar'); chatPush('ai','展商雷达：按你的地区和类别筛出来了。点「+ 加入路线」就进你四天。',[{label:'看路线 →',cmd:'@next',solid:true}]); chatChips(); return; }
   if(raw === '@flow'){ state.flow = 'me'; flowNext(); return; }
@@ -2243,7 +2263,7 @@ function chatSend(text){
         if(me.region && me.region.length) parts.push(me.region.join('+'));
         if(me.cat && me.cat.length) parts.push(me.cat.join('+'));
         if(me.focus) parts.push(me.focus);
-        chatPush('ai', '<div>记下了：<b>' + esc2(parts.join(' · ') || '收到') + '</b></div>');
+        if(parts.length > 1) chatPush('ai', '<div>记下了：<b>' + esc2(parts.join(' · ')) + '</b></div>');
         askMissing();
         return;
       }
@@ -2508,22 +2528,19 @@ function chatReply(text){
 }
 
 function greetMe(){
-  if(me.side && (me.city || me.citySkip)){
-    chatPush('ai', '<div>先对一下：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">上次停在哪步就从哪步接着走 —— 点下面，或者直接点顶上的步骤条跳。</div>',
-      [{label:'继续 →', cmd:'@next', solid:true}]);
-    chatChips();
-    return;
+  if(!profileMissing()){
+    chatPush('ai', '<div>上次填的画像还在：<b>' + esc2(meLine()) + '</b></div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接着看哪儿？</div>',
+      [{label:'看路线 →', cmd:'@route', solid:true}, {label:'看攻略 →', cmd:'@guide'}]);
+    chatChips(); return;
   }
-  if(me.side) {
-    if(!me.city){
-      chatPush('ai', '<div>先补一句：你<b>从哪个城市</b>出发？（攻略开头会写「一位 XX 的' + esc2(me.side.replace(/（.*?）/g,'')) + '」）</div>',
-        ['深圳','广州','上海','北京'].map(c => ({label:c, cmd: c + '的' + (me.side.indexOf('买家') > -1 ? '买家' : '卖家')})));
-    }
-    return;
+  if(me.side || me.city){
+    chatPush('ai', '<div>上次到这儿：<b>' + esc2(meLine()) + '</b>，还差「' + esc2(profileMissing()) + '」。</div>',
+      [{label:'接着补 →', cmd:'@resume', solid:true}]);
+    chatChips(); return;
   }
-  chatPush('ai', '<div>先花 5 秒定个位：<b>这趟你是卖家，还是买家？</b></div>'
-    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">卖家 = 有产品要卖出去；买家 = 去挑产品、找渠道。这句话会直接写进攻略标题和每日路线口吻，点一下就行。</div>',
+  // 第一次进来：只给一个问题 + 选择题
+  chatPush('ai', '<div>我是 SeaOps 规划助手。先问一个：<b>这趟你是卖家还是买家？</b></div>',
     [
       {label:'我是卖家', cmd:'我是卖家', solid:true},
       {label:'我是买家', cmd:'我是买家'},
@@ -2537,9 +2554,7 @@ function openChat(){
   document.getElementById('chat').classList.add('on');
   renderSteps();
   if(!state.chat.msgs.length){
-    const n = shopList().length;
-    chatPush('ai', `我是 SeaOps 的规划助手。当前是 <b>${conf().title}</b>，库里有 <b>${n} 家</b>中国展商。<br><br>你可以直接说人话：<br>· 「我想逛机器人，半天能走完」<br>· 「只看 LVCC 的，两小时」<br>· 「再加石头科技」<br>· 「生成逛展攻略」<br><br>我会边聊边改路线，不用你一个个勾。`, [{label:'我想逛机器人，半天', cmd:'我想逛机器人，半天能走完', solid:true}, {label:'储能和光伏，一天', cmd:'储能和光伏，一天'}]);
-    chatChips();
+    state.chat.ctx = null;
     greetMe();
   }
   document.body.classList.add('chatopen');
