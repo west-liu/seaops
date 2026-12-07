@@ -93,12 +93,13 @@
   .yhead b{font-size:16px;font-weight:700;}
   .yhead span{font-size:13.5px;color:var(--faint);}
   .yearbar{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;}
-  .ycell{border-left:1px solid var(--line);padding-left:7px;min-height:96px;display:flex;flex-direction:column;gap:6px;}
+  .ycell{border-left:1px solid var(--line);padding-left:7px;min-height:96px;display:flex;flex-direction:column;gap:6px;min-width:0;}
   .ycell .m{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--faint);font-weight:500;}
   .ycell .ev{
     font-size:12.5px;padding:4px 7px;border-radius:2px;cursor:pointer;
     background:var(--surface2);border:1px solid var(--line2);color:var(--ink2);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    max-width:100%;box-sizing:border-box;display:block;
     transition:all .15s;line-height:1.5;
   }
   .ycell .ev:hover{border-color:var(--ink);color:var(--ink);}
@@ -552,6 +553,8 @@
     .fgroup{margin-bottom:0;}
     .evgrid,.cards,.entgrid,.mergegrid,.orglist{grid-template-columns:1fr;}
     .yearbar{grid-template-columns:repeat(4,1fr);gap:10px;}
+    .ycell{min-height:auto;}
+    .ycell .ev{font-size:11.5px;padding:3px 6px;}
     .actionbar{left:0;}
     .abwrap{padding:12px 22px;}
     .mlayout{grid-template-columns:1fr;gap:14px;}
@@ -2021,6 +2024,17 @@ function profileReady(){
   chatChips();
 }
 function fillNeedAsk(){ pickAsk('need'); }function fillOfferAsk(){ pickAsk('offer'); }
+function askMissing(){
+  if(!me.side){
+    chatPush('ai', '<div>先一句话：这趟你是卖家还是买家？</div>',
+      [{label:'我是卖家', cmd:'我是卖家', solid:true}, {label:'我是买家', cmd:'我是买家'}]); chatChips(); return;
+  }
+  if(!me.city){ fillCityAsk(); return; }
+  if(!((me.region && me.region.length) || (me.cat && me.cat.length))){ pickAsk('dim'); return; }
+  if(!(me.need && me.need.length)){ pickAsk('need'); return; }
+  if(!(me.offer && me.offer.length)){ pickAsk('offer'); return; }
+  profileReady();
+}
 function fillStart(){
   if(!me.side){
     chatPush('ai', '<div>先一句话：这趟你是卖家还是买家？</div>',
@@ -2198,6 +2212,42 @@ function chatSend(text){
       chatChips(); return;
     }
     pickAsk('dim'); return;
+  }
+  // 关键词吸收：画像没填完时，不管用户从哪一步插话，说得出的先记进去，再问缺的那一项
+  if(!/^@/.test(raw) && raw.length <= 40){
+    const missing = !me.side || !me.city
+      || !((me.region && me.region.length) || (me.cat && me.cat.length))
+      || !(me.need && me.need.length) || !(me.offer && me.offer.length);
+    if(missing){
+      let changed = false;
+      if(/卖家|参展方|买家|采购|找渠道/.test(raw)){
+        const isSeller = /卖家|参展方/.test(raw);
+        me.side = isSeller ? '卖家（我方有产品 / 参展）' : '买家（我方采购 / 找渠道）';
+        changed = true;
+      }
+      REGION_OPTS.forEach(o => { if(raw.indexOf(o) >= 0 && (me.region||[]).indexOf(o) < 0){ me.region = (me.region||[]).concat(o); changed = true; } });
+      const catAlias = {'机器人':'机器人','具身智能':'机器人','人形':'机器人','家电':'智能家居','储能':'储能','光伏':'储能','眼镜':'消费电子','AR':'消费电子','VR':'消费电子','低空':'低空经济','无人机':'低空经济','出行':'智能出行'};
+      CAT_OPTS.forEach(o => { if(raw.indexOf(o) >= 0 && (me.cat||[]).indexOf(o) < 0){ me.cat = (me.cat||[]).concat(o); changed = true; } });
+      Object.keys(catAlias).forEach(k => { if(raw.indexOf(k) >= 0 && (me.cat||[]).indexOf(catAlias[k]) < 0){ me.cat = (me.cat||[]).concat(catAlias[k]); changed = true; } });
+      NEED_OPTS.forEach(o => { if(raw.indexOf(o) >= 0 && (me.need||[]).indexOf(o) < 0){ me.need = (me.need||[]).concat(o); changed = true; } });
+      OFFER_OPTS.forEach(o => { if(raw.indexOf(o) >= 0 && (me.offer||[]).indexOf(o) < 0){ me.offer = (me.offer||[]).concat(o); changed = true; } });
+      const tm = raw.match(/半天|一天|两天|三天|四天|1\s*天|2\s*天|3\s*天|4\s*天/);
+      if(tm){ me.focus = tm[0]; changed = true; }
+      if(changed){
+        pick = null;
+        me.ready = true; saveMe(); renderAll();
+        chatPush('me', raw);
+        const parts = [];
+        if(me.side) parts.push(/卖家/.test(me.side) ? '卖家' : '买家');
+        if(me.city) parts.push(me.city);
+        if(me.region && me.region.length) parts.push(me.region.join('+'));
+        if(me.cat && me.cat.length) parts.push(me.cat.join('+'));
+        if(me.focus) parts.push(me.focus);
+        chatPush('ai', '<div>记下了：<b>' + esc2(parts.join(' · ') || '收到') + '</b></div>');
+        askMissing();
+        return;
+      }
+    }
   }
   if(!/^@/.test(raw) && me.side && !me.city && /^(深圳|广州|上海|北京|杭州|苏州|香港|台北|先不填|不填|未填|继续)/.test(raw)){
     const cm = raw.match(/深圳|广州|上海|北京|杭州|苏州|香港|台北/);
