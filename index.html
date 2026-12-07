@@ -1618,10 +1618,11 @@ function renderMap(){
     cities[k].evs = cities[k].evs.filter(keep);
     if (!cities[k].evs.length) delete cities[k];
   });
-  Object.values(cities).forEach(c => c.evs.sort((a,b) => mrank(a.m) - mrank(b.m)));
+  const rk = x => x.city === '深圳' ? 0 : (/中国/.test(x.country) ? 1 : 2);
+  const mOf = x => rk(x) === 2 ? Number(x.m) : mrank(Number(x.m));
+  Object.values(cities).forEach(c => c.evs.sort((a,b) => mOf(a) - mOf(b)));
   const list = Object.values(cities).sort((a,b) => {
-    const rk = x => x.city === '深圳' ? 0 : (/中国/.test(x.country) ? 1 : 2);
-    return rk(a) - rk(b) || (mrank(Number(a.m)) - mrank(Number(b.m)));
+    return rk(a) - rk(b) || (mOf(a) - mOf(b));
   });
   const cnt = f => f === 'all' ? EVENTS.length
     : f === 'cn' ? EVENTS.filter(inCN).length
