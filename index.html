@@ -1918,7 +1918,9 @@ function buildRoute(){
   if (!items.length) return null;
 
   const fixed = items.filter(i=>i.fixed && !isPastDay(i.fixed.day)).sort((a,b)=>a.fixed.day-b.fixed.day||toMin(a.fixed.start)-toMin(b.fixed.start));
-  const normal = items.filter(i=>!i.fixed).sort((a,b)=>{
+  // 固定活动已经过期的展商：别丢掉，按普通展商排到剩下的日子
+  const expiredFixed = items.filter(i=>i.fixed && isPastDay(i.fixed.day)).map(i=>Object.assign({}, i, {fixed:null}));
+  const normal = items.filter(i=>!i.fixed).concat(expiredFixed).sort((a,b)=>{
     // 你喜欢的排前面：先品类、再国家，同级再按展馆动线，避免来回跑
     const pa = prefScore(b) - prefScore(a);
     if (pa !== 0) return pa;
@@ -3163,11 +3165,12 @@ function chatSend(text){
       if(res){
         chatPush('me', raw);
         const names = res.sel.map(s => '**' + s.cn + '**（' + s.hall + '）').join('、');
+        const spanTxt = res.span ? (res.span + ' 的 ') : '';
         const startTxt = res.floor > 0
           ? '<div style="margin-top:4px;font-size:13px;color:var(--mut)">从 <b>' + dayLabel(res.floor) + '</b> 开始排 —— 更早的日期已经过了，不排。</div>'
           : '';
         chatPush('ai',
-          '<div>按你说的排好了：<b>' + res.span + ' 的 ' + res.sel.length + ' 家' +
+          '<div>按你说的排好了：<b>' + spanTxt + res.sel.length + ' 家' +
           (res.mins ? '，' + res.mins + ' 正好走完' : '') + '</b>。左边就是时间线，全程不用换馆。</div>' + startTxt
           + '<div style="margin-top:8px;font-size:13.5px">我替你选了：' + names + '</div>'
           + '<div style="margin-top:8px;font-size:13px;color:var(--mut)">不对味就说「换一批」，或者直接点某家删掉。</div>',
@@ -4063,7 +4066,12 @@ function saveMe(){ try{ localStorage.setItem('seaops_me', JSON.stringify(me)); }
 const me = loadMe();
 let wiz = null;
 
-function inter(a,b){ return (a||[]).filter(x => (b||[]).includes(x)); }
+function asList2(v){
+  if(Array.isArray(v)) return v;
+  if(v == null || v === '') return [];
+  return String(v).split(/[、,，\/|\s]+/).filter(Boolean);
+}
+function inter(a,b){ const A = asList2(a), B = asList2(b); return A.filter(x => B.includes(x)); }
 
 /* 你 ⇄ 某一家的匹配 */
 function scoreMe(e){
