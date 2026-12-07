@@ -1890,7 +1890,23 @@ function renderTokenBadge(){
    ========================================================= */
 function chatPush(role, html, acts){
   state.chat.msgs.push({role:role, html:html, acts:acts || []});
+  chatSave();
   chatRender();
+}
+/* 对话存档：刷新页面后还能看到刚才聊了什么 */
+function chatSave(){
+  try{ localStorage.setItem('seaops_chat', JSON.stringify(state.chat.msgs.slice(-16))); }catch(e){}
+}
+function chatRestore(){
+  try{
+    const raw = localStorage.getItem('seaops_chat');
+    if(!raw) return false;
+    const arr = JSON.parse(raw);
+    if(!arr || !arr.length) return false;
+    state.chat.msgs = arr.slice(-16);
+    chatRender();
+    return true;
+  }catch(e){ return false; }
 }
 
 function chatRender(){
@@ -2086,14 +2102,18 @@ function fillStart(){ askMissing(); }
 /* ---- 主线：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎 ---- */
 function flowSay(html, acts){ chatPush('ai', html, acts); chatChips(); }
 function setFlow(v){
-  state.flow = v; try{ localStorage.setItem('seaops_flow', v); }catch(e){}
-  renderSteps();
+  state.flow = v; renderSteps();
+}
+/* 打开页面时不再沿用上次存的流程：按真实进度定位到当前一步 */
+function deriveFlow(){
+  if(typeof profileMissing === 'function' && profileMissing()) return 'me';
+  return 'route';
 }
 const FLOW_STEPS = [['me','1 画像'],['route','2 路线'],['pack','3 对接包'],['ledger','4 台账'],['guide','5 攻略'],['publish','6 发知乎']];
 function renderSteps(){
   const box = document.getElementById('chatSteps');
   if(!box) return;
-  const cur = localStorage.getItem('seaops_flow') || state.flow || 'me';
+  const cur = state.flow || 'me';
   const ci = FLOW_STEPS.findIndex(s => s[0] === cur);
   box.innerHTML = FLOW_STEPS.map((s, i) =>
     `<button class="cstep ${i < ci ? 'done' : (i === ci ? 'now' : '')}" data-goto="${s[0]}">${i < ci ? '✓ ' : ''}${s[1]}</button>`
@@ -2110,7 +2130,7 @@ function renderSteps(){
   void ci;
 }
 function flowNext(){
-  const f = localStorage.getItem('seaops_flow') || state.flow || 'me';
+  const f = state.flow || 'me';
   if(f === 'me'){ fillStart(); return; }
   if(f === 'route'){
     // 排路线前必须先问偏好：看哪一类、走几天、每天几家
@@ -2180,6 +2200,7 @@ function chatSend(text){
   const dm = raw.match(/@days:(\d)/);
   if(dm){ me.days = +dm[1]; me.perDay = ({4:6,2:4,3:3})[me.days] || 6; me.ready = true; saveMe(); chatPush('me', '走 ' + me.days + ' 天'); setFlow('route'); flowNext(); return; }
   if(raw === '@resume'){ chatResume(); return; }
+  if(raw === '@clear'){ state.chat.msgs = []; try{ localStorage.removeItem('seaops_chat'); }catch(e){} chatRender(); greetMe(); return; }
   if(raw === '@route'){ setFlow('route'); switchView('route'); chatPush('ai','路线在这儿（左边「2 路线」）。',[{label:'下一步：对接包 →',cmd:'@next',solid:true}]); chatChips(); return; }
   if(raw === '@next'){ flowNext(); return; }
   if(raw === '@radar'){ switchView('radar'); chatPush('ai','展商雷达：按你的地区和类别筛出来了。点「+ 加入路线」就进你四天。',[{label:'看路线 →',cmd:'@next',solid:true}]); chatChips(); return; }
@@ -2273,7 +2294,7 @@ function chatSend(text){
     const missing = !me.side || !me.city
       || !((me.region && me.region.length) || (me.cat && me.cat.length))
       || !(me.need && me.need.length) || !(me.offer && me.offer.length);
-    const inRoute = (localStorage.getItem('seaops_flow') || state.flow) === 'route';
+    const inRoute = state.flow === 'route';
     if(missing || (inRoute && !me.days)){
       let changed = false;
       if(/卖家|参展方|买家|采购|找渠道/.test(raw)){
@@ -2306,7 +2327,7 @@ function chatSend(text){
         if(me.focus) parts.push(me.focus);
         if(parts.length > 1) chatPush('ai', '<div>记下了：<b>' + esc2(parts.join(' · ')) + '</b></div>');
         if(!profileMissing()){
-          const fcur = localStorage.getItem('seaops_flow') || state.flow || 'me';
+          const fcur = state.flow || 'me';
           if(me.days || fcur !== 'me'){ setFlow('route'); flowNext(); return; }
         }
         askMissing();
@@ -2597,10 +2618,21 @@ function greetMe(){
 
 function openChat(){
   document.getElementById('chat').classList.add('on');
-  renderSteps();
   if(!state.chat.msgs.length){
+    state.flow = deriveFlow();
+    renderSteps();
     state.chat.ctx = null;
-    greetMe();
+    if(!chatRestore()){ greetMe(); }
+    else {
+      chatPush('ai', '<div style="font-size:13px;color:var(--mut)">上面是上次的对话，已经接上了。接着想干嘛？</div>',
+        [{label:'看路线 →', cmd:'@route', solid:true},
+         {label:'看攻略 →', cmd:'@guide'},
+         {label:'重新建画像', cmd:'@wiz'},
+         {label:'清空记录', cmd:'@clear'}]);
+      chatChips();
+    }
+  } else {
+    renderSteps();
   }
   document.body.classList.add('chatopen');
   setTimeout(() => { const i = document.getElementById('cinput'); if(i) i.focus(); }, 260);
@@ -3415,6 +3447,7 @@ function renderNudge(){
 </script>
 </body>
 </html>
+
 
 
 
