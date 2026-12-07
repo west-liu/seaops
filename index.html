@@ -1838,15 +1838,13 @@ function renderGuide(){
     <div class="gtitlebar">
       <span class="gtl">知乎标题</span>
       <span class="gtt" id="gTitleText">${gTitle}</span>
-      <button class="btn ghost" id="gCopyTitle" style="padding:6px 12px;font-size:13px">复制标题</button>
-      <span class="gth">知乎标题是单独一栏，正文里带 # 会变成正文第一行，所以这里拆开给你。</span>
     </div>
     <div class="gtools">
-      <button class="btn primary" id="gCopy">复制正文${cur==='all'?'（合辑）':'（本篇）'}</button>
-      <button class="btn" id="gDl">下载 .md</button>
+      <button class="btn primary" id="gZhihu">发布到知乎 →</button>
+      <button class="btn" id="gCopyTitle">复制标题</button>
+      <button class="btn" id="gCopy">复制正文${cur==='all'?'（合辑）':'（本篇）'}</button>
+      <button class="btn ghost" id="gDl">下载 .md</button>
       <button class="btn ghost" id="gAll">复制全 ${total} 篇</button>
-      <button class="btn" id="gZhihu">去知乎发布 →</button>
-      <a class="btn ghost" href="https://www.zhihu.com/creator" target="_blank" rel="noopener" style="text-decoration:none">打不开？去创作中心</a>
       <button class="btn ghost" id="gRegen">重新生成</button>
     </div>
     <div class="gbody">${mdToHtml(md)}</div>
@@ -1875,7 +1873,7 @@ function renderGuide(){
   document.getElementById('gCopy').addEventListener('click', () => {
     const txt = mdBody;
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(() => { toast('正文已复制 · 标题点旁边的「复制标题」'); mark(); }, () => fallbackCopy(txt));
+      navigator.clipboard.writeText(txt).then(() => { toast('正文已复制'); mark(); }, () => fallbackCopy(txt));
     } else fallbackCopy(txt);
   });
   document.getElementById('gCopyTitle').addEventListener('click', () => {
@@ -2166,7 +2164,7 @@ function renderSteps(){
     if(to === 'route'){ switchView('route'); chatPush('ai','路线在这页，看完按「下一步」我给你对接包。',[{label:'下一步：对接包 →',cmd:'@next',solid:true}]); }
     else if(to === 'pack'){ switchView('pack'); chatPush('ai','对接包：每家一封英文邮件 + 中文展台话术。',[{label:'下一步：人脉台账 →',cmd:'@next',solid:true}]); }
     else if(to === 'ledger'){ switchView('ledger'); chatPush('ai','人脉台账：谁该见、为什么。',[{label:'下一步：生成攻略 →',cmd:'@next',solid:true}]); }
-    else if(to === 'guide'){ switchView('guide'); chatPush('ai','攻略已生成，标题和正文分开复制。',[{label:'下一步：发到知乎 →',cmd:'@next',solid:true}]); }
+    else if(to === 'guide'){ switchView('guide'); chatPush('ai','攻略已生成，左边就是全文。',[{label:'看攻略 →',cmd:'@openguide',solid:true}]); }
     else { flowNext(); }
     chatChips();
   });
@@ -2234,21 +2232,14 @@ function flowNext(){
   }
   if(f === 'guide'){
     setFlow('guide'); switchView('guide');
-    flowSay('<div>第 4 步：<b>攻略已生成</b>。左边「复制标题」、右边「复制正文（含标题）」—— 标题要单独粘，正文里那行 # 别带。</div>',
-      [{label:'下一步：发到知乎 →', cmd:'@next', solid:true}, {label:'复制标题', cmd:'@copytitle'}]);
+    flowSay('<div>第 4 步：<b>攻略已生成</b>。左边就是全文，标题在单独一栏。想发的时候，攻略页顶上就有「发布到知乎」。</div>',
+      [{label:'看攻略 →', cmd:'@openguide', solid:true}]);
     return;
   }
   if(f === 'publish'){
-    setFlow('publish');
-    // 走到最后一步不再把人送回画像，避免「六步走完又从头问一遍」
-    try{
-      const g = document.getElementById('gTitleText');
-      if(g && g.textContent){ navigator.clipboard && navigator.clipboard.writeText(g.textContent); }
-    }catch(e){}
-    flowSay('<div>第 5 步：<b>发知乎</b>。标题已经复制好了（「' + esc2((document.getElementById('gTitleText')||{}).textContent || '在攻略页面右上的标题条') + '」）。</div>'
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">打开 <b>zhuanlan.zhihu.com/write</b> → 粘标题 → 回这页点「复制正文」→ 粘正文 → 知乎会问「确认解析 Markdown」，点确认。</div>'
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">发完可以回来说「换一批人，再来一遍」。</div>',
-      [{label:'打开知乎写作页', cmd:'@zhihu', solid:true}, {label:'复制正文', cmd:'@copybody'}, {label:'再走一遍', cmd:'@flow'}]);
+    setFlow('publish'); switchView('guide');
+    flowSay('<div>发知乎就在攻略页顶上：点 <b>发布到知乎 →</b> 直接开写作页，再点旁边「复制标题」「复制正文」各粘一次就行。</div>',
+      [{label:'发布到知乎 →', cmd:'@zhihu', solid:true}, {label:'复制正文', cmd:'@copybody'}]);
     return;
   }
 }
@@ -2264,21 +2255,6 @@ function openZhihu(){
   }catch(e){
     try{ location.href = url; }catch(e2){}
   }
-  // 万一浏览器拦弹窗，给一条能直接点的链接，不让用户卡住
-  setTimeout(function(){
-    try{
-      const box = document.getElementById('cbody');
-      if(!box) return;
-      const last = box.querySelector('.msg:last-child .mact2');
-      if(box.querySelector('.zh-link')) return;
-      const d = document.createElement('div');
-      d.style.cssText = 'margin-top:8px;font-size:13px';
-      d.className = 'zh-link';
-      d.innerHTML = '没弹出来？<a href="' + url + '" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">点这里打开知乎写作页 ↗</a>';
-      box.appendChild(d);
-      box.scrollTop = box.scrollHeight;
-    }catch(e){}
-  }, 700);
 }
 function chatSend(text){
   const raw = (text || '').trim();
@@ -2300,6 +2276,7 @@ function chatSend(text){
   if(raw === '@toguide'){ state.flow = 'guide'; renderSteps(); flowNext(); return; }
   if(raw === '@topublish'){ state.flow = 'publish'; renderSteps(); flowNext(); return; }
   if(raw === '@openledger'){ closeChat(); switchView('ledger'); return; }
+  if(raw === '@openguide'){ closeChat(); switchView('guide'); return; }
   if(raw === '@radar'){
     const wasRadar = (state.view === 'radar');
     closeChat(); switchView('radar');
@@ -2323,7 +2300,7 @@ function chatSend(text){
   if(raw === '@fill'){ fillStart(); return; }
   if(raw === '@guide'){
     switchView('guide');
-    chatPush('ai', '攻略在这儿（左边「5 攻略」），标题和正文分开复制，粘进知乎写作页就能发。',
+    chatPush('ai', '攻略在这儿（左边「6 逛展攻略」），顶上就能发布到知乎。',
       [{label:'复制标题', cmd:'@copytitle'}, {label:'复制正文', cmd:'@copybody'}]);
     chatChips(); return;
   }
