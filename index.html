@@ -4054,10 +4054,20 @@ const SIDE_OPTS = [
 const CITY_OPTS = ['深圳','广州','佛山','北京','上海','杭州','苏州','香港','台北','海外'];
 const RES_OPTS = ['北美渠道','欧洲渠道','中东渠道','国内渠道','产能','小单快反','工业设计','合规认证','内容曝光','企业案例','资本','供应链','本地售后','品牌联名','政策补贴','内容素材','技术','团队','电商代运营','场地','签证物流'];
 
+function toArr2(v){
+  if(Array.isArray(v)) return v.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim());
+  if(v == null || v === '') return [];
+  return String(v).split(/[、,，\/|]+/).map(s => s.trim()).filter(Boolean);
+}
+function normMe(o){
+  if(!o || typeof o !== 'object') return o;
+  ['need','offer','cat','region','country'].forEach(k => { if(k in o) o[k] = toArr2(o[k]); });
+  return o;
+}
 function loadMe(){
   try{
     const raw = localStorage.getItem('seaops_me');
-    if(raw){ const o = JSON.parse(raw); if(o && o.ready) return o; }
+    if(raw){ const o = JSON.parse(raw); if(o && o.ready) return normMe(o); }
   }catch(e){}
   return {ready:false, role:'', city:'', need:[], offer:[]};
 }
@@ -4264,7 +4274,7 @@ function renderLedger(){
     bindWiz();
   } else {
     title.textContent = '你的撮合';
-    me.need = me.need || []; me.offer = me.offer || []; me.cat = me.cat || []; me.region = me.region || []; me.country = me.country || []; me.side = me.side || '';
+    me.need = toArr2(me.need); me.offer = toArr2(me.offer); me.cat = toArr2(me.cat); me.region = toArr2(me.region); me.country = toArr2(me.country); me.side = me.side || '';
     const sd2 = sideOf(me.role || '');
     sub.textContent = (sd2 ? `你是${sd2} · ` : '') + `${me.city || '未填城市'} ｜ 想找 ${me.need.length} 项，能给 ${me.offer.length} 项`;
     if(!me.need.length && !me.offer.length){
