@@ -2378,6 +2378,22 @@ function chatSend(text){
     setTimeout(ensureNext, 120);
   }
 
+  // 连类别都没给，就先别去问大模型——它会自己编出一个「不限品类 · 走几天」的计划
+  if(!/^@/.test(raw) && !((me.region && me.region.length) || (me.cat && me.cat.length))){
+    const s0 = normSide(raw);
+    if(s0){ me.side = s0; me.ready = true; }
+    const cm0 = raw.match(/深圳|广州|上海|北京|杭州|苏州|香港|台北/);
+    if(cm0) me.city = cm0[0];
+    const hadCat = false;
+    Object.keys(CAT_ALIAS_W).forEach(k => { if(raw.indexOf(k) >= 0){ const v = CAT_ALIAS_W[k]; me.cat = (me.cat||[]); if(me.cat.indexOf(v) < 0) me.cat.push(v); } });
+    REGION_OPTS.forEach(o => { if(raw.indexOf(o) >= 0){ me.region = (me.region||[]); if(me.region.indexOf(o) < 0) me.region.push(o); } });
+    saveMe(); renderAll();
+    if(!((me.region && me.region.length) || (me.cat && me.cat.length))){
+      chatPush('me', raw);
+      wizStep('');
+      return;
+    }
+  }
   if(AIC.key){
     aiAsk(raw).then(o => {
       if(o.plan){
@@ -3209,6 +3225,7 @@ function renderLedger(){
     bindWiz();
   } else {
     title.textContent = '你的撮合';
+    me.need = me.need || []; me.offer = me.offer || []; me.cat = me.cat || []; me.region = me.region || []; me.side = me.side || '';
     const sd2 = sideOf(me.role || '');
     sub.textContent = (sd2 ? `你是${sd2} · ` : '') + `${me.city || '未填城市'} ｜ 想找 ${me.need.length} 项，能给 ${me.offer.length} 项`;
     if(!me.need.length && !me.offer.length){
