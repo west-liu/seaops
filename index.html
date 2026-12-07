@@ -1482,8 +1482,20 @@ function sideOf(role){
 }
 
 function aiPlan(text){
-  const raw = (text || '').trim();
-  if(!raw) return;
+  let raw = (text || '').trim();
+  if(!raw){
+    const catTxt = (me.cat && me.cat.length) ? me.cat.join(' ') : '';
+    const dayTxt = me.days ? (me.days + '天') : '';
+    raw = (catTxt + ' ' + dayTxt).trim();
+    if(!raw){
+      const box = document.getElementById('aiInput');
+      if(box){ box.focus(); box.placeholder = '先说一句想看什么，比如「机器人，两天」'; }
+      toast('先说一句你想看什么');
+      return;
+    }
+    const b2 = document.getElementById('aiInput');
+    if(b2) b2.value = raw;
+  }
   const p = parseQuery(raw);
   const {pool, chosen} = resolvePicks(p, 0);
 
@@ -1956,12 +1968,14 @@ function meLine(){
   if(!me.ready && !me.role && !me.side) return '还没建画像（姓名、城市、卖家还是买家都没定）';
   return '你是 ' + [me.city || '', me.side || me.role || ''].filter(Boolean).join(' · ');
 }
+function asArr(v){ return Array.isArray(v) ? v : (v ? [v] : []); }
 function meExtraHtml(){
   const p = [];
-  if(me.need && me.need.length)  p.push('想找：' + me.need.join('、'));
-  if(me.offer && me.offer.length) p.push('能给：' + me.offer.join('、'));
-  if(me.region && me.region.length) p.push('地区：' + me.region.join('、'));
-  if(me.cat && me.cat.length) p.push('类别：' + me.cat.join('、'));
+  const nd = asArr(me.need), of = asArr(me.offer), rg = asArr(me.region), ct = asArr(me.cat);
+  if(nd.length)  p.push('想找：' + nd.join('、'));
+  if(of.length) p.push('能给：' + of.join('、'));
+  if(rg.length) p.push('地区：' + rg.join('、'));
+  if(ct.length) p.push('类别：' + ct.join('、'));
   return p.length ? '<div style="margin-top:6px;font-size:13px;color:var(--mut)">' + p.join(' ｜ ') + '</div>' : '';
 }
 function handleMe(txt){
@@ -2277,15 +2291,21 @@ function chatSend(text){
   if(raw === '@resume'){ chatResume(); return; }
   if(raw === '@clear'){ state.chat.msgs = []; try{ localStorage.removeItem('seaops_chat'); }catch(e){} state.flow = 'me'; renderSteps(); chatRender(); greetMe(); return; }
   if(raw === '@route'){ chatResume(); return; }
-  if(raw === '@next'){ flowNext(); return; }
-  if(raw === '@openroute'){ closeChat(); switchView('route'); return; }
+  if(raw === '@next'){ state.chatView = 'route'; flowNext(); return; }
+  if(raw === '@openroute'){ state.chatView = 'route'; closeChat(); switchView('route'); return; }
+  if(raw === '看路线'){ state.chatView = 'route'; closeChat(); switchView('route'); return; }
   if(raw === '@openpack'){ closeChat(); switchView('pack'); return; }
   if(raw === '@topack'){ state.flow = 'pack'; renderSteps(); flowNext(); return; }
   if(raw === '@toledger'){ state.flow = 'ledger'; renderSteps(); flowNext(); return; }
   if(raw === '@toguide'){ state.flow = 'guide'; renderSteps(); flowNext(); return; }
   if(raw === '@topublish'){ state.flow = 'publish'; renderSteps(); flowNext(); return; }
   if(raw === '@openledger'){ closeChat(); switchView('ledger'); return; }
-  if(raw === '@radar'){ switchView('radar'); chatPush('ai','展商雷达：按你的地区和类别筛出来了。点「+ 加入路线」就进你四天。',[{label:'看路线 →',cmd:'@next',solid:true}]); chatChips(); return; }
+  if(raw === '@radar'){
+    const wasRadar = (state.view === 'radar');
+    closeChat(); switchView('radar');
+    if(!wasRadar) toast('展商雷达：点「+ 加入路线」就进你的行程');
+    return;
+  }
   if(raw === '@flow'){ state.flow = 'me'; flowNext(); return; }
   if(raw === '@copytitle'){
     const g = document.getElementById('gTitleText');
