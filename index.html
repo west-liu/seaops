@@ -1621,7 +1621,7 @@ function renderMap(){
   Object.values(cities).forEach(c => c.evs.sort((a,b) => mrank(a.m) - mrank(b.m)));
   const list = Object.values(cities).sort((a,b) => {
     const rk = x => x.city === '深圳' ? 0 : (/中国/.test(x.country) ? 1 : 2);
-    return rk(a) - rk(b) || mrank(a.m) - mrank(b.m);
+    return rk(a) - rk(b) || (mrank(Number(a.m)) - mrank(Number(b.m)));
   });
   const cnt = f => f === 'all' ? EVENTS.length
     : f === 'cn' ? EVENTS.filter(inCN).length
