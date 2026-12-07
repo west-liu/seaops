@@ -1935,6 +1935,10 @@ function chatChips(){
 }
 
 /* ---- 对话里直接问 / 改画像 ---- */
+function sideShort(){
+  const s = (me.side || '').replace(/（.*?）/g, '').trim();
+  return s || '未填身份';
+}
 function meLine(){
   if(!me.ready && !me.role && !me.side) return '还没建画像（姓名、城市、卖家还是买家都没定）';
   return '你是 ' + [me.city || '', me.side || me.role || ''].filter(Boolean).join(' · ');
@@ -2078,10 +2082,12 @@ function askMissing(){
   if(state.chat.lastGap === gap && gap && (Date.now() - (state.chat.lastGapAt || 0)) < 45000) return;
   if(gap){ state.chat.lastGap = gap; state.chat.lastGapAt = Date.now(); }
   if(gap === '身份（卖家还是买家）'){
-    chatPush('ai', '<div>先问一个：<b>这趟你是卖家还是买家？</b></div>',
+    chatPush('ai', '<div>先问一个：<b>这趟你以什么身份去？</b></div>',
       [
-        {label:'我是卖家', cmd:'我是卖家', solid:true},
-        {label:'我是买家', cmd:'我是买家'}
+        {label:'卖家', cmd:'我是卖家', solid:true},
+        {label:'买家', cmd:'我是买家'},
+        {label:'科技爱好者', cmd:'科技爱好者'},
+        {label:'媒体', cmd:'媒体'}
       ]); chatChips(); return;
   }
   if(gap === '出发城市'){ fillCityAsk(); return; }
@@ -2358,7 +2364,7 @@ function chatSend(text){
         me.ready = true; saveMe(); renderAll();
         chatPush('me', raw);
         const parts = [];
-        if(me.side) parts.push(/卖家/.test(me.side) ? '卖家' : '买家');
+        if(me.side) parts.pushsideShort();
         if(me.city) parts.push(me.city);
         if(me.region && me.region.length) parts.push(me.region.join('+'));
         if(me.cat && me.cat.length) parts.push(me.cat.join('+'));
@@ -2478,8 +2484,14 @@ async function aiAsk(text){
 
 // —— 画像三步严格向导：身份 → 出发城市 → 想看什么，填完直接出路线 ——
 function normSide(raw){
-  if(/卖家|参展|我方有产品/.test(raw)) return '卖家（我方有产品 / 参展）';
-  if(/买家|采购|找渠道|采购方/.test(raw)) return '买家（我方采购 / 找渠道）';
+  if(/卖家|参展方|参展商|我方有产品|卖货|展商方/.test(raw)) return '卖家（我方有产品 / 参展）';
+  if(/买家|采购|找渠道|选品|采购方|进货/.test(raw)) return '买家（我方采购 / 找渠道）';
+  if(/科技爱好者|极客|发烧友|爱好者|个人观众|普通观众|逛展|看展|自己看|纯看/.test(raw)) return '科技爱好者（个人逛展）';
+  if(/媒体|记者|自媒体|博主|内容创作者|KOL|报道|拍视频/.test(raw)) return '媒体 / 自媒体';
+  if(/投资|VC|基金|资本|投行|天使/.test(raw)) return '投资人';
+  if(/学生|研究|学术|老师|教授|在读/.test(raw)) return '学生 / 研究者';
+  if(/经销|代理|渠道商|贸易商|分销/.test(raw)) return '经销 / 渠道商';
+  if(/设计师|工业设计|产品经理|产品负责人/.test(raw)) return '设计师 / 产品';
   return null;
 }
 const CAT_ALIAS_W = {'机器人':'机器人','具身':'机器人','人形':'机器人','家电':'智能家居','家居':'智能家居','储能':'储能','光伏':'储能','眼镜':'消费电子','AR':'消费电子','VR':'消费电子','低空':'低空经济','无人机':'低空经济','出行':'智能出行','汽车':'智能出行','消费电子':'消费电子'};
@@ -2489,6 +2501,15 @@ function wizStep(raw){
   if(s){ if(me.side !== s){ me.city=''; me.region=[]; me.cat=[]; me.days=0; } me.side = s; changed = true; }
   const cm = raw.match(/深圳|广州|上海|北京|杭州|苏州|香港|台北|东莞|佛山/);
   if(cm){ me.city = cm[0]; changed = true; }
+  // 认不出来的身份词，就照用户原话记成自定义身份，不再反复追问
+  if(!me.side && raw && raw.length <= 20 && !/[，。？！,.?!]/.test(raw)
+     && !/深圳|广州|上海|北京|杭州|苏州|香港|台北|东莞|佛山/.test(raw)
+     && !Object.keys(CAT_ALIAS_W).some(k => raw.indexOf(k) >= 0)
+     && !REGION_OPTS.some(o => raw.indexOf(o) >= 0)
+     && !/(天|号|日|月)/.test(raw)){
+    me.side = raw;
+    me.ready = true; changed = true;
+  }
   Object.keys(CAT_ALIAS_W).forEach(k => {
     if(raw.indexOf(k) >= 0){ const v = CAT_ALIAS_W[k]; me.cat = (me.cat||[]); if(me.cat.indexOf(v) < 0) me.cat.push(v); changed = true; }
   });
@@ -2499,19 +2520,24 @@ function wizStep(raw){
 
   // 依次问缺的那一件
   if(!me.side){
-    chatPush('ai', changed ? '<div>记下了。</div><div style="margin-top:6px">第一件：这趟你是<b>卖家</b>还是<b>买家</b>？</div>'
-                          : '<div>第一件：这趟你是<b>卖家</b>还是<b>买家</b>？</div>',
-      [{label:'我是卖家', cmd:'我是卖家', solid:true},{label:'我是买家', cmd:'我是买家'}]);
+    chatPush('ai', (changed ? '<div>记下了。</div>' : '')
+      + '<div style="margin-top:2px">第一件：这趟你以什么身份去？</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">都不是？直接打字说你的身份，我照你说的记。</div>',
+      [{label:'卖家', cmd:'卖家（我方有产品 / 参展）', solid:true},
+       {label:'买家', cmd:'买家（我方采购 / 找渠道）'},
+       {label:'科技爱好者', cmd:'科技爱好者（个人逛展）'},
+       {label:'媒体', cmd:'媒体 / 自媒体'},
+       {label:'投资人', cmd:'投资人'}]);
     chatChips(); return;
   }
   if(!me.city){
-    chatPush('ai', '<div>记下了：<b>' + (/卖家/.test(me.side) ? '卖家' : '买家') + '</b>。你从哪座城市出发？</div>',
+    chatPush('ai', '<div>记下了：<b>' + sideShort() + '</b>。你从哪座城市出发？</div>',
       ['深圳','广州','上海','北京'].map(x => ({label:x, cmd:'@city:' + x})));
     chatChips(); return;
   }
   if(!((me.region&&me.region.length) || (me.cat&&me.cat.length))){
     const dNote = me.days ? '（' + me.days + ' 天记下了）' : '';
-    chatPush('ai', '<div>记下了：<b>' + esc2(me.city) + ' · ' + (/卖家/.test(me.side) ? '卖家' : '买家') + dNote + '</b>。还差最后一件：这趟想看什么？</div>'
+    chatPush('ai', '<div>记下了：<b>' + esc2(me.city) + ' · ' + sideShort() + dNote + '</b>。还差最后一件：这趟想看什么？</div>'
       + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">点一个类别，或者直接说「机器人 + 储能」。</div>',
       ['机器人','智能家居','智能出行','消费电子','储能','低空经济'].map(x => ({label:x, cmd:x})));
     chatChips(); return;
@@ -2710,12 +2736,15 @@ function greetMe(){
   // 一律从画像第一问开始；上次的画像只作为「沿用」的快捷方式
   const hasOld = !profileMissing() || me.side || me.city;
   const acts = [
-    {label:'我是卖家', cmd:'我是卖家', solid:true},
-    {label:'我是买家', cmd:'我是买家'}
+    {label:'卖家', cmd:'我是卖家', solid:true},
+    {label:'买家', cmd:'我是买家'},
+    {label:'科技爱好者', cmd:'科技爱好者'},
+    {label:'媒体', cmd:'媒体'},
+    {label:'投资人', cmd:'投资人'}
   ];
   if(hasOld) acts.push({label:'沿用上次：' + esc2(meLine()), cmd:'@resume'});
   chatPush('ai', '<div>先建你的<b>用户画像</b>，只问三件：身份、出发城市、想看什么。</div>'
-    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">第一件：这趟你是卖家还是买家？</div>',
+    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">第一件：这趟你以什么身份去？都不是就直接打字说。</div>',
     acts);
   chatChips();
 }
