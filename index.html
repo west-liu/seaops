@@ -2150,7 +2150,7 @@ function flowNext(){
     const n = me.days || conf().days.length;
     const r0 = buildRoute();
     const empty = r0.days.filter(d => !d.length).length;
-    setFlow('pack');
+    setFlow('route');
     let head;
     if(empty === 0 && r0.count >= 3){
       head = '<div>路线已经在：<b>' + r0.count + ' 家 · ' + n + ' 天 · 走路 ' + (r0.totalWalk / 60).toFixed(1) + ' 小时</b>。不用重排。</div>';
