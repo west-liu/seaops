@@ -4243,6 +4243,7 @@ function updateFab(){
 
 function renderAll(){
   if(typeof renderEventUI === 'function'){ try{ renderEventUI(); }catch(e){} }
+  if(typeof renderFilters === 'function'){ try{ renderFilters(); }catch(e){} }
   const n=state.picked.size;
   document.getElementById('tabCount').textContent=n;
   document.getElementById('abCount').textContent=n;
