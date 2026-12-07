@@ -4516,7 +4516,7 @@ function renderNudge(){
         +(d.note?'<span class="zmeta">'+esc(d.note)+'</span>':'');
       var o=document.getElementById('zhOut'); if(o) o.onclick=function(){location.href='/seaops/auth/logout';};
     }else{
-      box.innerHTML='<a class="zbtn" href="/seaops/auth/zhihu/start"><span class="zdot"></span>用知乎账号登录（送 600 tokens）</a>'
+      box.innerHTML='<a class="zbtn" href="/seaops/auth/zhihu/start"><span class="zdot"></span>用知乎账号登录 · 送 600</a>'
         +(d&&d.note?'<span class="zmeta">'+esc(d.note)+'</span>':'');
     }
   }
