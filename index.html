@@ -2580,7 +2580,7 @@ function renderGuide(){
     try{ n = parseInt(localStorage.getItem('seaops_trips') || '0', 10) || 0; }catch(e){}
     n += 1;
     try{ localStorage.setItem('seaops_trips', String(n)); }catch(e){}
-    state.tokens += tokens;
+    if(typeof spendTokens === 'function') spendTokens(50, '生成攻略正文');
     const g = document.getElementById('gTrips');
     if(g) g.textContent = '打卡 ' + n + ' 场';
     renderTokenBadge();
@@ -2620,7 +2620,10 @@ function renderTokenBadge(){
   if(!el) return;
   let trips = 0;
   try{ trips = parseInt(localStorage.getItem('seaops_trips') || '0', 10) || 0; }catch(e){}
-  el.innerHTML = `<span class="mono">${state.tokens}</span> tokens · 打卡 <span class="mono">${trips}</span> 场`;
+  const w = window.SEAOPS_WALLET || { loggedIn: false, signupBonus: 600 };
+  el.innerHTML = w.loggedIn
+    ? `<span class="mono">${w.tokens}</span> tokens · 打卡 <span class="mono">${trips}</span> 场`
+    : `<span class="mono">${w.signupBonus || 600}</span> tokens 待领 · 登录即送`;
 }
 
 /* =========================================================
@@ -4513,7 +4516,7 @@ function renderNudge(){
         +(d.note?'<span class="zmeta">'+esc(d.note)+'</span>':'');
       var o=document.getElementById('zhOut'); if(o) o.onclick=function(){location.href='/seaops/auth/logout';};
     }else{
-      box.innerHTML='<a class="zbtn" href="/seaops/auth/zhihu/start"><span class="zdot"></span>用知乎账号登录</a>'
+      box.innerHTML='<a class="zbtn" href="/seaops/auth/zhihu/start"><span class="zdot"></span>用知乎账号登录（送 600 tokens）</a>'
         +(d&&d.note?'<span class="zmeta">'+esc(d.note)+'</span>':'');
     }
   }
@@ -4529,6 +4532,41 @@ function renderNudge(){
     render(await r.json());
   }catch(e){}
 })();
+</script>
+
+<script>
+/* Token 额度账本：新号登录即送 600，生成攻略正文一次 50 */
+window.SEAOPS_WALLET = {loggedIn:false, tokens:0, signupBonus:600};
+window.loadWallet = async function(){
+  try{
+    var r = await fetch('/seaops/api/me', {credentials:'same-origin', headers:{'Accept':'application/json'}});
+    if(r.ok) window.SEAOPS_WALLET = await r.json();
+  }catch(e){}
+  if(typeof renderTokenBadge === 'function') renderTokenBadge();
+};
+window.spendTokens = async function(amount, reason){
+  if(!window.SEAOPS_WALLET || !window.SEAOPS_WALLET.loggedIn){
+    if(typeof toast === 'function') toast('登录知乎后才有额度：新号送 600 tokens');
+    return {ok:false, needLogin:true};
+  }
+  try{
+    var r = await fetch('/seaops/api/spend', {
+      method:'POST', credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({amount:amount, reason:reason})
+    });
+    var j = await r.json();
+    if(j.ok){
+      window.SEAOPS_WALLET.tokens = j.tokens;
+      window.SEAOPS_WALLET.spent = j.spent;
+      if(typeof renderTokenBadge === 'function') renderTokenBadge();
+    }else if(j.error === 'insufficient'){
+      if(typeof toast === 'function') toast('额度不够：还剩 ' + j.tokens + '，这次要 ' + j.need);
+    }
+    return j;
+  }catch(e){ return {ok:false, offline:true}; }
+};
+window.addEventListener('load', function(){ setTimeout(function(){ window.loadWallet(); }, 400); });
 </script>
 
 <script>
