@@ -1691,6 +1691,32 @@ function transit(){ return TRANSIT[state.event] || TRANSIT.ces; }
 function shopList(){ return SHOPS.filter(s => s.ev === state.event); }
 function conf(){ return EV_CONF[state.event] || EV_CONF.ces; }
 function dayLabel(i){ return conf().days[i] || ('Day ' + (i+1)); }
+/* 展会真实日期：用于把「已经过去的日期」挡在排线之外 */
+const TODAY0 = (function(){ const d = new Date(); d.setHours(0,0,0,0); return d; })();
+function evYear(){
+  const e = EVENTS[state.event] || EVENTS.ces || {};
+  const mo = e.m || 0, y = TODAY0.getFullYear(), cm = TODAY0.getMonth() + 1;
+  if(!mo) return y;
+  return mo >= cm ? y : y + 1;
+}
+function dayDateOf(i){
+  const m = String(dayLabel(i)).match(/^(\d{1,2})\/(\d{1,2})/);
+  if(!m) return null;
+  const e = EVENTS[state.event] || {};
+  let y = evYear();
+  if((e.m || 12) === 12 && +m[1] === 11) y -= 1;   // 12 月展期从 11 月底开始
+  return new Date(y, +m[1] - 1, +m[2]);
+}
+function isPastDay(i){
+  const d = dayDateOf(i);
+  return !!(d && d.getTime() < TODAY0.getTime());
+}
+function firstFutureIdx(){
+  let i = 0; const n = conf().days.length;
+  while(i < n - 1 && isPastDay(i)) i++;
+  return i;
+}
+function leftDays(){ return Math.max(1, conf().days.length - firstFutureIdx()); }
 
 /* =========================================================
    展会地图
@@ -1800,7 +1826,7 @@ function openEvent(id){
     return;
   }
   if (e.live){
-    state.event = e.id;
+    state.event = e.id; state.dayFloor = 0; state.qpLast = null;
     state.cat = 'all'; state.venue = 'all'; state.status = 'all';
     renderEventUI();
     renderFilters();
@@ -1891,7 +1917,7 @@ function buildRoute(){
   const items = shopList().filter(s => state.picked.has(s.id)).concat(agItems());
   if (!items.length) return null;
 
-  const fixed = items.filter(i=>i.fixed).sort((a,b)=>a.fixed.day-b.fixed.day||toMin(a.fixed.start)-toMin(b.fixed.start));
+  const fixed = items.filter(i=>i.fixed && !isPastDay(i.fixed.day)).sort((a,b)=>a.fixed.day-b.fixed.day||toMin(a.fixed.start)-toMin(b.fixed.start));
   const normal = items.filter(i=>!i.fixed).sort((a,b)=>{
     // 你喜欢的排前面：先品类、再国家，同级再按展馆动线，避免来回跑
     const pa = prefScore(b) - prefScore(a);
@@ -1910,7 +1936,9 @@ function buildRoute(){
   });
   busy.forEach(b=>b.sort((x,y)=>x[0]-y[0]));
 
-  let day=0, cursor=DAY_START, prev=null;
+  let day = Math.min(TOTAL - 1, Math.max(0, state.dayFloor || 0));
+  while(day < TOTAL-1 && isPastDay(day)) day++;
+  let cursor=DAY_START, prev=null;
 
   function nextFree(d,want,dur){
     let s=want, moved=true;
@@ -2024,7 +2052,7 @@ function renderEventUI(){
     `<div class="evgrp"><span class="evgt">海外<br><em>${osKeys.length} 个展会 · ${sumOf(osKeys)} 家展商</em></span>${osKeys.map(btn).join('')}</div>`;
   box.querySelectorAll('[data-ev2]').forEach(b => {
     b.addEventListener('click', () => {
-      state.event = b.dataset.ev2;
+      state.event = b.dataset.ev2; state.dayFloor = 0; state.qpLast = null;
       state.cat = 'all'; state.venue = 'all'; state.status = 'all';
       state.receipt = null; state.hall = 'all';
       renderEventUI(); renderFilters(); renderCards(); renderHallMap(); renderAgenda(); renderAll();
@@ -2400,7 +2428,7 @@ function buildGuideMd(dayIdx){
       const alts = shopList().filter(s => !state.picked.has(s.id) && s.status === 'confirmed').slice(0, 2);
       L.push('这天还没排。三种用法：');
       L.push('');
-      L.push('- 让这天有事做：回路线页点「按 ' + total + ' 天排满」，会按你的品类和国家先挑。');
+      L.push('- 让这天有事做：回路线页点「按 ' + leftDays() + ' 天排满」，会按你的品类和国家先挑。');
       L.push('- 现场补漏：前几天没进去的展台，一早人最少。');
       L.push('- 二刷重点客户：谈得好的那家再去一次，带上样品。');
       if(alts.length) L.push('- 顺手看：' + alts.map(s => s.cn + '（' + s.hall + '）').join('、'));
@@ -2994,14 +3022,37 @@ function quickParse(raw){
   if(h) minutes = (CN[h[1]] || parseInt(h[1], 10)) * 60;
   else if(/半天|上午|下午/.test(raw)) minutes = 180;
   else if(/一天|整天|全天/.test(raw)) minutes = 360;
-  if(!venue && !hall && !minutes) return null;
-  return {venue, hall, minutes};
+  /* 日期：12月7日之后 / 7号以后 / 从 12/7 开始 */
+  let fromM = 0, fromD = 0;
+  const md = raw.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]/) || raw.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+  const dd = raw.match(/(^|[^\d])(\d{1,2})\s*[日号]/);
+  if(md){ fromM = +md[1]; fromD = +md[2]; }
+  else if(dd){ fromM = 0; fromD = +dd[2]; }
+  if(fromD > 31){ fromD = 0; fromM = 0; }
+  const after = /(之后|以后|起|开始|往后)/.test(raw);
+  if(!venue && !hall && !minutes && !fromD) return null;
+  return {venue, hall, minutes, fromM, fromD, after};
 }
 function quickPlanRun(q, off){
   let pool = shopList();
   if(q.venue) pool = pool.filter(s => String(s.venue) === q.venue);
   if(q.hall) pool = pool.filter(s => String(s.hall).indexOf(q.hall) >= 0);
   if(!pool.length) return null;
+  /* 起始天：过去的日期一律不排；用户说了「X 月 X 日之后」就再往后推到那一天 */
+  let floor = firstFutureIdx();
+  let fromD = null;
+  if(q && q.fromD){
+    const mo = q.fromM || (TODAY0.getMonth() + 1);
+    let y = TODAY0.getFullYear();
+    if(mo < TODAY0.getMonth() + 1) y += 1;
+    fromD = new Date(y, mo - 1, q.fromD);
+    for(let i = floor; i < conf().days.length; i++){
+      const d = dayDateOf(i);
+      if(d && d.getTime() >= fromD.getTime()){ floor = i; break; }
+    }
+  }
+  state.dayFloor = floor;
+  const leftN = Math.max(1, conf().days.length - floor);
   const n = q.minutes ? Math.max(1, Math.min(8, Math.round(q.minutes / 35))) : 6;
   const cands = pool.slice().sort((a, b) => prefScore(b) - prefScore(a));
   const sel = [];
@@ -3010,14 +3061,15 @@ function quickPlanRun(q, off){
     if(sel.indexOf(s) < 0) sel.push(s);
   }
   state.picked = new Set(sel.map(s => s.id));
-  me.days = Math.max(1, Math.min(conf().days.length, Math.ceil(n / 6)));
+  me.days = Math.max(1, Math.min(leftN, Math.ceil(n / 6)));
   me.perDay = Math.max(2, Math.min(6, Math.ceil(n / me.days)));
   me.ready = true;
   state.qpLast = q; state.qpOff = (off || 0);
   saveMe(); renderAll(); setFlow('route'); switchView('route');
   const span = q.venue || q.hall;
   const mins = q.minutes ? (q.minutes >= 60 ? (q.minutes / 60) + ' 小时' : q.minutes + ' 分钟') : '';
-  return {sel, n, span, mins};
+  const dayTxt = state.qpLast ? dayLabel(state.qpLast.__floor = floor) : '';
+  return {sel, n, span, mins, floor, fromD, dayTxt};
 }
 function chatSend(text){
   const raw = (text || '').trim();
@@ -3111,9 +3163,12 @@ function chatSend(text){
       if(res){
         chatPush('me', raw);
         const names = res.sel.map(s => '**' + s.cn + '**（' + s.hall + '）').join('、');
+        const startTxt = res.floor > 0
+          ? '<div style="margin-top:4px;font-size:13px;color:var(--mut)">从 <b>' + dayLabel(res.floor) + '</b> 开始排 —— 更早的日期已经过了，不排。</div>'
+          : '';
         chatPush('ai',
           '<div>按你说的排好了：<b>' + res.span + ' 的 ' + res.sel.length + ' 家' +
-          (res.mins ? '，' + res.mins + ' 正好走完' : '') + '</b>。左边就是时间线，全程不用换馆。</div>'
+          (res.mins ? '，' + res.mins + ' 正好走完' : '') + '</b>。左边就是时间线，全程不用换馆。</div>' + startTxt
           + '<div style="margin-top:8px;font-size:13.5px">我替你选了：' + names + '</div>'
           + '<div style="margin-top:8px;font-size:13px;color:var(--mut)">不对味就说「换一批」，或者直接点某家删掉。</div>',
           [{label:'再看一遍路线 →', cmd:'@openroute', solid:true},
@@ -3579,12 +3634,12 @@ function chatReply(text){
   }
 
   if(/高交会|深圳的/.test(raw)){
-    state.event = 'chtf'; state.cat = 'all'; state.venue = 'all'; state.hall = 'all'; state.status = 'all';
+    state.event = 'chtf'; state.dayFloor = 0; state.cat = 'all'; state.venue = 'all'; state.hall = 'all'; state.status = 'all';
     renderEventUI(); renderFilters(); renderCards(); renderHallMap(); renderAgenda(); renderAll(); switchView('radar');
     return {html:`切到 <b>高交会第 29 届</b>（深圳国际会展中心，12 家中国展商）。想看哪块？机器人、激光装备、低空、显示都能挑。`, acts:[{label:'机器人，半天', cmd:'机器人，半天', solid:true}, {label:'激光和装备', cmd:'激光装备，一天'}]};
   }
   if(/^ces|ces 呢|切回 ces/.test(raw)){
-    state.event = 'ces'; state.cat='all'; state.venue='all'; state.hall='all'; state.status='all';
+    state.event = 'ces'; state.dayFloor = 0; state.cat='all'; state.venue='all'; state.hall='all'; state.status='all';
     renderEventUI(); renderFilters(); renderCards(); renderHallMap(); renderAgenda(); renderAll(); switchView('radar');
     return {html:'切回 <b>CES 2027</b>（24 家）。'};
   }
@@ -3738,7 +3793,7 @@ function renderCards(){
    路线渲染
    ========================================================= */
 function fillDays(){
-  const total = conf().days.length;
+  const total = leftDays();
   const all = shopList();
   // 用户说了走几天就只排几天，别硬凑 4 天
   const wantDays = Math.max(1, Math.min(total, me.days || total));
@@ -3777,7 +3832,7 @@ function renderRoute(){
   let h = state.receipt ? `<div class="receipt">${state.receipt}</div>` : '';
   h += conflictHtml(r);
 
-  const emptyDays = r.days.map((d,i)=>({d,i})).filter(x=>!x.d.length).map(x=>x.i);
+  const emptyDays = r.days.map((d,i)=>({d,i})).filter(x=>!x.d.length && !isPastDay(x.i)).map(x=>x.i);
   const rest = shopList().length - state.picked.size;
   if(emptyDays.length && rest > 0){
     const names = emptyDays.length > 3 ? (emptyDays.length + ' 天' + ('（' + emptyDays.slice(0,3).map(i => dayLabel(i)).join('、') + ' 等）')) : emptyDays.map(i => dayLabel(i)).join('、');
@@ -3787,8 +3842,8 @@ function renderRoute(){
       <button class="btn" id="fillBtn">还是排满吧</button>
     </div>`
       : `<div class="fillbar">
-      <b>${names} 还空着。</b>库里还有 ${rest} 家没选 —— 要么手动加，要么按 ${conf().title} 的 ${conf().days.length} 天直接排满（每天约 6 家）。
-      <button class="btn primary" id="fillBtn">按 ${Math.max(1,Math.min(conf().days.length, me.days || conf().days.length))} 天排满</button>
+      <b>${names} 还空着。</b>库里还有 ${rest} 家没选 —— 剩下的 ${leftDays()} 天还能排，要不要一次排满？（每天约 6 家）
+      <button class="btn primary" id="fillBtn">按 ${Math.max(1, Math.min(leftDays(), me.days || leftDays()))} 天排满</button>
     </div>`;
   }
   h += `<div class="routetop">
