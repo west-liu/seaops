@@ -2102,7 +2102,11 @@ function chatResume(){
 function fillStart(){ askMissing(); }
 
 /* ---- 主线：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎 ---- */
-function flowSay(html, acts){ chatPush('ai', html, acts); chatChips(); }
+function flowSay(html, acts){
+  const last = state.chat.msgs[state.chat.msgs.length-1];
+  if(last && last.role === 'ai' && last.html === html) return;   // 同一句话说过了就不再刷
+  chatPush('ai', html, acts); chatChips();
+}
 function setFlow(v){
   state.flow = v; renderSteps();
 }
@@ -2162,28 +2166,33 @@ function flowNext(){
     }
     switchView('route');
     flowSay(head + '<div style="margin-top:10px;color:var(--mut);font-size:13px">路线好了。接着给这几家写约见邮件和展台话术。</div>',
-      [{label:'下一步：对接包 →', cmd:'@next', solid:true}]);
+      [{label:'下一步：对接包 →', cmd:'@topack', solid:true}]);
     return;
   }
   if(f === 'pack'){
-    setFlow('ledger'); switchView('pack');
-    flowSay('<div>第 2 步：<b>对接包</b>。每家一封英文约见邮件 + 一段中文展台开场 + 微信第一条，都是按你的画像写的，复制就能用。</div>',
-      [{label:'下一步：人脉台账 →', cmd:'@next', solid:true}]);
+    setFlow('pack'); switchView('pack');
+    const pk = (typeof routeList === 'function' ? routeList() : []) || [];
+    const n = (state.picked && state.picked.size) || pk.length;
+    flowSay('<div><b>对接包已生成</b>：' + n + ' 家，每家一份「英文约见邮件 + 中文展台开场 + 微信第一条」，右边已经排好，复制就能用。</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">这一步不用再问我，直接看；看完再往下聊台账。</div>',
+      [{label:'看对接包', cmd:'@openpack', solid:true}, {label:'下一步：人脉台账 →', cmd:'@toledger'}]);
     return;
   }
   if(f === 'ledger'){
-    setFlow('guide'); switchView('ledger');
-    flowSay('<div>第 3 步：<b>人脉台账</b>。谁该见、为什么见、你能牵给谁 —— 分数就是按你刚说的「想找 / 能给」算的。</div>',
-      [{label:'下一步：生成攻略 →', cmd:'@next', solid:true}]);
+    setFlow('ledger'); switchView('ledger');
+    flowSay('<div><b>人脉台账已生成</b>：这批人按「谁值得先见」排了序，每条写清他能给你什么、你能给他什么。</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">不是重复对接包 —— 对接包是「见了说什么」，台账是「先见谁、为什么」。</div>',
+      [{label:'看台账', cmd:'@openledger', solid:true}, {label:'下一步：生成攻略 →', cmd:'@toguide'}]);
     return;
   }
   if(f === 'guide'){
-    setFlow('publish'); switchView('guide');
+    setFlow('guide'); switchView('guide');
     flowSay('<div>第 4 步：<b>攻略已生成</b>。左边「复制标题」、右边「复制正文（含标题）」—— 标题要单独粘，正文里那行 # 别带。</div>',
       [{label:'下一步：发到知乎 →', cmd:'@next', solid:true}, {label:'复制标题', cmd:'@copytitle'}]);
     return;
   }
   if(f === 'publish'){
+    setFlow('publish');
     // 走到最后一步不再把人送回画像，避免「六步走完又从头问一遍」
     try{
       const g = document.getElementById('gTitleText');
@@ -2209,6 +2218,12 @@ function chatSend(text){
   if(raw === '@clear'){ state.chat.msgs = []; try{ localStorage.removeItem('seaops_chat'); }catch(e){} state.flow = 'me'; renderSteps(); chatRender(); greetMe(); return; }
   if(raw === '@route'){ chatResume(); return; }
   if(raw === '@next'){ flowNext(); return; }
+  if(raw === '@openpack'){ switchView('pack'); return; }
+  if(raw === '@topack'){ state.flow = 'pack'; renderSteps(); flowNext(); return; }
+  if(raw === '@toledger'){ state.flow = 'ledger'; renderSteps(); flowNext(); return; }
+  if(raw === '@toguide'){ state.flow = 'guide'; renderSteps(); flowNext(); return; }
+  if(raw === '@topublish'){ state.flow = 'publish'; renderSteps(); flowNext(); return; }
+  if(raw === '@openledger'){ switchView('ledger'); return; }
   if(raw === '@radar'){ switchView('radar'); chatPush('ai','展商雷达：按你的地区和类别筛出来了。点「+ 加入路线」就进你四天。',[{label:'看路线 →',cmd:'@next',solid:true}]); chatChips(); return; }
   if(raw === '@flow'){ state.flow = 'me'; flowNext(); return; }
   if(raw === '@copytitle'){
