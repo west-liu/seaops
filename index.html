@@ -2185,8 +2185,9 @@ function flowNext(){
       head = chatReply((me.cat && me.cat.length ? me.cat.join(' ') + ' ' : '') + '排满 ' + n + ' 天，每天 ' + pd + ' 家').html;
     }
     switchView('route');
-    flowSay(head + '<div style="margin-top:10px;color:var(--mut);font-size:13px">路线好了。接着给这几家写约见邮件和展台话术。</div>',
-      [{label:'下一步：对接包 →', cmd:'@topack', solid:true}]);
+    flowSay(head + '<div style="margin-top:10px;color:var(--mut);font-size:13px">路线好了，左边就是行程表。先看路线；看完了再写约见邮件和展台话术。</div>',
+      [{label:'看我的路线 →', cmd:'@openroute', solid:true},
+       {label:'下一步：对接包 →', cmd:'@topack'}]);
     return;
   }
   if(f === 'pack'){
@@ -2267,6 +2268,7 @@ function chatSend(text){
   if(raw === '@clear'){ state.chat.msgs = []; try{ localStorage.removeItem('seaops_chat'); }catch(e){} state.flow = 'me'; renderSteps(); chatRender(); greetMe(); return; }
   if(raw === '@route'){ chatResume(); return; }
   if(raw === '@next'){ flowNext(); return; }
+  if(raw === '@openroute'){ closeChat(); switchView('route'); return; }
   if(raw === '@openpack'){ closeChat(); switchView('pack'); return; }
   if(raw === '@topack'){ state.flow = 'pack'; renderSteps(); flowNext(); return; }
   if(raw === '@toledger'){ state.flow = 'ledger'; renderSteps(); flowNext(); return; }
