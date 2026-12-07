@@ -4424,7 +4424,10 @@ function renderAll(){
     : '勾选后自动排线';
   // 路线页已经看到路线了，就别再摆一个「生成路线」让人以为还没生成
   const abBtn = document.getElementById('abRoute');
-  if(abBtn) abBtn.style.display = (state.view === 'route' && r) ? 'none' : '';
+  if(abBtn){
+    abBtn.style.display = (state.view === 'route' && r) ? 'none' : '';
+    abBtn.textContent = r ? '看路线 →' : '生成路线 →';
+  }
   renderCards();
   renderHallMap();
   if(state.view==='route') renderRoute();
