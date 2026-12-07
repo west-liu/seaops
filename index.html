@@ -1888,9 +1888,7 @@ function chatRender(){
 function chatChips(){
   const box = document.getElementById('cchips');
   if(!box) return;
-  const chips = state.chat.ctx ? ['看路线', '换一批', '生成逛展攻略', '再快一点', '只看已确认的'] : [];
-  box.innerHTML = chips.map(c => `<button data-chip="${c}">${c}</button>`).join('');
-  box.querySelectorAll('[data-chip]').forEach(b => b.addEventListener('click', () => chatSend(b.dataset.chip)));
+  box.innerHTML = '';   // 底部不再放虚线快捷词，避免看起来能点其实没反应
 }
 
 /* ---- 对话里直接问 / 改画像 ---- */
@@ -3128,8 +3126,10 @@ function renderLedger(){
           <div class="mwhy">${meWhy(m)}</div>
           <div class="mact">
             <span class="mtime">→ ${meAction(m)}</span>
+            ${state.picked.has(m.e.id)
+              ? `<button class="btn ghost" data-drop="${m.e.id}">已在路线 · 移除</button>`
+              : `<button class="btn primary" data-add="${m.e.id}">+ 加入我的路线</button>`}
             <button class="btn ghost" data-mp="${i}">看开口话术</button>
-            <button class="btn ghost editMe">改画像</button>
           </div>
           <div class="mergeq" data-mpbox="${i}">${mePitch(m)}</div>
         </div>`).join('');
@@ -3138,6 +3138,12 @@ function renderLedger(){
           document.querySelector(`[data-mpbox="${b.dataset.mp}"]`).classList.toggle('on');
         });
       });
+      body.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click', ()=>{
+        state.picked.add(b.dataset.add); renderAll(); toast('已加入你的路线');
+      }));
+      body.querySelectorAll('[data-drop]').forEach(b=>b.addEventListener('click', ()=>{
+        state.picked.delete(b.dataset.drop); renderAll(); toast('已从路线移除');
+      }));
     }
     document.querySelectorAll('.editMe').forEach(b=>b.addEventListener('click', startWiz));
   }
