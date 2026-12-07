@@ -92,13 +92,13 @@
   .yhead{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;flex-wrap:wrap;}
   .yhead b{font-size:16px;font-weight:700;}
   .yhead span{font-size:13.5px;color:var(--faint);}
-  .yearbar{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;}
+  .yearbar{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 16px;}
   .ycell{border-left:1px solid var(--line);padding-left:7px;min-height:96px;display:flex;flex-direction:column;gap:6px;min-width:0;}
   .ycell .m{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--faint);font-weight:500;}
   .ycell .ev{
-    font-size:12.5px;padding:4px 7px;border-radius:2px;cursor:pointer;
+    font-size:11.5px;padding:3px 6px;border-radius:2px;cursor:pointer;
     background:var(--surface2);border:1px solid var(--line2);color:var(--ink2);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    white-space:normal;word-break:break-word;overflow:hidden;line-height:1.4;
     max-width:100%;box-sizing:border-box;display:block;
     transition:all .15s;line-height:1.5;
   }
@@ -552,7 +552,7 @@
     .filters{position:static;display:flex;flex-wrap:wrap;gap:24px;}
     .fgroup{margin-bottom:0;}
     .evgrid,.cards,.entgrid,.mergegrid,.orglist{grid-template-columns:1fr;}
-    .yearbar{grid-template-columns:repeat(4,1fr);gap:10px;}
+    .yearbar{grid-template-columns:repeat(3,1fr);gap:12px 10px;}
     .ycell{min-height:auto;}
     .ycell .ev{font-size:11.5px;padding:3px 6px;}
     .actionbar{left:0;}
