@@ -3493,7 +3493,7 @@ function renderNudge(){
   const cta = document.getElementById('railCta');
   item.querySelector('.dot')?.remove();
 
-  if(me.ready && (me.city || me.citySkip)){
+  if(me.side && (me.city || me.citySkip) && me.cat && me.cat.length){
     box.innerHTML = '';
     box.style.display = 'none';
     cta.classList.add('hide');
@@ -3517,7 +3517,7 @@ function renderNudge(){
       me.side = SIDE_OPTS[+b.dataset.side]; me.ready = true; saveMe(); renderNudge(); renderAll();
       toast('记下了：' + me.side);
     }));
-  } else {
+  } else if(!me.city && !me.citySkip){
     box.innerHTML = `<div class="nudge">
       <div class="ntxt">
         <b>你选了「${esc2(me.side)}」。从哪座城市出发？</b>
@@ -3533,6 +3533,38 @@ function renderNudge(){
       else { me.city = b.dataset.city; }
       saveMe(); renderNudge(); renderAll();
       toast(me.city ? '记下了：' + meLine() : '好，城市以后再补');
+    }));
+  } else if(!me.cat || !me.cat.length){
+    box.innerHTML = `<div class="nudge">
+      <div class="ntxt">
+        <b>最后一问：这趟最想看哪一块？</b>
+        <span>点一个，路线立刻按这个排。想多选，就去对话里说「机器人 + 储能」。</span>
+      </div>
+      <div class="nsides">
+        ${CAT_OPTS.map((x,i)=>`<button class="nbtn" data-cat="${i}">${x}</button>`).join('')}
+      </div>
+    </div>`;
+    box.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{
+      me.cat = [CAT_OPTS[+b.dataset.cat]];
+      if(!me.days) me.days = 4;
+      me.ready = true; saveMe(); renderNudge(); renderAll();
+      toast('记下了：' + me.cat.join('、'));
+      openChat(); setTimeout(()=>{ setFlow('route'); flowNext(); }, 350);
+    }));
+  } else {
+    box.innerHTML = `<div class="nudge">
+      <div class="ntxt">
+        <b>画像齐了：${esc2(meLine())}</b>
+        <span>下一步就是路线。想改哪一项，去对话里说一句就行。</span>
+      </div>
+      <div class="nsides">
+        <button class="nbtn on" data-go="1">看我的路线 →</button>
+        <button class="nbtn" data-go="2">重新填画像</button>
+      </div>
+    </div>`;
+    box.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{
+      if(b.dataset.go === '2'){ me.side=''; me.city=''; me.citySkip=false; me.cat=[]; me.ready=false; saveMe(); renderNudge(); renderAll(); return; }
+      openChat(); setTimeout(()=>{ setFlow('route'); flowNext(); }, 350);
     }));
   }
 
