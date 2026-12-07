@@ -3688,7 +3688,7 @@ function renderRoute(){
   const emptyDays = r.days.map((d,i)=>({d,i})).filter(x=>!x.d.length).map(x=>x.i);
   const rest = shopList().length - state.picked.size;
   if(emptyDays.length && rest > 0){
-    const names = emptyDays.map(i => dayLabel(i)).join('、');
+    const names = emptyDays.length > 3 ? (emptyDays.length + ' 天' + ('（' + emptyDays.slice(0,3).map(i => dayLabel(i)).join('、') + ' 等）')) : emptyDays.map(i => dayLabel(i)).join('、');
     h += state.qpLast
       ? `<div class="fillbar">
       <b>按你说的排了 ${r.count} 家${state.qpLast.minutes ? '，' + (state.qpLast.minutes/60) + ' 小时够走完' : ''}。</b>库里还有 ${rest} 家没选 —— 想多看几家就直接排满。
@@ -3707,7 +3707,9 @@ function renderRoute(){
     <div class="stat"><div class="n">${r.days.filter(d=>d.length).length}<small>天</small></div><div class="l">实际行程</div></div>
   </div>`;
 
+  const manyEmpty = emptyDays.length > 2;
   r.days.forEach((list,di)=>{
+    if(!list.length && manyEmpty) return;
     if(!list.length){
       h+=`<div class="dayblock empty"><div class="dayhead">
         <span class="dnum">DAY ${di+1}</span>
