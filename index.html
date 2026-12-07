@@ -890,7 +890,7 @@ const EVENTS = [
     venue:'深圳国际会展中心（宝安）', tags:['科技全品类','成果交易','机器人','低空经济'],
     scale:'5,000+ 参展主体', china:'家门口，地方政府补贴最多',
     live:true, official:'chtf.com' },
-  { id:'musz', abbr:'MU Shenzhen', name:'MU Shenzhen（慕尼黑展览 · 深圳）', city:'深圳', country:'中国', m:12, dates:'12/1–12/3 · 进行中',
+  { id:'musz', abbr:'MU Shenzhen', name:'MU Shenzhen（慕尼黑展览 · 深圳）', city:'深圳', country:'中国', m:12, dates:'11/30–12/18 · 三周 · 进行中',
     venue:'深圳国际会展中心（宝安）', tags:['消费电子','智能制造','出海'],
     scale:'展商名录补录中', china:'深圳本地站，与大湾区供应链同一小时生活圈，展期跨两个月，现在就在开',
     live:true, official:'待补' },
@@ -1186,27 +1186,27 @@ const SHOPS = [
    hook:'家电与智能家居生态',
    value:'欧洲本地渠道标准制定者，值得反着看。',
    pitch:'Hi Bosch team — Chinese tech media & community organizer, requesting 20 minutes at your IFA 2027 booth about overseas channels and localization.'},
-  {id:'musz_dji3',ev:'musz',name:'大疆 DJI',cn:'大疆',city:'深圳',country:'中国',venue:'MUSZ',hall:'1号馆（宝安）',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+  {id:'musz_dji3',ev:'muszold',name:'大疆 DJI',cn:'大疆',city:'深圳',country:'中国',venue:'MUSZ',hall:'1号馆（宝安）',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
    hook:'无人机与影像',
    value:'深圳本地展，供应链一小时生活圈。',
    pitch:'Hi DJI team — Chinese tech media & community organizer, requesting 20 minutes at your MU Shenzhen booth about overseas channels and localization.'},
-  {id:'musz_ubtech2',ev:'musz',name:'优必选 UBTECH',cn:'优必选',city:'深圳',country:'中国',venue:'MUSZ',hall:'1号馆（宝安）',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+  {id:'musz_ubtech2',ev:'muszold',name:'优必选 UBTECH',cn:'优必选',city:'深圳',country:'中国',venue:'MUSZ',hall:'1号馆（宝安）',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
    hook:'人形机器人与教育机器人',
    value:'本地政府背书最足的人形机器人公司。',
    pitch:'Hi UBTECH team — Chinese tech media & community organizer, requesting 20 minutes at your MU Shenzhen booth about overseas channels and localization.'},
-  {id:'musz_dobot2',ev:'musz',name:'越疆 Dobot',cn:'越疆',city:'深圳',country:'中国',venue:'MUSZ',hall:'1号馆（宝安）',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+  {id:'musz_dobot2',ev:'muszold',name:'越疆 Dobot',cn:'越疆',city:'深圳',country:'中国',venue:'MUSZ',hall:'1号馆（宝安）',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
    hook:'协作机械臂',
    value:'工业与教育两条线，问得到落地案例。',
    pitch:'Hi Dobot team — Chinese tech media & community organizer, requesting 20 minutes at your MU Shenzhen booth about overseas channels and localization.'},
-  {id:'musz_skyworth3',ev:'musz',name:'创维 Skyworth',cn:'创维',city:'深圳',country:'中国',venue:'MUSZ',hall:'9号馆（宝安）',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+  {id:'musz_skyworth3',ev:'muszold',name:'创维 Skyworth',cn:'创维',city:'深圳',country:'中国',venue:'MUSZ',hall:'9号馆（宝安）',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
    hook:'电视与新能源',
    value:'本地供应链资源最全的家电厂。',
    pitch:'Hi Skyworth team — Chinese tech media & community organizer, requesting 20 minutes at your MU Shenzhen booth about overseas channels and localization.'},
-  {id:'musz_inovance2',ev:'musz',name:'汇川技术 Inovance',cn:'汇川技术',city:'深圳',country:'中国',venue:'MUSZ',hall:'9号馆（宝安）',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+  {id:'musz_inovance2',ev:'muszold',name:'汇川技术 Inovance',cn:'汇川技术',city:'深圳',country:'中国',venue:'MUSZ',hall:'9号馆（宝安）',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
    hook:'伺服、变频与工业自动化',
    value:'想做机器人本体的，绕不开它的伺服。',
    pitch:'Hi Inovance team — Chinese tech media & community organizer, requesting 20 minutes at your MU Shenzhen booth about overseas channels and localization.'},
-  {id:'musz_intellif2',ev:'musz',name:'云天励飞 Intellifusion',cn:'云天励飞',city:'深圳',country:'中国',venue:'MUSZ',hall:'13号馆（宝安）',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+  {id:'musz_intellif2',ev:'muszold',name:'云天励飞 Intellifusion',cn:'云天励飞',city:'深圳',country:'中国',venue:'MUSZ',hall:'13号馆（宝安）',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
    hook:'AI 芯片与视觉方案',
    value:'边缘 AI 芯片落地案例多。',
    pitch:'Hi Intellifusion team — Chinese tech media & community organizer, requesting 20 minutes at your MU Shenzhen booth about overseas channels and localization.'},
@@ -1330,7 +1330,23 @@ const SHOPS = [
    hook:'通用具身智能与灵巧手',
    value:'生态最开放，适合谈联合方案。',
    pitch:'Hi AgiBot team — Chinese tech media & community organizer, requesting 20 minutes at your 世界机器人大会 WRC 2027 booth about overseas channels and localization.'},
-];
+  {id:'dobotsz',ev:'musz',name:'越疆机器人 DOBOT',cn:'越疆',city:'深圳',country:'中国',venue:'MUSZ',hall:'A 大舞台',booth:'工作坊',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'协作机械臂工作坊 + 南山展厅参访（模拟）',value:'深圳本地本体厂，工作坊能上手，比看展台信息量大',pitch:'Hi DOBOT team — 想参加 12/2 的机器人工作坊，并在展厅看协作臂的实际节拍。'},
+  {id:'paxini',ev:'musz',name:'帕西尼感知 PaXini',cn:'帕西尼',city:'深圳',country:'中国',venue:'MUSZ',hall:'A 大舞台',booth:'工作坊',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'触觉传感与灵巧手（模拟）',value:'灵巧手这条线国内最靠前的一批，工作坊有现场演示',pitch:'Hi PaXini team — 想约 12/1 Hack Your Reality 工作坊，看触觉方案的落地精度。'},
+  {id:'huaqiu',ev:'musz',name:'华秋电子 Huaqiu',cn:'华秋',city:'深圳',country:'中国',venue:'MUSZ',hall:'A 大舞台',booth:'专场',cat:'供应链',status:'sim',open:true,fixed:null,
+   hook:'PCB / PCBA 与端侧 AI 硬件（模拟）',value:'硬件创业绕不开的加工与打样入口，还办江门工厂参访',pitch:'Hi Huaqiu team — 想参加 12/3 端侧 AI 专场，顺带问一下小批量打样的交期。'},
+  {id:'formlabs',ev:'musz',name:'Formlabs',cn:'Formlabs',city:'深圳',country:'美国',venue:'MUSZ',hall:'B 小剧场',booth:'工作坊',cat:'3D 打印',status:'sim',open:true,fixed:null,
+   hook:'SLA 打印与快速原型（模拟）',value:'原型阶段的标准工具，工作坊能直接打样',pitch:'Hi Formlabs team — 想参加 12/1 的 AI + 3D 打印工作坊，看树脂件在结构件上的强度。'},
+  {id:'feagine',ev:'musz',name:'擎羽科技 Feagine',cn:'擎羽',city:'深圳',country:'中国',venue:'MUSZ',hall:'D 软着陆',booth:'体验区',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'仿生柔性机械臂（模拟）',value:'柔性臂做轻装配和协作场景，值得上手摸一次',pitch:'Hi Feagine team — 想体验仿生柔性臂，问一下负载与重复定位精度。'},
+  {id:'deepvita',ev:'musz',name:'DeepVita',cn:'DeepVita',city:'深圳',country:'中国',venue:'MUSZ',hall:'A 大舞台',booth:'专场',cat:'长寿科技',status:'sim',open:true,fixed:null,
+   hook:'长寿产业与生物基线检测（模拟）',value:'生物科技周的主场玩家，讲的是产业怎么孵',pitch:'Hi DeepVita team — 想听 12/7 长寿产业格局那场，会后聊 10 分钟。'},
+  {id:'huichang',ev:'musz',name:'会畅科技 Minrray',cn:'会畅',city:'深圳',country:'中国',venue:'MUSZ',hall:'外出参访',booth:'参访',cat:'智能制造',status:'sim',open:true,fixed:null,
+   hook:'智造基地与机器人产线（模拟）',value:'能进产线看真实节拍，比展台看到的可信',pitch:'Hi Minrray team — 想报名 12/7 的智造基地参访，看机器人产线的实际配置。'},
+  {id:'ept',ev:'musz',name:'EPT 锂电池',cn:'EPT',city:'深圳',country:'中国',venue:'MUSZ',hall:'外出参访',booth:'参访',cat:'储能',status:'sim',open:true,fixed:null,
+   hook:'锂电池工厂参访（模拟）',value:'AI 周里的硬核一站，能问清电芯与 pack 的成本结构',pitch:'Hi EPT team — 想参加 12/14 工厂参访，聊一下小批量电芯供货。'}
+];;
 
 SHOPS.forEach(s => { if(!s.ev) s.ev = 'ces'; });
 
@@ -1419,8 +1435,8 @@ const EV_CONF = {
          days:['6/23 周三','6/24 周四','6/25 周五']},
   ifa:  {title:'IFA 2027', sub:'德国 · 柏林', eyebrow:'IFA 2027 · 柏林',
          days:['9/3 周五','9/4 周六','9/5 周日','9/6 周一','9/7 周二']},
-  musz: {title:'MU Shenzhen', sub:'深圳 · 宝安', eyebrow:'MU Shenzhen · 深圳',
-         days:['12/1 周二','12/2 周三','12/3 周四']},
+  musz: {title:'MU Shenzhen', sub:'深圳 · 宝安 · 三周', eyebrow:'MU Shenzhen · 深圳',
+         days:['11/30 周一','12/1 周二','12/2 周三','12/3 周四','12/4 周五','12/5 周六','12/6 周日','12/7 周一','12/8 周二','12/9 周三','12/10 周四','12/11 周五','12/12 周六','12/13 周日','12/14 周一','12/15 周二','12/16 周三','12/17 周四','12/18 周五']},
   elexcon:{title:'ELEXCON 2027', sub:'深圳 · 宝安', eyebrow:'ELEXCON · 深圳',
          days:['9/1 周三','9/2 周四','9/3 周五']},
   sciif:{title:'华南工博会 SCIIF 2027', sub:'深圳 · 宝安', eyebrow:'华南工博会 · 深圳',
@@ -1445,13 +1461,31 @@ const AGENDA = {
     {day:0, t:'10:00', end:'11:00', k:'keynote', title:'开幕式与主论坛：中国制造出海新通道', where:'深圳国际会展中心 · 主论坛区'},
     {day:0, t:'14:00', end:'15:00', k:'demo',    title:'人形机器人专场演示', where:'1号馆 · 演示区'},
     {day:1, t:'10:30', end:'11:30', k:'panel',   title:'东南亚渠道对接会（越南 / 印尼 / 泰国）', where:'9号馆 · 对接区'}
+  ],
+  musz: [
+    {day:1, t:'14:00', end:'15:00', k:'panel', title:'Building Hardware at Shenzhen Speed', where:'B 小剧场'},
+    {day:1, t:'14:00', end:'17:00', k:'demo',  title:'帕西尼 Hack Your Reality 工作坊与路演', where:'A 大舞台'},
+    {day:1, t:'16:00', end:'17:30', k:'demo',  title:'Formlabs · AI + 3D 打印工作坊', where:'B 小剧场'},
+    {day:2, t:'14:00', end:'16:00', k:'demo',  title:'越疆 DOBOT 机器人工作坊', where:'A 大舞台'},
+    {day:2, t:'14:00', end:'17:00', k:'panel', title:'电子 / PCBA 开发咨询（Paul Kos 开放办公）', where:'D 软着陆'},
+    {day:3, t:'13:30', end:'17:00', k:'demo',  title:'端侧 AI · 华秋电子', where:'A 大舞台'},
+    {day:3, t:'10:00', end:'12:00', k:'closed', title:'越疆机器人展厅参访（南山）', where:'南山 · 越疆展厅'},
+    {day:7, t:'10:00', end:'12:00', k:'panel', title:'中国长寿产业：格局在哪，怎么孵出来 · DeepVita', where:'A 大舞台'},
+    {day:7, t:'14:00', end:'16:30', k:'demo',  title:'未来人实验室 · 量化自我工作坊', where:'C 动手现场'},
+    {day:7, t:'14:00', end:'15:00', k:'closed', title:'会畅科技 · 智造基地与机器人产线参访', where:'会畅科技基地'},
+    {day:14, t:'11:00', end:'12:30', k:'panel', title:'Stop Spraying, Start Selling · 销售叙事工作坊', where:'A 大舞台'},
+    {day:14, t:'14:00', end:'16:30', k:'demo',  title:'TapNow AI 短片创作 Workshop', where:'A 大舞台'},
+    {day:14, t:'14:00', end:'16:00', k:'closed', title:'EPT 锂电池工厂参访', where:'深圳 · EPT 工厂'},
+    {day:15, t:'10:10', end:'10:45', k:'panel', title:'AgentWe 学术交流', where:'A 大舞台'},
+    {day:15, t:'11:10', end:'11:40', k:'panel', title:'TTC：以 Agent 为核心的协作范式', where:'B 小剧场'},
+    {day:15, t:'14:00', end:'15:00', k:'demo',  title:'Aico Link · 手机 AI 智能体工作坊', where:'A 大舞台'}
   ]
 };
 const AG_K = {keynote:3, closed:2, panel:1, demo:1, press:0};
 const AG_LABEL = {keynote:'KEYNOTE', closed:'闭门', panel:'论坛', demo:'演示', press:'媒体'};
 
 const VENUE_ORDER = {'LVCC':0,'Venetian':1,'CHTF':0,'MWCB':0,'HKCEC':0,'CANTON':0,'COMPUTEX':0,'SNIEC':0,'IFA':0,'MUSZ':0,'SZIEC':0,'BEC':0,'GITEX':0};
-const HALL_ORDER = {'Central Hall':0,'South Hall 1':1,'West Hall':2,'North Hall':3,'Eureka Park':4,'1号馆':0,'9号馆':1,'13号馆':2,'Hall 2':0,'Hall 3':1,'Hall 4':2,'Hall 6':3,'Hall 8':4,'Hall 1':0,'Hall 5':1,'Hall 3E':2,'A 区':0,'B 区':1,'C 区':2,'TaiNEX 1':0,'TaiNEX 2':1,'TaiNEX 1 · 4F':2,'N1':0,'N2':1,'N3':2,'W2':3,'W3':4,'Hall 1.2':0,'Hall 2.2':1,'Hall 3.2':2,'Hub27':3,'1号馆（宝安）':0,'9号馆（宝安）':1,'13号馆（宝安）':2,'5号馆':0,'6号馆':1,'7号馆':2,'8号馆':3,'11号馆':4,'A馆':0,'B馆':1,'1号馆（DWTC）':0,'2号馆（DWTC）':1,'3号馆（DWTC）':2};
+const HALL_ORDER = {'A 大舞台':0,'B 小剧场':1,'C 动手现场':2,'D 软着陆':3,'外出参访':4,'Central Hall':0,'South Hall 1':1,'West Hall':2,'North Hall':3,'Eureka Park':4,'1号馆':0,'9号馆':1,'13号馆':2,'Hall 2':0,'Hall 3':1,'Hall 4':2,'Hall 6':3,'Hall 8':4,'Hall 1':0,'Hall 5':1,'Hall 3E':2,'A 区':0,'B 区':1,'C 区':2,'TaiNEX 1':0,'TaiNEX 2':1,'TaiNEX 1 · 4F':2,'N1':0,'N2':1,'N3':2,'W2':3,'W3':4,'Hall 1.2':0,'Hall 2.2':1,'Hall 3.2':2,'Hub27':3,'1号馆（宝安）':0,'9号馆（宝安）':1,'13号馆（宝安）':2,'5号馆':0,'6号馆':1,'7号馆':2,'8号馆':3,'11号馆':4,'A馆':0,'B馆':1,'1号馆（DWTC）':0,'2号馆（DWTC）':1,'3号馆（DWTC）':2};
 const VENUE_LABEL = {'LVCC':'LVCC 拉斯维加斯会展中心','Venetian':'Venetian Expo','CHTF':'深圳国际会展中心（宝安）','MWCB':'Fira Gran Via 巴塞罗那','HKCEC':'香港会议展览中心','CANTON':'广交会展馆（琶洲）','COMPUTEX':'台北南港展览馆','SNIEC':'上海新国际博览中心','IFA':'Messe Berlin 柏林','MUSZ':'深圳国际会展中心（宝安）','SZIEC':'深圳国际会展中心（宝安）','BEC':'北京亦创国际会展中心','GITEX':'Dubai World Trade Centre'};
 const VENUE_SHORT = {'LVCC':'LVCC','Venetian':'Venetian Expo','CHTF':'深圳国际会展中心','MUSZ':'深圳国际会展中心',
   'MWCB':'Fira Gran Via','HKCEC':'香港会展中心','CANTON':'琶洲广交会展馆','COMPUTEX':'南港展览馆',
