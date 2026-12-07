@@ -3603,7 +3603,7 @@ function chatReply(text){
   }
 
   if(/清空|都不要了|重新来/.test(raw)){
-    state.picked.clear(); state.agenda.clear(); state.receipt = null; renderAgenda(); renderAll();
+    state.picked.clear(); state.agenda.clear(); state.receipt = null; state.dayFloor = 0; state.qpLast = null; renderAgenda(); renderAll();
     return {html:'清空了。重新说一句就行。', acts:[{label:'我想逛机器人，半天', cmd:'我想逛机器人，半天能走完', solid:true}]};
   }
 
