@@ -2218,12 +2218,12 @@ function chatSend(text){
   if(raw === '@clear'){ state.chat.msgs = []; try{ localStorage.removeItem('seaops_chat'); }catch(e){} state.flow = 'me'; renderSteps(); chatRender(); greetMe(); return; }
   if(raw === '@route'){ chatResume(); return; }
   if(raw === '@next'){ flowNext(); return; }
-  if(raw === '@openpack'){ switchView('pack'); return; }
+  if(raw === '@openpack'){ closeChat(); switchView('pack'); return; }
   if(raw === '@topack'){ state.flow = 'pack'; renderSteps(); flowNext(); return; }
   if(raw === '@toledger'){ state.flow = 'ledger'; renderSteps(); flowNext(); return; }
   if(raw === '@toguide'){ state.flow = 'guide'; renderSteps(); flowNext(); return; }
   if(raw === '@topublish'){ state.flow = 'publish'; renderSteps(); flowNext(); return; }
-  if(raw === '@openledger'){ switchView('ledger'); return; }
+  if(raw === '@openledger'){ closeChat(); switchView('ledger'); return; }
   if(raw === '@radar'){ switchView('radar'); chatPush('ai','展商雷达：按你的地区和类别筛出来了。点「+ 加入路线」就进你四天。',[{label:'看路线 →',cmd:'@next',solid:true}]); chatChips(); return; }
   if(raw === '@flow'){ state.flow = 'me'; flowNext(); return; }
   if(raw === '@copytitle'){
