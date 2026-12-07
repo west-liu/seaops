@@ -1287,13 +1287,23 @@ function prOf(it){
 }
 
 function asArr2(v){ return Array.isArray(v) ? v : (v ? [v] : []); }
-// 画像偏好打分：品类 2 分、国家 1 分，用来决定谁先排、谁进前两天
+// 展商自带的地区标签：从 value / hook / pitch 里认（北美 / 欧洲 / 中东 / 东南亚）
+function shopRegions(s){
+  const t = String(s.value || '') + String(s.hook || '') + String(s.pitch || '');
+  const out = ['北美','欧洲','中东','东南亚'].filter(r => t.indexOf(r) >= 0);
+  const byCtry = {'美国':'北美','德国':'欧洲'}[String(s.country || '')];
+  if(byCtry && out.indexOf(byCtry) < 0) out.push(byCtry);
+  return out;
+}
+// 画像偏好打分：品类 2 分、地区 1.5 分、国家 1 分，用来决定谁先排、谁进前两天
 function prefScore(s){
   let v = 0;
-  const cats = asArr2(me.cat), ctry = asArr2(me.country);
+  const cats = asArr2(me.cat), ctry = asArr2(me.country), rgn = asArr2(me.region);
   const scat = String(s.cat || '');
   if(cats.length && cats.some(c => scat.indexOf(c) >= 0 || String(c).indexOf(scat) >= 0)) v += 2;
   if(cats.some(c => /机器|具身/.test(c)) && /机器|具身/.test(scat)) v += 2;
+  const srg = shopRegions(s);
+  if(rgn.length && rgn.some(r => srg.indexOf(r) >= 0)) v += 1.5;
   if(ctry.length && ctry.indexOf(String(s.country || '中国')) >= 0) v += 1;
   return v;
 }
@@ -1689,6 +1699,8 @@ function buildGuideMd(dayIdx){
     : (me.ready ? '（' + me.role + '视角）' : ''));
   const focus = state.focus || '';
   const cats = asArr2(me.cat), ctrys = asArr2(me.country);
+  const rgns = asArr2(me.region);
+  const rgTxt = rgns.join('、');
   const catTxt = cats.join('、');
   const areaTxt = catTxt || focus || '全品类';
   const seed = state.genSeed || 0;
@@ -1752,6 +1764,7 @@ function buildGuideMd(dayIdx){
   L.push('');
 
   // ---------- 为什么这么排（引用画像，两句结论） ----------
+  const rgHit = rgns.length ? items.filter(s => shopRegions(s).some(r => rgns.indexOf(r) >= 0)).length : 0;
   L.push('## 为什么这么排');
   L.push('');
   if(ctrys.length || catTxt){
@@ -1767,6 +1780,9 @@ function buildGuideMd(dayIdx){
     ]));
   }
   L.push('');
+  if(rgns.length){
+    L.push('- 市场方向：你要的是 **' + rgTxt + '**。这 ' + items.length + ' 家里有 **' + rgHit + ' 家**的资料明确写了' + rgTxt + '渠道 / 市占 / 合规，这批排在前面，谈的时候直接问当地上架和售后。');
+  }
   L.push('- 集中度最高的馆：**' + topHall + '**，' + hallCount[topHall] + ' 家；同一天尽量只在这个馆里移动。');
   L.push('- 每家展台按 30 分钟算，谈得投机就超时，所以每天结尾留 1 小时机动。');
   L.push('- 展商与展位取自公开名录，标「预计」/「模拟」的不作为事实引用。');
@@ -1861,7 +1877,7 @@ function buildGuideMd(dayIdx){
   L.push('');
   L.push('## 想按自己的喜好排一份？');
   L.push('');
-  L.push('这篇是按「' + [me.city, sideWord || (me.role || '逛展')].filter(Boolean).join(' · ') + (catTxt ? ' · ' + catTxt : '') + '」排的。换个身份、换个品类、或者加一句「只看韩国公司」，路线会跟着重排。');
+  L.push('这篇是按「' + [me.city, sideWord || (me.role || '逛展')].filter(Boolean).join(' · ') + (catTxt ? ' · ' + catTxt : '') + (rgTxt ? ' · 主看 ' + rgTxt + '市场' : '') + '」排的。换个身份、换个品类、或者加一句「只看韩国公司」，路线会跟着重排。');
   L.push('');
   L.push('- 工具地址：https://waymate.vip/seaops/');
   L.push('- 怎么用：三句话建画像 → 选展商 → 自动排路线 → 一键生成这种攻略，两分钟。');
@@ -2997,11 +3013,12 @@ function renderCards(){
     if(s.status==='sim') tags.push('<span class="tag sim">模拟</span>');
     if(s.open) tags.push('<span class="tag open">开放接待</span>');
     if(s.fixed) tags.push('<span class="tag key">Keynote</span>');
+    shopRegions(s).forEach(r => tags.push('<span class="tag">' + r + '</span>'));
     return `<article class="card ${picked?'picked':''}" data-id="${s.id}">
       <div class="crow">
         <div class="ctop">
           <div class="cname2"><span>${s.cn}</span>${tags.join('')}</div>
-          <span class="cloc">${s.city} · 中国 · ${VENUE_LABEL[s.venue].split(' ')[0]} ${s.hall}</span>
+          <span class="cloc">${s.city} · ${s.country || '中国'} · ${VENUE_LABEL[s.venue].split(' ')[0]} ${s.hall}</span>
         </div>
         <span class="booth ${s.booth.includes('待')?'tbd':''}">${s.booth}</span>
       </div>
