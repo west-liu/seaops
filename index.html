@@ -1844,7 +1844,6 @@ function renderGuide(){
       <button class="btn" id="gCopyTitle">复制标题</button>
       <button class="btn" id="gCopy">复制正文${cur==='all'?'（合辑）':'（本篇）'}</button>
       <button class="btn ghost" id="gDl">下载 .md</button>
-      <button class="btn ghost" id="gAll">复制全 ${total} 篇</button>
       <button class="btn ghost" id="gRegen">重新生成</button>
     </div>
     <div class="gbody">${mdToHtml(md)}</div>
@@ -1880,12 +1879,6 @@ function renderGuide(){
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(gTitle).then(() => toast('标题已复制，粘到知乎顶部标题栏'));
     } else fallbackCopy(gTitle);
-  });
-  document.getElementById('gAll').addEventListener('click', () => {
-    const all = buildGuideAll();
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(all).then(() => { toast(total + ' 篇已一起复制'); mark(); }, () => fallbackCopy(all));
-    } else fallbackCopy(all);
   });
   document.getElementById('gDl').addEventListener('click', () => {
     const blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
@@ -3676,6 +3669,12 @@ function renderNudge(){
     }
   }
   try{
+    var qs=new URLSearchParams(location.search), zh=qs.get('zh');
+    if(zh){
+      try{ history.replaceState(null,'',location.pathname); }catch(e){}
+      var msg={ok:'知乎登录成功',fail:'知乎登录没走通：回调地址可能没在开放平台白名单里',error:'知乎授权被取消',expired:'授权过期了，再点一次登录'}[zh]||'';
+      if(msg && typeof toast==='function') toast(msg);
+    }
     var r=await fetch('/seaops/api/zhihu/me',{credentials:'same-origin',headers:{'Accept':'application/json'}});
     if(!r.ok) throw 0;
     render(await r.json());
