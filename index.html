@@ -3654,7 +3654,12 @@ function renderRoute(){
   const rest = shopList().length - state.picked.size;
   if(emptyDays.length && rest > 0){
     const names = emptyDays.map(i => dayLabel(i)).join('、');
-    h += `<div class="fillbar">
+    h += state.qpLast
+      ? `<div class="fillbar">
+      <b>按你说的排了 ${r.count} 家${state.qpLast.minutes ? '，' + (state.qpLast.minutes/60) + ' 小时够走完' : ''}。</b>库里还有 ${rest} 家没选 —— 想多看几家就直接排满。
+      <button class="btn" id="fillBtn">还是排满吧</button>
+    </div>`
+      : `<div class="fillbar">
       <b>${names} 还空着。</b>库里还有 ${rest} 家没选 —— 要么手动加，要么按 ${conf().title} 的 ${conf().days.length} 天直接排满（每天约 6 家）。
       <button class="btn primary" id="fillBtn">按 ${Math.max(1,Math.min(conf().days.length, me.days || conf().days.length))} 天排满</button>
     </div>`;
