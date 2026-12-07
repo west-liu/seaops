@@ -1993,7 +1993,10 @@ function pickCommitFrom(kind, sel){
     me.cat = sel.filter(x => CAT_OPTS.indexOf(x) >= 0);
     me.ready = true; saveMe();
     chatPush('me', sel.length ? sel.join('、') : '都看');
-    pickAsk('need'); return;
+    const g = profileMissing();
+    if(g === '你想拿到什么'){ pickAsk('need'); return; }
+    if(g === '你能给什么'){ pickAsk('offer'); return; }
+    setFlow('route'); flowNext(); return;
   }
   if(kind === 'need'){
     me.need = sel.slice(); me.ready = true; saveMe();
@@ -2056,10 +2059,7 @@ function askMissing(){
 /* 「继续」永远从下一个没做完的步骤开始，不会跳到最后一步 */
 function chatResume(){
   if(profileMissing()){ askMissing(); return; }
-  setFlow('route'); switchView('route');
-  chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b>。路线在这儿（左边「2 路线」）。</div>',
-    [{label:'下一步：对接包 →', cmd:'@next', solid:true}, {label:'重看攻略 →', cmd:'@guide'}]);
-  chatChips();
+  setFlow('route'); flowNext();
 }
 function fillStart(){ askMissing(); }
 
@@ -2093,7 +2093,19 @@ function flowNext(){
   const f = localStorage.getItem('seaops_flow') || state.flow || 'me';
   if(f === 'me'){ fillStart(); return; }
   if(f === 'route'){
-    const n = conf().days.length;
+    // 排路线前必须先问偏好：看哪一类、走几天、每天几家
+    if(!((me.region && me.region.length) || (me.cat && me.cat.length))){ setFlow('me'); pickAsk('dim'); return; }
+    if(!me.days){
+      chatPush('ai', '<div>排之前先定两件事：<b>这趟你想看哪一类，走几天？</b></div>'
+        + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">先说类别（机器人 / 储能 / 消费电子…），再说节奏。你也可以直接打一句「看机器人，走两天」。</div>',
+        [
+          {label:'4 天全走 · 每天 6 家', cmd:'@days:4', solid:true},
+          {label:'只走 2 天 · 每天 4 家', cmd:'@days:2'},
+          {label:'只挑重点 · 每天 3 家', cmd:'@days:3'}
+        ]);
+      chatChips(); return;
+    }
+    const n = me.days || conf().days.length;
     const r0 = buildRoute();
     const empty = r0.days.filter(d => !d.length).length;
     setFlow('pack');
@@ -2101,7 +2113,8 @@ function flowNext(){
     if(empty === 0 && r0.count >= 3){
       head = '<div>路线已经在：<b>' + r0.count + ' 家 · ' + n + ' 天 · 走路 ' + (r0.totalWalk / 60).toFixed(1) + ' 小时</b>。不用重排。</div>';
     } else {
-      head = chatReply('排满 ' + n + ' 天').html;
+      const pd = me.perDay || (me.days === 2 ? 4 : (me.days === 3 ? 3 : 6));
+      head = chatReply((me.cat && me.cat.length ? me.cat.join(' ') + ' ' : '') + '排满 ' + n + ' 天，每天 ' + pd + ' 家').html;
     }
     switchView('route');
     flowSay(head + '<div style="margin-top:10px;color:var(--mut);font-size:13px">第 1 步完成：路线。第 2 步是给这几家写约见邮件和展台话术。</div>',
@@ -2144,6 +2157,8 @@ function chatSend(text){
   const raw = (text || '').trim();
   if(!raw) return;
   if(raw === '@wiz'){ startWiz(); return; }
+  const dm = raw.match(/@days:(\d)/);
+  if(dm){ me.days = +dm[1]; me.perDay = ({4:6,2:4,3:3})[me.days] || 6; me.ready = true; saveMe(); chatPush('me', '走 ' + me.days + ' 天'); setFlow('route'); flowNext(); return; }
   if(raw === '@resume'){ chatResume(); return; }
   if(raw === '@route'){ setFlow('route'); switchView('route'); chatPush('ai','路线在这儿（左边「2 路线」）。',[{label:'下一步：对接包 →',cmd:'@next',solid:true}]); chatChips(); return; }
   if(raw === '@next'){ flowNext(); return; }
@@ -2238,7 +2253,8 @@ function chatSend(text){
     const missing = !me.side || !me.city
       || !((me.region && me.region.length) || (me.cat && me.cat.length))
       || !(me.need && me.need.length) || !(me.offer && me.offer.length);
-    if(missing){
+    const inRoute = (localStorage.getItem('seaops_flow') || state.flow) === 'route';
+    if(missing || (inRoute && !me.days)){
       let changed = false;
       if(/卖家|参展方|买家|采购|找渠道/.test(raw)){
         const isSeller = /卖家|参展方/.test(raw);
@@ -2253,6 +2269,11 @@ function chatSend(text){
       OFFER_OPTS.forEach(o => { if(raw.indexOf(o) >= 0 && (me.offer||[]).indexOf(o) < 0){ me.offer = (me.offer||[]).concat(o); changed = true; } });
       const tm = raw.match(/半天|一天|两天|三天|四天|1\s*天|2\s*天|3\s*天|4\s*天/);
       if(tm){ me.focus = tm[0]; changed = true; }
+      const dm2 = raw.match(/([一二三四两])\s*天/);
+      if(dm2){
+        const nd = {'一':1,'二':2,'两':2,'三':3,'四':4}[dm2[1]];
+        if(nd){ me.days = nd; changed = true; }
+      }
       if(changed){
         pick = null;
         me.ready = true; saveMe(); renderAll();
@@ -2264,6 +2285,10 @@ function chatSend(text){
         if(me.cat && me.cat.length) parts.push(me.cat.join('+'));
         if(me.focus) parts.push(me.focus);
         if(parts.length > 1) chatPush('ai', '<div>记下了：<b>' + esc2(parts.join(' · ')) + '</b></div>');
+        if(!profileMissing()){
+          const fcur = localStorage.getItem('seaops_flow') || state.flow || 'me';
+          if(me.days || fcur !== 'me'){ setFlow('route'); flowNext(); return; }
+        }
         askMissing();
         return;
       }
