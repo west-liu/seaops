@@ -1679,6 +1679,7 @@ function buildGuideMd(dayIdx){
   const total = daysArr.length;
   const single = (dayIdx !== null && dayIdx !== undefined);
   const usedDays = daysArr.filter(d => d.length).length;
+  const perDayAvg = Math.max(1, Math.round(items.length / Math.max(1, usedDays)));
   const sd = me.ready ? sideOf(me.role) : '';
   const sideWord = sd === '买卖两头' ? '买卖两头' : (sd || '');
   const whoSelf = me.ready ? (me.role ? me.city + '的' + me.role.replace(/\s*\/\s*/g, '·') : me.city + (sd || '出海从业者')) : '中国出海从业者';
@@ -1727,7 +1728,7 @@ function buildGuideMd(dayIdx){
     ? (curList.length
         ? whoSelf + '，' + dayLabel(dayIdx) + '这天走 ' + curList.length + ' 站，首站 ' + (curList[0].item.ag ? curList[0].item.agTitle : curList[0].item.cn) + '（' + fmt(curList[0].start) + ' 开场），' + fmt(curList[curList.length - 1].end) + ' 收工，全程按展馆动线不折返。'
         : whoSelf + '，' + dayLabel(dayIdx) + '这天还没排；建议留给现场补漏和重点客户二刷。')
-    : whoSelf + '，' + areaTxt + '优先，' + usedDays + ' 天走 ' + nAll + ' 家，首站 ' + (first ? first.cn + '（' + first.hall + '）' : '—') + '，每天约 6 家、留 1 小时机动。';
+    : whoSelf + '，' + areaTxt + '优先，' + usedDays + ' 天走 ' + nAll + ' 家，首站 ' + (first ? first.cn + '（' + first.hall + '）' : '—') + '，每天约 ' + perDayAvg + ' 家、留 1 小时机动。';
   L.push('**一句话结论：**' + oneLine);
   L.push('');
   L.push('这份路线不是我手写的：' + whoSelf + '，在 **SeaOps 观海算子**里选了几家展商，工具按展馆动线自动排成 ' + usedDays + ' 天，顺手生成了这篇攻略。自己排一份：https://waymate.vip/seaops/');
@@ -1840,7 +1841,7 @@ function buildGuideMd(dayIdx){
   const faq = [
     ['Q：' + ev.title + ' 逛完要几天？',
      'A：' + (single ? '按这天排的 ' + curList.length + ' 站算，一天足够；想覆盖全部 ' + nAll + ' 家需要 ' + usedDays + ' 天。'
-                    : '按这条路线 ' + usedDays + ' 天；每天 6 家、每家 30 分钟，加路上时间刚好一天。')],
+                    : '按这条路线 ' + usedDays + ' 天；每天约 ' + perDayAvg + ' 家、每家 30 分钟，加路上时间刚好一天。')],
     ['Q：' + areaTxt + '集中在哪个馆？',
      'A：主要在 ' + topHall + '，' + hallCount[topHall] + ' 家；其次是 ' + (Object.keys(hallCount).sort((a, b) => hallCount[b] - hallCount[a])[1] || 'South Hall 1') + '。同一天只在一个馆里移动最省时间。'],
     ['Q：一天最多能约几家？',
