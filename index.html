@@ -1743,7 +1743,7 @@ function buildGuideMd(dayIdx){
       L.push('- **时间怎么留**：每家 30 分钟，同馆走 10 分钟、换馆 25 分钟。');
     }
   } else {
-    L.push('- **几天够**：' + usedDays + ' 天，' + ev.title + ' 一共 ' + total + ' 天。');
+    L.push('- **几天够**：' + usedDays + ' 天。' + ev.title + ' 展期 ' + total + ' 天，你这份只排 ' + usedDays + ' 天，剩下的留给补漏和二刷。');
     L.push('- **先去谁**：' + (first ? first.cn + '（' + first.hall + (String(first.booth).indexOf('待') >= 0 ? '' : ' · 展位 ' + first.booth) + '）—— ' + first.hook : '—'));
     L.push('- **最省时间的走法**：同馆 10 分钟、换馆 25 分钟、LVCC 与 Venetian 之间 45 分钟，一天别跨两个 venue。');
     L.push('- **展商从哪来**：' + Object.keys(ctryCount).map(k => k + ' ' + ctryCount[k] + ' 家').join('、') + '。');
@@ -1798,7 +1798,10 @@ function buildGuideMd(dayIdx){
     L.push('');
   };
   if(single) renderDay(dayIdx);
-  else { for(let d = 0; d < total; d++) renderDay(d); }
+  else {
+    const sel = daysArr.map((_, i) => i).filter(i => (daysArr[i] || []).length);
+    (sel.length ? sel : [0]).forEach(renderDay);
+  }
 
   // ---------- 值得停（问题式小标题，正文第一句给答案） ----------
   const dayItems = single ? curList.filter(it => !it.item.ag).map(it => it.item) : items;
@@ -1910,8 +1913,12 @@ function renderGuide(){
     return;
   }
 
-  const total = r ? r.days.length : 3;
-  const cur = (state.guideDay === undefined || state.guideDay === null) ? 'all' : state.guideDay;
+  // 只按「真的排了行程」的天数出文章：2 天就走完，就不该有 DAY3/DAY4 和 4 篇合辑
+  const usedIdx = r ? r.days.map((d, i) => i).filter(i => (r.days[i] || []).length) : [0];
+  const dayIdxList = usedIdx.length ? usedIdx : [0];
+  const total = dayIdxList.length;
+  let cur = (state.guideDay === undefined || state.guideDay === null) ? 'all' : state.guideDay;
+  if(cur !== 'all' && dayIdxList.indexOf(cur) < 0) cur = 'all';
   const md = cur === 'all' ? buildGuideMd(null) : buildGuideMd(cur);
   const gTitle = (md.match(/^#\s+(.+)$/m) || [, ''])[1];
   const mdBody = md.replace(/^#\s+.+\n?/, '');
@@ -1920,7 +1927,7 @@ function renderGuide(){
 
   const tabs = `<div class="evtabs" style="margin-bottom:20px">
     <button class="evtab ${cur==='all'?'on':''}" data-gd="all">合辑<em>${total} 篇</em></button>
-    ${conf().days.map((d,i) => `<button class="evtab ${cur===i?'on':''}" data-gd="${i}">DAY ${i+1}<em>${d}</em></button>`).join('')}
+    ${dayIdxList.map(i => `<button class="evtab ${cur===i?'on':''}" data-gd="${i}">DAY ${i+1}<em>${conf().days[i]}</em></button>`).join('')}
   </div>`;
 
   box.innerHTML = `<div class="guide">
@@ -3028,7 +3035,9 @@ function renderCards(){
 function fillDays(){
   const total = conf().days.length;
   const all = shopList();
-  const per = 6;
+  // 用户说了走几天就只排几天，别硬凑 4 天
+  const wantDays = Math.max(1, Math.min(total, me.days || total));
+  const per = wantDays <= 2 ? 4 : (wantDays === 3 ? 3 : 6);
   // 先按你的喜好挑：品类命中 > 国家命中 > 已确认 > 有 keynote
   const pool = all.slice().sort((a,b) => {
     const pa = (prefScore(b)*10) + (b.status === 'confirmed' ? 5 : 0) + (b.fixed ? 3 : 0);
@@ -3036,7 +3045,7 @@ function fillDays(){
     if(pa !== pb) return pa - pb;
     return (VENUE_ORDER[a.venue]||0) - (VENUE_ORDER[b.venue]||0) || (HALL_ORDER[a.hall]||0) - (HALL_ORDER[b.hall]||0);
   });
-  const cap = Math.min(pool.length, total * per);
+  const cap = Math.min(pool.length, wantDays * per);
   const chosen = pool.slice(0, cap);
   state.picked = new Set(chosen.map(s => s.id));
   state.perDay = per;
@@ -3045,9 +3054,9 @@ function fillDays(){
   if(hitCat.length) why.push(hitCat.join(' / '));
   if(hitCtry.length) why.push(hitCtry.join(' / ') + '公司');
   const n = chosen.length;
-  state.receipt = `按 <b>${total} 天</b>排满：每天约 ${per} 家，共 ${n} 家${why.length ? '，先排你要的' + why.join('、') : ''}。喜好的放前两天，路上少折返。`;
+  state.receipt = `按 <b>${wantDays} 天</b>排满：每天约 ${per} 家，共 ${n} 家${why.length ? '，先排你要的' + why.join('、') : ''}。喜好的放前两天，路上少折返。`;
   renderAll(); renderRoute();
-  toast(`已按 ${total} 天排满，${n} 家`);
+  toast(`已按 ${wantDays} 天排满，${n} 家`);
 }
 
 function renderRoute(){
@@ -3068,7 +3077,7 @@ function renderRoute(){
     const names = emptyDays.map(i => dayLabel(i)).join('、');
     h += `<div class="fillbar">
       <b>${names} 还空着。</b>库里还有 ${rest} 家没选 —— 要么手动加，要么按 ${conf().title} 的 ${conf().days.length} 天直接排满（每天约 6 家）。
-      <button class="btn primary" id="fillBtn">按 ${conf().days.length} 天排满</button>
+      <button class="btn primary" id="fillBtn">按 ${Math.max(1,Math.min(conf().days.length, me.days || conf().days.length))} 天排满</button>
     </div>`;
   }
   h += `<div class="routetop">
