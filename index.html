@@ -1270,6 +1270,10 @@ function prOf(it){
 }
 
 function buildRoute(){
+  // 清空后就是空的：没有选展商、也没手动加会议，就别再拿默认议程凑一份路线
+  const pickedN = (state.picked && state.picked.size) || 0;
+  const agendaN = (state.agenda && state.agenda.size) || 0;
+  if(!pickedN && !agendaN) return null;
   const items = shopList().filter(s => state.picked.has(s.id)).concat(agItems());
   if (!items.length) return null;
 
@@ -1556,6 +1560,12 @@ function renderAgenda(){
   if(!box) return;
   const list = AGENDA[state.event] || [];
   if(!list.length){ box.innerHTML = ''; return; }
+  const pickedN = (state.picked && state.picked.size) || 0;
+  const agendaN = (state.agenda && state.agenda.size) || 0;
+  if(!pickedN && !agendaN){
+    box.innerHTML = `<div class="agenda"><div class="aghead"><b>会议日程</b><span>先加几家展商，这里才会按时间把它们插进路线</span></div></div>`;
+    return;
+  }
   const rows = list.map(a => {
     const on = state.agenda.has(agKey(a));
     return `<div class="agrow">
@@ -3503,6 +3513,7 @@ function renderAll(){
   if(state.view==='pack') renderPack();
   if(state.view==='guide') renderGuide();
   if(state.view==='ledger' && typeof renderLedger === 'function'){ try{ renderLedger(); }catch(e){} }
+  if(typeof renderAgenda === 'function'){ try{ renderAgenda(); }catch(e){} }
   document.getElementById('actionbar').classList.toggle('show', state.view!=='map' && n>0);
   updateFab();
 }
@@ -3538,7 +3549,11 @@ document.getElementById('cinput').addEventListener('keydown', e=>{ if(e.key==='E
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeChat(); });
 document.getElementById('aiInput').addEventListener('keydown',e=>{ if(e.key==='Enter') aiPlan(e.target.value); });
 document.getElementById('abRoute').addEventListener('click',()=>switchView('route'));
-document.getElementById('abClear').addEventListener('click',()=>{ state.picked.clear(); renderAll(); toast('已清空'); });
+document.getElementById('abClear').addEventListener('click',()=>{
+  state.picked.clear();
+  try{ state.agenda && state.agenda.clear(); }catch(e){}
+  renderAgenda(); renderAll(); toast('已清空');
+});
 document.getElementById('mClose').addEventListener('click',()=>document.getElementById('mask').classList.remove('on'));
 document.getElementById('mOk').addEventListener('click',()=>document.getElementById('mask').classList.remove('on'));
 document.getElementById('mask').addEventListener('click',e=>{ if(e.target.id==='mask') e.currentTarget.classList.remove('on'); });
