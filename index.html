@@ -890,7 +890,7 @@ const EVENTS = [
     venue:'深圳国际会展中心（宝安）', tags:['科技全品类','成果交易','机器人','低空经济'],
     scale:'5,000+ 参展主体', china:'家门口，地方政府补贴最多',
     live:true, official:'chtf.com' },
-  { id:'musz', abbr:'MU Shenzhen', name:'MU Shenzhen（慕尼黑展览 · 深圳）', city:'深圳', country:'中国', m:12, dates:'11 月 – 12 月 · 进行中',
+  { id:'musz', abbr:'MU Shenzhen', name:'MU Shenzhen（慕尼黑展览 · 深圳）', city:'深圳', country:'中国', m:12, dates:'12/1–12/3 · 进行中',
     venue:'深圳国际会展中心（宝安）', tags:['消费电子','智能制造','出海'],
     scale:'展商名录补录中', china:'深圳本地站，与大湾区供应链同一小时生活圈，展期跨两个月，现在就在开',
     live:true, official:'待补' },
@@ -1420,7 +1420,7 @@ const EV_CONF = {
   ifa:  {title:'IFA 2027', sub:'德国 · 柏林', eyebrow:'IFA 2027 · 柏林',
          days:['9/3 周五','9/4 周六','9/5 周日','9/6 周一','9/7 周二']},
   musz: {title:'MU Shenzhen', sub:'深圳 · 宝安', eyebrow:'MU Shenzhen · 深圳',
-         days:['12/1 周二','12/2 周三']},
+         days:['12/1 周二','12/2 周三','12/3 周四']},
   elexcon:{title:'ELEXCON 2027', sub:'深圳 · 宝安', eyebrow:'ELEXCON · 深圳',
          days:['9/1 周三','9/2 周四','9/3 周五']},
   sciif:{title:'华南工博会 SCIIF 2027', sub:'深圳 · 宝安', eyebrow:'华南工博会 · 深圳',
@@ -2846,6 +2846,53 @@ function openZhihu(){
     try{ location.href = url; }catch(e2){}
   }
 }
+const VENUE_WORDS = [
+  ['lvcc','LVCC'], ['威尼斯','Venetian'], ['venetian','Venetian'],
+  ['central','Central Hall'], ['中央馆','Central Hall'],
+  ['北馆','North Hall'], ['north hall','North Hall'],
+  ['南馆','South Hall 1'], ['south hall','South Hall 1'],
+  ['西馆','West Hall'], ['west hall','West Hall'],
+  ['eureka','Eureka Park'], ['尤里卡','Eureka Park']
+];
+function quickParse(raw){
+  const t = String(raw).toLowerCase();
+  let venue = null, hall = null;
+  for(const [k, v] of VENUE_WORDS){
+    if(t.indexOf(k) >= 0){ (v === 'LVCC' || v === 'Venetian') ? venue = v : hall = v; break; }
+  }
+  const hm = raw.match(/([1-9]|1[0-3])\s*号馆/);
+  if(hm) hall = hm[1] + '号馆';
+  const CN = {'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8};
+  let minutes = 0;
+  const h = raw.match(/([一二两三四五六七八1-8])\s*(个)?\s*(小时|钟头|h\b)/i);
+  if(h) minutes = (CN[h[1]] || parseInt(h[1], 10)) * 60;
+  else if(/半天|上午|下午/.test(raw)) minutes = 180;
+  else if(/一天|整天|全天/.test(raw)) minutes = 360;
+  if(!venue && !hall && !minutes) return null;
+  return {venue, hall, minutes};
+}
+function quickPlanRun(q, off){
+  let pool = shopList();
+  if(q.venue) pool = pool.filter(s => String(s.venue) === q.venue);
+  if(q.hall) pool = pool.filter(s => String(s.hall).indexOf(q.hall) >= 0);
+  if(!pool.length) return null;
+  const n = q.minutes ? Math.max(1, Math.min(8, Math.round(q.minutes / 35))) : 6;
+  const cands = pool.slice().sort((a, b) => prefScore(b) - prefScore(a));
+  const sel = [];
+  for(let i = 0; i < cands.length && sel.length < n; i++){
+    const s = cands[(i + (off || 0)) % cands.length];
+    if(sel.indexOf(s) < 0) sel.push(s);
+  }
+  state.picked = new Set(sel.map(s => s.id));
+  me.days = Math.max(1, Math.min(conf().days.length, Math.ceil(n / 6)));
+  me.perDay = Math.max(2, Math.min(6, Math.ceil(n / me.days)));
+  me.ready = true;
+  state.qpLast = q; state.qpOff = (off || 0);
+  saveMe(); renderAll(); setFlow('route'); switchView('route');
+  const span = q.venue || q.hall;
+  const mins = q.minutes ? (q.minutes >= 60 ? (q.minutes / 60) + ' 小时' : q.minutes + ' 分钟') : '';
+  return {sel, n, span, mins};
+}
 function chatSend(text){
   const raw = (text || '').trim();
   if(!raw) return;
@@ -2929,6 +2976,37 @@ function chatSend(text){
     REGION_OPTS.forEach(o => { if(raw.indexOf(o) >= 0){ me.region = (me.region||[]); if(me.region.indexOf(o) < 0) me.region.push(o); } });
     saveMe(); renderAll();
     if(!((me.region && me.region.length) || (me.cat && me.cat.length))){ pickAsk('dim'); return; }
+  }
+  // 一句话直接排：给了场馆或时长就不该再让用户手动勾展商
+  if(!/^@/.test(raw) && !profileMissing()){
+    const q = quickParse(raw);
+    if(q){
+      const res = quickPlanRun(q, 0);
+      if(res){
+        chatPush('me', raw);
+        const names = res.sel.map(s => '**' + s.cn + '**（' + s.hall + '）').join('、');
+        chatPush('ai',
+          '<div>按你说的排好了：<b>' + res.span + ' 的 ' + res.sel.length + ' 家' +
+          (res.mins ? '，' + res.mins + ' 正好走完' : '') + '</b>。左边就是时间线，全程不用换馆。</div>'
+          + '<div style="margin-top:8px;font-size:13.5px">我替你选了：' + names + '</div>'
+          + '<div style="margin-top:8px;font-size:13px;color:var(--mut)">不对味就说「换一批」，或者直接点某家删掉。</div>',
+          [{label:'再看一遍路线 →', cmd:'@openroute', solid:true},
+           {label:'换一批', cmd:'@shuffle'},
+           {label:'写攻略', cmd:'@toguide'}]);
+        chatChips();
+        return;
+      }
+    }
+  }
+  if(raw === '@shuffle'){
+    const q = state.qpLast;
+    if(!q){ chatPush('ai', '先说一句想怎么逛，比如「只看 LVCC 的，两小时」。'); chatChips(); return; }
+    const res = quickPlanRun(q, (state.qpOff || 0) + 3);
+    if(!res){ chatPush('ai', '这个范围里没有别的展商了。'); chatChips(); return; }
+    const names = res.sel.map(s => '**' + s.cn + '**').join('、');
+    chatPush('ai', '<div>换了一批：' + names + '。还是 ' + res.span + '，时间一样。</div>',
+      [{label:'看路线 →', cmd:'@openroute', solid:true}, {label:'再换', cmd:'@shuffle'}]);
+    chatChips(); return;
   }
   // 画像阶段：一律走三步向导，不让本地规则或题库插嘴
   if(!/^@/.test(raw) && (state.flow === 'me' || profileMissing())){
@@ -3564,7 +3642,7 @@ function renderRoute(){
   const r=buildRoute();
   const body=document.getElementById('routeBody');
   if(!r){
-    body.innerHTML=`<div class="empty"><div class="big">◎</div><h3>还没有选定目标</h3><p>回到展商雷达，勾几家你想见的，这里会自动排出一条按展馆动线的路线。</p><button class="btn primary" id="goRadar">去选展商</button></div>`;
+    body.innerHTML=`<div class="empty"><div class="big">◎</div><h3>还没有选定目标</h3><p>跟我说一句就行：比如「只看 LVCC 的，两小时」，我自动挑好展商、排好动线。想自己挑也可以去展商雷达。</p><button class="btn primary" id="goRadar">去选展商</button></div>`;
     document.getElementById('goRadar').addEventListener('click',()=>switchView('radar'));
     return;
   }
