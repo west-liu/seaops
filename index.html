@@ -1495,7 +1495,7 @@ function aiPlan(text){
   state.picked = new Set(chosen.map(s => s.id));
   state.focus = focusOf(raw, p);
   state.perDay = p.days ? Math.ceil(chosen.length / p.days) : 0;
-  state.receipt = `你说：<b>${raw}</b> ｜ 我理解成：${p.concepts.length ? p.concepts.map(c => c.k[0]).join(' + ') : '不限品类'} · ${p.timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`;
+  state.receipt = `你说：<b>${raw}</b> ｜ 我理解成：${p.concepts.length ? p.concepts.map(c => c.k[0]).join(' + ') : ((me.cat&&me.cat.length)?me.cat.join(' + '):'不限品类')} · ${p.timeNote} · 共 ${chosen.length} 家 <button class="btn" id="aiRedo">换一种说法</button>`;
   renderAll(); switchView('route');
   const redo = document.getElementById('aiRedo');
   if(redo) redo.addEventListener('click', () => { switchView('radar'); document.getElementById('aiInput').focus(); });
@@ -2807,7 +2807,7 @@ function chatReply(text){
   renderAll(); switchView('route');
   const list = chosen.map(s => `<li><b>${s.cn}</b> · ${s.hall} · 展位 ${s.booth}　<span style="color:var(--faint)">${s.hook}</span></li>`).join('');
   return {
-    html:`我理解成：<b>${p.concepts.length ? p.concepts.map(c=>c.k[0]).join(' + ') : '不限品类'}${p.venue ? ' · ' + p.venue : ''}${p.hall ? ' · ' + p.hall : ''} · ${p.timeNote}</b>，路线已经排好：<ul>${list}</ul>`,
+    html:`我理解成：<b>${p.concepts.length ? p.concepts.map(c=>c.k[0]).join(' + ') : ((me.cat&&me.cat.length)?me.cat.join(' + '):'不限品类')}${p.venue ? ' · ' + p.venue : ''}${p.hall ? ' · ' + p.hall : ''} · ${p.timeNote}</b>，路线已经排好：<ul>${list}</ul>`,
     acts:[{label:'看路线', cmd:'看路线', solid:true}, {label:'换一批', cmd:'换一批'}, {label:'生成攻略', cmd:'生成逛展攻略'}]
   };
 }
