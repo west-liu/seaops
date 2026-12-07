@@ -2569,11 +2569,13 @@ function wizStep(raw){
   const cm = raw.match(/深圳|广州|上海|北京|杭州|苏州|香港|台北|东莞|佛山/);
   if(cm){ me.city = cm[0]; changed = true; }
   // 认不出来的身份词，就照用户原话记成自定义身份，不再反复追问
-  if(!me.side && raw && raw.length <= 20 && !/[，。？！,.?!]/.test(raw)
+  const canRestate = (!me.side || state.flow === 'me');
+  if(canRestate && raw && raw.length <= 20 && !/[，。？！,.?!]/.test(raw)
      && !/深圳|广州|上海|北京|杭州|苏州|香港|台北|东莞|佛山/.test(raw)
      && !Object.keys(CAT_ALIAS_W).some(k => raw.indexOf(k) >= 0)
      && !REGION_OPTS.some(o => raw.indexOf(o) >= 0)
      && !/(天|号|日|月)/.test(raw)){
+    if(me.side !== raw){ me.city = me.citySkip ? me.city : ''; me.citySkip = false; me.region = []; me.cat = []; me.days = 0; }
     me.side = raw;
     me.ready = true; changed = true;
   }
