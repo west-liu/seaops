@@ -2165,6 +2165,17 @@ function flowNext(){
     const n = me.days || conf().days.length;
     const r0 = buildRoute();
     const empty = r0.days.filter(d => !d.length).length;
+    // 用户是从人脉台账/展商雷达里问的，就别把他弹回路线，就地更新
+    const v0 = state.chatView;
+    if(v0 && v0 !== 'route' && v0 !== 'map' && v0 !== 'guide'){
+      me.ready = true; saveMe(); renderAll(); setFlow(v0); renderSteps(); switchView(v0);
+      const nm = ({ledger:'人脉台账', radar:'展商雷达', pack:'对接包'})[v0] || '当前页';
+      flowSay('<div>记下了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
+        + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">你还在' + nm + '，这一块已经按新画像重排了，不用回路线看。</div>',
+        [{label:'看' + nm, solid:true, cmd:v0==='radar'?'@radar':'@openledger'},
+         {label:'下一步：对接包 →', cmd:'@topack'}]);
+      return;
+    }
     setFlow('route');
     let head;
     if(empty === 0 && r0.count >= 3){
@@ -2257,6 +2268,33 @@ function chatSend(text){
     chatPush('ai', '攻略在这儿（左边「5 攻略」），标题和正文分开复制，粘进知乎写作页就能发。',
       [{label:'复制标题', cmd:'@copytitle'}, {label:'复制正文', cmd:'@copybody'}]);
     chatChips(); return;
+  }
+  // 在「人脉台账 / 展商雷达」里说话：就地处理，绝不把人弹回路线
+  if(!/^@/.test(raw) && (state.chatView === 'ledger' || state.chatView === 'radar')
+     && me.side && (me.city || me.citySkip)
+     && ((me.region && me.region.length) || (me.cat && me.cat.length))){
+    chatPush('me', raw);
+    const OFF2 = ['产能','工业设计','技术','供应链','品牌联名','企业案例','电商代运营','本地售后'];
+    const NED2 = ['北美渠道','欧洲渠道','中东渠道','国内渠道','小单快反','合规认证','内容曝光','资本','政策补贴','内容素材','团队','场地','签证物流'];
+    me.offer = me.offer || []; me.need = me.need || [];
+    OFF2.forEach(o => { if(raw.indexOf(o) >= 0 && me.offer.indexOf(o) < 0) me.offer.push(o); });
+    NED2.forEach(o => { if(raw.indexOf(o) >= 0 && me.need.indexOf(o) < 0) me.need.push(o); });
+    me.ready = true; saveMe(); renderAll();
+    setFlow(state.chatView); renderSteps();
+    if(typeof renderLedger === 'function'){ try{ renderLedger(); }catch(e){} }
+    const nm = state.chatView === 'ledger' ? '人脉台账' : '展商雷达';
+    chatPush('ai', '<div>记下了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">你还在' + nm + '，这块已经按新的供需重排了。想看路线再说一声。</div>',
+      [{label:'看' + nm, cmd: state.chatView === 'ledger' ? '@openledger' : '@radar', solid:true},
+       {label:'看路线 →', cmd:'@next'}]);
+    chatChips(); return;
+  }
+  // 任何页面插话：说到的「我能提供 / 我想找」先记进画像，别丢
+  if(!/^@/.test(raw) && raw.length <= 60){
+    me.offer = me.offer || []; me.need = me.need || [];
+    ['产能','工业设计','技术','供应链','品牌联名','企业案例','电商代运营','本地售后']
+      .forEach(o => { if(raw.indexOf(o) >= 0 && me.offer.indexOf(o) < 0) me.offer.push(o); });
+    if(me.offer.length){ saveMe(); renderAll(); }
   }
   // 路线阶段但偏好没填：不替用户默认「不限品类」，先把类别问出来
   if(state.flow === 'route' && !/^@/.test(raw) && !((me.region && me.region.length) || (me.cat && me.cat.length))){
@@ -2494,13 +2532,13 @@ function normSide(raw){
   if(/投资|VC|基金|资本|投行|天使/.test(raw)) return '投资人';
   if(/学生|研究|学术|老师|教授|在读/.test(raw)) return '学生 / 研究者';
   if(/经销|代理|渠道商|贸易商|分销/.test(raw)) return '经销 / 渠道商';
-  if(/设计师|工业设计|产品经理|产品负责人/.test(raw)) return '设计师 / 产品';
+  if(/设计师|产品经理|产品负责人/.test(raw)) return '设计师 / 产品';
   return null;
 }
 const CAT_ALIAS_W = {'机器人':'机器人','具身':'机器人','人形':'机器人','家电':'智能家居','家居':'智能家居','储能':'储能','光伏':'储能','眼镜':'消费电子','AR':'消费电子','VR':'消费电子','低空':'低空经济','无人机':'低空经济','出行':'智能出行','汽车':'智能出行','消费电子':'消费电子'};
 function wizStep(raw){
   let changed = false;
-  const s = normSide(raw);
+  const s = (me.side && state.flow !== 'me') ? null : normSide(raw);
   if(s){ if(me.side !== s){ me.city=''; me.region=[]; me.cat=[]; me.days=0; } me.side = s; changed = true; }
   const cm = raw.match(/深圳|广州|上海|北京|杭州|苏州|香港|台北|东莞|佛山/);
   if(cm){ me.city = cm[0]; changed = true; }
@@ -2753,6 +2791,7 @@ function greetMe(){
 }
 
 function openChat(){
+  try{ state.chatView = state.view || 'map'; }catch(e){}
   document.getElementById('chat').classList.add('on');
   if(!state.chat.msgs.length){
     state.flow = deriveFlow();
