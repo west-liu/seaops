@@ -319,6 +319,10 @@
   .evtab{appearance:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:500;padding:10px 16px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:3px;min-height:44px;}
   .evtab.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;}
   .evtab em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12px;opacity:.6;margin-left:6px;}
+.evgrp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.evgt{font-size:11.5px;font-weight:700;letter-spacing:1.2px;color:var(--ink2);min-width:132px;line-height:1.5;font-family:'JetBrains Mono',monospace;}
+.evgt em{font-style:normal;font-weight:400;font-size:10.5px;color:var(--mut);letter-spacing:0;}
+.evgrp .evtab{padding:8px 12px;font-size:14px;min-height:38px;}
   .receipt{background:var(--accent-soft);border:1px solid #EBC9B8;border-left:3px solid var(--accent);padding:16px 20px;margin-bottom:26px;font-size:14.5px;color:#7A3A22;line-height:1.8;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
   .receipt b{color:var(--ink);}
   .receipt .btn{margin-left:auto;background:none;border-color:#E0B49E;color:#7A3A22;}
@@ -697,7 +701,7 @@
       </div>
       <div class="aichips" id="aiChips"></div>
 
-      <div class="evtabs" id="evTabs"></div>
+      <div class="evtabs" id="evTabs" style="display:block"></div>
 
       <div class="hallwrap">
         <div class="hh">
@@ -881,6 +885,22 @@ const EVENTS = [
     venue:'深圳国际会展中心（宝安）', tags:['消费电子','智能制造','出海'],
     scale:'展商名录补录中', china:'深圳本地站，与大湾区供应链同一小时生活圈，展期跨两个月，现在就在开',
     live:true, official:'待补' },
+  { id:'elexcon', abbr:'ELEXCON', name:'ELEXCON 深圳国际电子展', city:'深圳', country:'中国', m:9, dates:'9/1–9/3',
+    venue:'深圳国际会展中心（宝安）', tags:['元器件','嵌入式','电源','AI 硬件'],
+    scale:'1,000+ 展商 · 6 万观众', china:'华南电子供应链主场，硬件工程师最集中',
+    live:false, official:'elexcon.com' },
+  { id:'sciif', abbr:'华南工博会', name:'华南国际工业博览会 SCIIF', city:'深圳', country:'中国', m:6, dates:'6/9–6/11',
+    venue:'深圳国际会展中心（宝安）', tags:['工业自动化','机器人','机器视觉','智能装备'],
+    scale:'800+ 展商 · 8 万观众', china:'想给深圳工厂供货，来这里一次见完采购',
+    live:false, official:'sciif.com' },
+  { id:'awe', abbr:'AWE', name:'AWE 2027 中国家电及消费电子博览会', city:'上海', country:'中国', m:3, dates:'3/11–3/14',
+    venue:'上海新国际博览中心 SNIEC', tags:['家电','消费电子','智能家居'],
+    scale:'1,200+ 展商 · 35 万观众', china:'国内家电渠道年度订货场，一二线品牌全到',
+    live:false, official:'awe.com.cn' },
+  { id:'wrc', abbr:'世界机器人大会', name:'世界机器人大会 WRC 2027', city:'北京', country:'中国', m:8, dates:'8/20–8/24',
+    venue:'北京亦创国际会展中心', tags:['机器人','具身智能','人形机器人','核心零部件'],
+    scale:'200+ 展商 · 30 万观众', china:'国内人形机器人最集中，政策和资本都在看',
+    live:false, official:'worldrobotconference.com' },
   { id:'gitex', abbr:'GITEX', name:'GITEX Global 2027', city:'迪拜', country:'阿联酋', m:12, dates:'待公布',
     venue:'Dubai World Trade Centre / Expo City', tags:['科技','AI','政务','金融科技'],
     scale:'中东最大科技展', china:'中东市场入口，预算足、竞争少',
@@ -1205,6 +1225,102 @@ const SHOPS = [
    hook:'高端电动车',
    value:'海湾市场高端电车增长最快品牌之一。',
    pitch:'Hi Zeekr team — Chinese tech media & community organizer, requesting 20 minutes at your GITEX Global 2027 booth about overseas channels and localization.'},
+  {id:'elexcon_bydsemi',ev:'elexcon',name:'比亚迪半导体 BYD Semi',cn:'比亚迪半导体',city:'深圳',country:'中国',venue:'SZIEC',hall:'9号馆',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'车规 IGBT、SiC 与 MCU',
+   value:'车规芯片国产替代最完整的一条线，问得到真交期。',
+   pitch:'Hi BYD Semiconductor team — Chinese tech media & community organizer, requesting 20 minutes at your ELEXCON 2027 深圳国际电子展 booth about overseas channels and localization.'},
+  {id:'elexcon_goodix',ev:'elexcon',name:'汇顶科技 Goodix',cn:'汇顶科技',city:'深圳',country:'中国',venue:'SZIEC',hall:'9号馆',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'指纹、触控与音频芯片',
+   value:'手机与穿戴的隐形冠军，适合聊方案导入。',
+   pitch:'Hi Goodix team — Chinese tech media & community organizer, requesting 20 minutes at your ELEXCON 2027 深圳国际电子展 booth about overseas channels and localization.'},
+  {id:'elexcon_gigadevice',ev:'elexcon',name:'兆易创新 GigaDevice',cn:'兆易创新',city:'北京',country:'中国',venue:'SZIEC',hall:'9号馆',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'NOR Flash 与 MCU',
+   value:'工程师最熟的国产存储，样品政策问得清。',
+   pitch:'Hi GigaDevice team — Chinese tech media & community organizer, requesting 20 minutes at your ELEXCON 2027 深圳国际电子展 booth about overseas channels and localization.'},
+  {id:'elexcon_sunlord',ev:'elexcon',name:'顺络电子 Sunlord',cn:'顺络电子',city:'深圳',country:'中国',venue:'SZIEC',hall:'11号馆',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'电感、滤波器与被动件',
+   value:'被动件交期风向标，涨价跌价先从这里看出来。',
+   pitch:'Hi Sunlord team — Chinese tech media & community organizer, requesting 20 minutes at your ELEXCON 2027 深圳国际电子展 booth about overseas channels and localization.'},
+  {id:'elexcon_sunwoda',ev:'elexcon',name:'欣旺达 Sunwoda',cn:'欣旺达',city:'深圳',country:'中国',venue:'SZIEC',hall:'11号馆',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'消费电池与储能电芯',
+   value:'电池成本谈判的第一站。',
+   pitch:'Hi Sunwoda team — Chinese tech media & community organizer, requesting 20 minutes at your ELEXCON 2027 深圳国际电子展 booth about overseas channels and localization.'},
+  {id:'elexcon_scc',ev:'elexcon',name:'深南电路 SCC',cn:'深南电路',city:'深圳',country:'中国',venue:'SZIEC',hall:'11号馆',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'高多层 PCB 与封装基板',
+   value:'AI 硬件板卡产能，问得到排产周期。',
+   pitch:'Hi SCC team — Chinese tech media & community organizer, requesting 20 minutes at your ELEXCON 2027 深圳国际电子展 booth about overseas channels and localization.'},
+  {id:'sciif_inovance3',ev:'sciif',name:'汇川技术 Inovance',cn:'汇川技术',city:'深圳',country:'中国',venue:'SZIEC',hall:'7号馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'伺服、变频与运动控制',
+   value:'机器人本体厂的伺服都在这儿拿，价格最真实。',
+   pitch:'Hi Inovance team — Chinese tech media & community organizer, requesting 20 minutes at your 华南国际工业博览会 SCIIF 2027 booth about overseas channels and localization.'},
+  {id:'sciif_estun',ev:'sciif',name:'埃斯顿 Estun',cn:'埃斯顿',city:'南京',country:'中国',venue:'SZIEC',hall:'7号馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'工业机器人与控制器',
+   value:'国产六轴出货第一梯队。',
+   pitch:'Hi Estun team — Chinese tech media & community organizer, requesting 20 minutes at your 华南国际工业博览会 SCIIF 2027 booth about overseas channels and localization.'},
+  {id:'sciif_hansrobot2',ev:'sciif',name:'大族激光 Han\u2019s Laser',cn:'大族激光',city:'深圳',country:'中国',venue:'SZIEC',hall:'7号馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'激光加工与自动化产线',
+   value:'深圳本地大厂，产线改造直接对接。',
+   pitch:'Hi Han\u2019s Laser team — Chinese tech media & community organizer, requesting 20 minutes at your 华南国际工业博览会 SCIIF 2027 booth about overseas channels and localization.'},
+  {id:'sciif_ubtech3',ev:'sciif',name:'优必选 UBTECH',cn:'优必选',city:'深圳',country:'中国',venue:'SZIEC',hall:'8号馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'人形机器人与物流机器人',
+   value:'本地龙头，政府项目多。',
+   pitch:'Hi UBTECH team — Chinese tech media & community organizer, requesting 20 minutes at your 华南国际工业博览会 SCIIF 2027 booth about overseas channels and localization.'},
+  {id:'sciif_dobot3',ev:'sciif',name:'越疆 Dobot',cn:'越疆',city:'深圳',country:'中国',venue:'SZIEC',hall:'8号馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'协作机械臂',
+   value:'中小企业自动化入门首选。',
+   pitch:'Hi Dobot team — Chinese tech media & community organizer, requesting 20 minutes at your 华南国际工业博览会 SCIIF 2027 booth about overseas channels and localization.'},
+  {id:'sciif_keyence',ev:'sciif',name:'基恩士 Keyence',cn:'基恩士',city:'大阪',country:'日本',venue:'SZIEC',hall:'8号馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'传感器与视觉检测',
+   value:'贵但准，先看它再定国产替代方案。',
+   pitch:'Hi Keyence team — Chinese tech media & community organizer, requesting 20 minutes at your 华南国际工业博览会 SCIIF 2027 booth about overseas channels and localization.'},
+  {id:'awe_midea3',ev:'awe',name:'美的 Midea',cn:'美的',city:'佛山',country:'中国',venue:'SNIEC',hall:'W2',booth:'待公布',cat:'智能家居',status:'sim',open:true,fixed:null,
+   hook:'全屋家电与楼宇方案',
+   value:'国内渠道订货主场，政策最全。',
+   pitch:'Hi Midea team — Chinese tech media & community organizer, requesting 20 minutes at your AWE 2027 中国家电及消费电子博览会 booth about overseas channels and localization.'},
+  {id:'awe_haier3',ev:'awe',name:'海尔 Haier',cn:'海尔',city:'青岛',country:'中国',venue:'SNIEC',hall:'W2',booth:'待公布',cat:'智能家居',status:'sim',open:true,fixed:null,
+   hook:'白电与三翼鸟场景',
+   value:'场景化零售样板，值得拍照抄。',
+   pitch:'Hi Haier team — Chinese tech media & community organizer, requesting 20 minutes at your AWE 2027 中国家电及消费电子博览会 booth about overseas channels and localization.'},
+  {id:'awe_gree2',ev:'awe',name:'格力 Gree',cn:'格力',city:'珠海',country:'中国',venue:'SNIEC',hall:'W2',booth:'待公布',cat:'智能家居',status:'sim',open:true,fixed:null,
+   hook:'空调、冷链与生活电器',
+   value:'区域代理政策现场就能谈。',
+   pitch:'Hi Gree team — Chinese tech media & community organizer, requesting 20 minutes at your AWE 2027 中国家电及消费电子博览会 booth about overseas channels and localization.'},
+  {id:'awe_hisense3',ev:'awe',name:'海信 Hisense',cn:'海信',city:'青岛',country:'中国',venue:'SNIEC',hall:'W3',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'电视、激光显示与厨电',
+   value:'显示与家电双线，渠道分层清楚。',
+   pitch:'Hi Hisense team — Chinese tech media & community organizer, requesting 20 minutes at your AWE 2027 中国家电及消费电子博览会 booth about overseas channels and localization.'},
+  {id:'awe_tcl3',ev:'awe',name:'TCL',cn:'TCL',city:'惠州',country:'中国',venue:'SNIEC',hall:'W3',booth:'待公布',cat:'消费电子',status:'sim',open:true,fixed:null,
+   hook:'电视、空调与光伏',
+   value:'全品类出货，适合谈组合采购。',
+   pitch:'Hi TCL team — Chinese tech media & community organizer, requesting 20 minutes at your AWE 2027 中国家电及消费电子博览会 booth about overseas channels and localization.'},
+  {id:'awe_dreame3',ev:'awe',name:'追觅 Dreame',cn:'追觅',city:'苏州',country:'中国',venue:'SNIEC',hall:'W1',booth:'待公布',cat:'智能家居',status:'sim',open:true,fixed:null,
+   hook:'清洁电器与个护',
+   value:'新品类扩张最快的品牌。',
+   pitch:'Hi Dreame team — Chinese tech media & community organizer, requesting 20 minutes at your AWE 2027 中国家电及消费电子博览会 booth about overseas channels and localization.'},
+  {id:'wrc_ubtech4',ev:'wrc',name:'优必选 UBTECH',cn:'优必选',city:'深圳',country:'中国',venue:'BEC',hall:'A馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'Walker 系列人形机器人',
+   value:'国内人形第一梯队，量产进度问得到。',
+   pitch:'Hi UBTECH team — Chinese tech media & community organizer, requesting 20 minutes at your 世界机器人大会 WRC 2027 booth about overseas channels and localization.'},
+  {id:'wrc_unitree3',ev:'wrc',name:'宇树 Unitree',cn:'宇树',city:'杭州',country:'中国',venue:'BEC',hall:'A馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'四足与人形整机',
+   value:'性价比最狠，海外订单最多。',
+   pitch:'Hi Unitree team — Chinese tech media & community organizer, requesting 20 minutes at your 世界机器人大会 WRC 2027 booth about overseas channels and localization.'},
+  {id:'wrc_fourier',ev:'wrc',name:'傅利叶 Fourier',cn:'傅利叶',city:'上海',country:'中国',venue:'BEC',hall:'A馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'康复机器人与 GR 系列人形',
+   value:'医疗场景落地最深的一家。',
+   pitch:'Hi Fourier team — Chinese tech media & community organizer, requesting 20 minutes at your 世界机器人大会 WRC 2027 booth about overseas channels and localization.'},
+  {id:'wrc_galbot2',ev:'wrc',name:'银河通用 Galbot',cn:'银河通用',city:'北京',country:'中国',venue:'BEC',hall:'B馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'具身大模型与零售场景机器人',
+   value:'北京本地明星团队，投资人在场。',
+   pitch:'Hi Galbot team — Chinese tech media & community organizer, requesting 20 minutes at your 世界机器人大会 WRC 2027 booth about overseas channels and localization.'},
+  {id:'wrc_robotera',ev:'wrc',name:'星动纪元 Robot Era',cn:'星动纪元',city:'北京',country:'中国',venue:'BEC',hall:'B馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'人形机器人与灵巧手',
+   value:'清华系，硬件迭代快。',
+   pitch:'Hi Robot Era team — Chinese tech media & community organizer, requesting 20 minutes at your 世界机器人大会 WRC 2027 booth about overseas channels and localization.'},
+  {id:'wrc_agibot3',ev:'wrc',name:'智元机器人 AgiBot',cn:'智元机器人',city:'上海',country:'中国',venue:'BEC',hall:'B馆',booth:'待公布',cat:'机器人',status:'sim',open:true,fixed:null,
+   hook:'通用具身智能与灵巧手',
+   value:'生态最开放，适合谈联合方案。',
+   pitch:'Hi AgiBot team — Chinese tech media & community organizer, requesting 20 minutes at your 世界机器人大会 WRC 2027 booth about overseas channels and localization.'},
 ];
 
 SHOPS.forEach(s => { if(!s.ev) s.ev = 'ces'; });
@@ -1296,6 +1412,14 @@ const EV_CONF = {
          days:['9/3 周五','9/4 周六','9/5 周日','9/6 周一','9/7 周二']},
   musz: {title:'MU Shenzhen', sub:'深圳 · 宝安', eyebrow:'MU Shenzhen · 深圳',
          days:['12/1 周二','12/2 周三']},
+  elexcon:{title:'ELEXCON 2027', sub:'深圳 · 宝安', eyebrow:'ELEXCON · 深圳',
+         days:['9/1 周三','9/2 周四','9/3 周五']},
+  sciif:{title:'华南工博会 SCIIF 2027', sub:'深圳 · 宝安', eyebrow:'华南工博会 · 深圳',
+         days:['6/9 周三','6/10 周四','6/11 周五']},
+  awe:  {title:'AWE 2027', sub:'上海 · 浦东', eyebrow:'AWE 2027 · 上海',
+         days:['3/11 周四','3/12 周五','3/13 周六','3/14 周日']},
+  wrc:  {title:'世界机器人大会 2027', sub:'北京 · 亦庄', eyebrow:'世界机器人大会 · 北京',
+         days:['8/20 周五','8/21 周六','8/22 周日','8/23 周一','8/24 周二']},
   gitex:{title:'GITEX Global 2027', sub:'迪拜', eyebrow:'GITEX · 迪拜',
          days:['待定 Day 1','待定 Day 2','待定 Day 3']}
 };
@@ -1317,12 +1441,12 @@ const AGENDA = {
 const AG_K = {keynote:3, closed:2, panel:1, demo:1, press:0};
 const AG_LABEL = {keynote:'KEYNOTE', closed:'闭门', panel:'论坛', demo:'演示', press:'媒体'};
 
-const VENUE_ORDER = {'LVCC':0,'Venetian':1,'CHTF':0,'MWCB':0,'HKCEC':0,'CANTON':0,'COMPUTEX':0,'SNIEC':0,'IFA':0,'MUSZ':0,'GITEX':0};
-const HALL_ORDER = {'Central Hall':0,'South Hall 1':1,'West Hall':2,'North Hall':3,'Eureka Park':4,'1号馆':0,'9号馆':1,'13号馆':2,'Hall 2':0,'Hall 3':1,'Hall 4':2,'Hall 6':3,'Hall 8':4,'Hall 1':0,'Hall 5':1,'Hall 3E':2,'A 区':0,'B 区':1,'C 区':2,'TaiNEX 1':0,'TaiNEX 2':1,'TaiNEX 1 · 4F':2,'N1':0,'N2':1,'N3':2,'W2':3,'W3':4,'Hall 1.2':0,'Hall 2.2':1,'Hall 3.2':2,'Hub27':3,'1号馆（宝安）':0,'9号馆（宝安）':1,'13号馆（宝安）':2,'1号馆（DWTC）':0,'2号馆（DWTC）':1,'3号馆（DWTC）':2};
-const VENUE_LABEL = {'LVCC':'LVCC 拉斯维加斯会展中心','Venetian':'Venetian Expo','CHTF':'深圳国际会展中心（宝安）','MWCB':'Fira Gran Via 巴塞罗那','HKCEC':'香港会议展览中心','CANTON':'广交会展馆（琶洲）','COMPUTEX':'台北南港展览馆','SNIEC':'上海新国际博览中心','IFA':'Messe Berlin 柏林','MUSZ':'深圳国际会展中心（宝安）','GITEX':'Dubai World Trade Centre'};
+const VENUE_ORDER = {'LVCC':0,'Venetian':1,'CHTF':0,'MWCB':0,'HKCEC':0,'CANTON':0,'COMPUTEX':0,'SNIEC':0,'IFA':0,'MUSZ':0,'SZIEC':0,'BEC':0,'GITEX':0};
+const HALL_ORDER = {'Central Hall':0,'South Hall 1':1,'West Hall':2,'North Hall':3,'Eureka Park':4,'1号馆':0,'9号馆':1,'13号馆':2,'Hall 2':0,'Hall 3':1,'Hall 4':2,'Hall 6':3,'Hall 8':4,'Hall 1':0,'Hall 5':1,'Hall 3E':2,'A 区':0,'B 区':1,'C 区':2,'TaiNEX 1':0,'TaiNEX 2':1,'TaiNEX 1 · 4F':2,'N1':0,'N2':1,'N3':2,'W2':3,'W3':4,'Hall 1.2':0,'Hall 2.2':1,'Hall 3.2':2,'Hub27':3,'1号馆（宝安）':0,'9号馆（宝安）':1,'13号馆（宝安）':2,'5号馆':0,'6号馆':1,'7号馆':2,'8号馆':3,'11号馆':4,'A馆':0,'B馆':1,'1号馆（DWTC）':0,'2号馆（DWTC）':1,'3号馆（DWTC）':2};
+const VENUE_LABEL = {'LVCC':'LVCC 拉斯维加斯会展中心','Venetian':'Venetian Expo','CHTF':'深圳国际会展中心（宝安）','MWCB':'Fira Gran Via 巴塞罗那','HKCEC':'香港会议展览中心','CANTON':'广交会展馆（琶洲）','COMPUTEX':'台北南港展览馆','SNIEC':'上海新国际博览中心','IFA':'Messe Berlin 柏林','MUSZ':'深圳国际会展中心（宝安）','SZIEC':'深圳国际会展中心（宝安）','BEC':'北京亦创国际会展中心','GITEX':'Dubai World Trade Centre'};
 const VENUE_SHORT = {'LVCC':'LVCC','Venetian':'Venetian Expo','CHTF':'深圳国际会展中心','MUSZ':'深圳国际会展中心',
   'MWCB':'Fira Gran Via','HKCEC':'香港会展中心','CANTON':'琶洲广交会展馆','COMPUTEX':'南港展览馆',
-  'SNIEC':'上海新国际博览中心','IFA':'Messe Berlin','GITEX':'DWTC 迪拜'};
+  'SNIEC':'上海新国际博览中心','IFA':'Messe Berlin','SZIEC':'深圳国际会展中心','BEC':'北京亦创会展中心','GITEX':'DWTC 迪拜'};
 function venueShort(v){ return VENUE_SHORT[v] || String(VENUE_LABEL[v] || v); }
 const DAY_START = 9.5*60, DAY_END = 18*60, VISIT_MIN = 30;
 
@@ -1375,6 +1499,34 @@ const TRANSIT = {
     arrival: '首场前 15 分钟到，展期多在 1–16 号馆之间。',
     between: ['1 号馆到 9 号馆步行 12 分钟，馆间有连廊。'],
     leave: '会展城站人多，走国展北站。'
+  },
+  elexcon: {
+    comm: 15, pre: 15,
+    air: '宝安机场 → 深圳国际会展中心地铁 20 号线约 30 分钟，打车 25 分钟。',
+    arrival: '首场前 15 分钟到，9/11 号馆从北登录厅进最快。',
+    between: ['9 号馆到 11 号馆步行 10 分钟，馆间有连廊。'],
+    leave: '会展城站高峰限流，走国展北站。'
+  },
+  sciif: {
+    comm: 15, pre: 15,
+    air: '宝安机场 → 深圳国际会展中心地铁 20 号线约 30 分钟。',
+    arrival: '首场前 15 分钟到，工业馆多在南登录厅侧。',
+    between: ['7 号馆到 8 号馆步行 8 分钟。'],
+    leave: '闭馆时统一走国展北站。'
+  },
+  awe: {
+    comm: 20, pre: 20,
+    air: '浦东机场 → 龙阳路磁浮 8 分钟，转地铁到花木路 15 分钟。',
+    arrival: '首场前 20 分钟到，W 区入口人最少。',
+    between: ['SNIEC W1–W5 步行 5–8 分钟，N 区要过一条连廊 12 分钟。'],
+    leave: '花木路站限流，走龙阳路方向。'
+  },
+  wrc: {
+    comm: 20, pre: 20,
+    air: '首都机场 → 亦创会展中心打车 45 分钟；大兴机场走地铁约 80 分钟。',
+    arrival: '首场前 20 分钟到，A 馆正门安检最堵，走 B 馆侧门。',
+    between: ['A 馆到 B 馆步行 6 分钟，室外通道风大。'],
+    leave: '散场打车排队久，走到荣京东街再叫车。'
   },
   gitex: {
     comm: 20, pre: 20,
@@ -1694,10 +1846,26 @@ function renderEventUI(){
   const box = document.getElementById('evTabs');
   const c = conf();
   document.getElementById('radarEyebrow').textContent = c.eyebrow;
-  box.innerHTML = Object.keys(EV_CONF).map(k => {
+  const keys = Object.keys(EV_CONF);
+  const isCN = k => {
+    const e = EVENTS.find(x => x.id === k) || {};
+    return /中国/.test(e.country || '');
+  };
+  const btn = k => {
     const n = SHOPS.filter(s => s.ev === k).length;
-    return `<button class="evtab ${state.event===k?'on':''}" data-ev2="${k}">${EV_CONF[k].title}<em>${n} 家</em></button>`;
-  }).join('');
+    const e = EVENTS.find(x => x.id === k) || {};
+    return `<button class="evtab ${state.event===k?'on':''}" data-ev2="${k}" title="${e.city || ''} · ${n} 家展商">${EV_CONF[k].title}<em>${n} 家</em></button>`;
+  };
+  const evOf = k => EVENTS.find(x => x.id === k) || {};
+  const cnKeys = keys.filter(isCN).sort((a, b) => {
+    const ca = evOf(a).city === '深圳' ? 0 : 1, cb = evOf(b).city === '深圳' ? 0 : 1;
+    return ca - cb || (evOf(a).m || 0) - (evOf(b).m || 0);
+  });
+  const osKeys = keys.filter(k => !isCN(k)).sort((a, b) => (evOf(a).m || 0) - (evOf(b).m || 0));
+  const sumOf = ks => ks.reduce((n, k) => n + SHOPS.filter(s => s.ev === k).length, 0);
+  box.innerHTML =
+    `<div class="evgrp"><span class="evgt">国内 · 港澳台<br><em>${cnKeys.length} 个展会 · ${sumOf(cnKeys)} 家展商</em></span>${cnKeys.map(btn).join('')}</div>` +
+    `<div class="evgrp"><span class="evgt">海外<br><em>${osKeys.length} 个展会 · ${sumOf(osKeys)} 家展商</em></span>${osKeys.map(btn).join('')}</div>`;
   box.querySelectorAll('[data-ev2]').forEach(b => {
     b.addEventListener('click', () => {
       state.event = b.dataset.ev2;
