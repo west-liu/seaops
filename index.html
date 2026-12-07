@@ -492,8 +492,11 @@
   .chead .x{margin-left:auto;background:none;border:0;font-size:18px;color:var(--faint);cursor:pointer;line-height:1;padding:6px 2px;}
   .chead .x:hover{color:var(--ink);}
   .chat .cbody{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:20px;scroll-behavior:smooth;}
-  .csteps{display:flex;gap:6px;padding:12px 22px 0;flex-wrap:wrap;}
+  .csteps{display:flex;align-items:center;gap:10px;padding:12px 22px 0;flex-wrap:wrap;}
+  .stepnow{font-size:13.5px;font-weight:700;color:var(--ink);}
+  .stepof{margin-left:8px;font-weight:400;font-size:11.5px;color:var(--faint);}
   .cstep{appearance:none;cursor:pointer;font-family:inherit;font-size:11.5px;letter-spacing:.4px;padding:5px 9px;border:1px solid var(--line2);background:var(--surface);color:var(--faint);border-radius:2px;}
+  .cstep.next{color:var(--ink);border-color:var(--ink);}
   .cstep.done{color:var(--teal);border-color:#BFD8D3;background:var(--teal-soft);}
   .cstep.now{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700;}
   .chat .msg{display:flex;gap:10px;font-size:15px;line-height:1.8;align-items:flex-start;}
@@ -2056,10 +2059,8 @@ function profileReady(){
   saveMe(); renderAll(); renderNudge();
   setFlow('route');
   chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
-    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接下来按顺序走完六步，不用你自己找入口：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎。</div>',
-    (state.picked.size
-      ? [{label:'第 1 步：排我的路线 →', cmd:'@next', solid:true}, {label:'直接看攻略 →', cmd:'@guide'}]
-      : [{label:'先挑人：去展商雷达 →', cmd:'@radar', solid:true}, {label:'直接排路线 →', cmd:'@next'}, {label:'直接看攻略 →', cmd:'@guide'}]));
+    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">下一步：第 2 步「路线」——我给你排哪几家、哪天走。</div>',
+    [{label:'下一步 · 排路线 →', cmd:'@next', solid:true}]);
   chatChips();
 }
 function fillNeedAsk(){ pickAsk('need'); }function fillOfferAsk(){ pickAsk('offer'); }
@@ -2109,25 +2110,28 @@ function deriveFlow(){
   if(typeof profileMissing === 'function' && profileMissing()) return 'me';
   return 'route';
 }
-const FLOW_STEPS = [['me','1 画像'],['route','2 路线'],['pack','3 对接包'],['ledger','4 台账'],['guide','5 攻略'],['publish','6 发知乎']];
+const FLOW_STEPS = [['me','画像'],['route','路线'],['pack','对接包'],['ledger','台账'],['guide','攻略'],['publish','发知乎']];
 function renderSteps(){
   const box = document.getElementById('chatSteps');
   if(!box) return;
   const cur = state.flow || 'me';
-  const ci = FLOW_STEPS.findIndex(s => s[0] === cur);
-  box.innerHTML = FLOW_STEPS.map((s, i) =>
-    `<button class="cstep ${i < ci ? 'done' : (i === ci ? 'now' : '')}" data-goto="${s[0]}">${i < ci ? '✓ ' : ''}${s[1]}</button>`
-  ).join('');
-  box.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => {
-    setFlow(b.dataset.goto);
-    if(b.dataset.goto === 'route'){ switchView('route'); chatPush('ai','这里是你的路线。看完回来说「下一步」，我给你对接包。',[{label:'下一步：对接包 →',cmd:'@next',solid:true}]); chatChips(); }
-    else if(b.dataset.goto === 'pack'){ switchView('pack'); chatPush('ai','这是对接包：每家一封英文邮件 + 中文展台话术。',[{label:'下一步：人脉台账 →',cmd:'@next',solid:true}]); chatChips(); }
-    else if(b.dataset.goto === 'ledger'){ switchView('ledger'); chatPush('ai','这是人脉台账：谁该见、为什么、你能牵给谁。',[{label:'下一步：生成攻略 →',cmd:'@next',solid:true}]); chatChips(); }
-    else if(b.dataset.goto === 'guide'){ switchView('guide'); chatPush('ai','攻略已生成，标题和正文分开复制。',[{label:'下一步：发到知乎 →',cmd:'@next',solid:true}]); chatChips(); }
-    else if(b.dataset.goto === 'publish'){ flowNext(); }
-    else { fillStart(); }
-  }));
-  void ci;
+  const ci = Math.max(0, FLOW_STEPS.findIndex(s => s[0] === cur));
+  const next = FLOW_STEPS[ci + 1];
+  box.innerHTML = `<div class="stepnow">第 ${ci + 1} 步 · ${FLOW_STEPS[ci][1]}<span class="stepof">共 ${FLOW_STEPS.length} 步</span></div>`
+    + (next ? `<button class="cstep next" data-goto="${next[0]}">下一步 · ${next[1]} →</button>` : '');
+  const b = box.querySelector('[data-goto]');
+  if(!b) return;
+  const to = b.dataset.goto;
+  b.addEventListener('click', () => {
+    if(to === 'me'){ setFlow('me'); fillStart(); return; }
+    setFlow(to);
+    if(to === 'route'){ switchView('route'); chatPush('ai','路线在这页，看完按「下一步」我给你对接包。',[{label:'下一步：对接包 →',cmd:'@next',solid:true}]); }
+    else if(to === 'pack'){ switchView('pack'); chatPush('ai','对接包：每家一封英文邮件 + 中文展台话术。',[{label:'下一步：人脉台账 →',cmd:'@next',solid:true}]); }
+    else if(to === 'ledger'){ switchView('ledger'); chatPush('ai','人脉台账：谁该见、为什么。',[{label:'下一步：生成攻略 →',cmd:'@next',solid:true}]); }
+    else if(to === 'guide'){ switchView('guide'); chatPush('ai','攻略已生成，标题和正文分开复制。',[{label:'下一步：发到知乎 →',cmd:'@next',solid:true}]); }
+    else { flowNext(); }
+    chatChips();
+  });
 }
 function flowNext(){
   const f = state.flow || 'me';
@@ -2139,9 +2143,8 @@ function flowNext(){
       chatPush('ai', '<div>排之前先定两件事：<b>这趟你想看哪一类，走几天？</b></div>'
         + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">先说类别（机器人 / 储能 / 消费电子…），再说节奏。你也可以直接打一句「看机器人，走两天」。</div>',
         [
-          {label:'4 天全走 · 每天 6 家', cmd:'@days:4', solid:true},
-          {label:'只走 2 天 · 每天 4 家', cmd:'@days:2'},
-          {label:'只挑重点 · 每天 3 家', cmd:'@days:3'}
+          {label:'4 天全走', cmd:'@days:4', solid:true},
+          {label:'只走 2 天', cmd:'@days:2'}
         ]);
       chatChips(); return;
     }
@@ -2596,8 +2599,8 @@ function chatReply(text){
 function greetMe(){
   if(!profileMissing()){
     chatPush('ai', '<div>上次填的画像还在：<b>' + esc2(meLine()) + '</b></div>'
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接着看哪儿？</div>',
-      [{label:'看路线 →', cmd:'@route', solid:true}, {label:'看攻略 →', cmd:'@guide'}]);
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">从第 2 步「路线」接着走。</div>',
+      [{label:'下一步 · 路线 →', cmd:'@route', solid:true}]);
     chatChips(); return;
   }
   if(me.side || me.city){
@@ -2609,9 +2612,7 @@ function greetMe(){
   chatPush('ai', '<div>我是 SeaOps 规划助手。先问一个：<b>这趟你是卖家还是买家？</b></div>',
     [
       {label:'我是卖家', cmd:'我是卖家', solid:true},
-      {label:'我是买家', cmd:'我是买家'},
-      {label:'两样都是', cmd:'两样都是'},
-      {label:'先看看', cmd:'先看看'}
+      {label:'我是买家', cmd:'我是买家'}
     ]);
   chatChips();
 }
@@ -2624,11 +2625,9 @@ function openChat(){
     state.chat.ctx = null;
     if(!chatRestore()){ greetMe(); }
     else {
-      chatPush('ai', '<div style="font-size:13px;color:var(--mut)">上面是上次的对话，已经接上了。接着想干嘛？</div>',
-        [{label:'看路线 →', cmd:'@route', solid:true},
-         {label:'看攻略 →', cmd:'@guide'},
-         {label:'重新建画像', cmd:'@wiz'},
-         {label:'清空记录', cmd:'@clear'}]);
+      chatPush('ai', '<div style="font-size:13px;color:var(--mut)">上次聊到这儿，接着往下走。</div>',
+        [{label:'接着往下走 →', cmd:'@resume', solid:true},
+         {label:'清空重来', cmd:'@clear'}]);
       chatChips();
     }
   } else {
@@ -2941,7 +2940,7 @@ function toast(msg){
    人脉台账 —— 你的画像 + 撮合
    ========================================================= */
 const ROLE_OPTS = ['媒体 / 内容','出海服务商','展商（有产品）','渠道 / 代理','资本','买家 / 采购','政府 / 园区'];
-const SIDE_OPTS = ['卖家（我方有产品 / 参展）','买家（我方采购 / 找渠道）','两样都是','先看看'];
+const SIDE_OPTS = ['卖家（我方有产品 / 参展）','买家（我方采购 / 找渠道）'];
 const CITY_OPTS = ['深圳','广州','佛山','北京','上海','杭州','苏州','香港','台北','海外'];
 const RES_OPTS = ['北美渠道','欧洲渠道','中东渠道','国内渠道','产能','小单快反','工业设计','合规认证','内容曝光','企业案例','资本','供应链','本地售后','品牌联名','政策补贴','内容素材','技术','团队','电商代运营','场地','签证物流'];
 
@@ -3447,6 +3446,7 @@ function renderNudge(){
 </script>
 </body>
 </html>
+
 
 
 
