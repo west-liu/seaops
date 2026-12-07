@@ -1680,6 +1680,7 @@ function buildGuideMd(dayIdx){
   const single = (dayIdx !== null && dayIdx !== undefined);
   const usedDays = daysArr.filter(d => d.length).length;
   const sd = me.ready ? sideOf(me.role) : '';
+  const sideWord = sd === '买卖两头' ? '买卖两头' : (sd || '');
   const whoSelf = me.ready ? (me.role ? me.city + '的' + me.role.replace(/\s*\/\s*/g, '·') : me.city + (sd || '出海从业者')) : '中国出海从业者';
   const sideLine = sd === '买卖两头' ? '（买卖两头视角；展台上又守又攻。）'
     : sd === '买家' ? '（买家视角；卖家反着看 —— 这些人就是你在展台上要守的点。）'
@@ -1728,6 +1729,8 @@ function buildGuideMd(dayIdx){
         : whoSelf + '，' + dayLabel(dayIdx) + '这天还没排；建议留给现场补漏和重点客户二刷。')
     : whoSelf + '，' + areaTxt + '优先，' + usedDays + ' 天走 ' + nAll + ' 家，首站 ' + (first ? first.cn + '（' + first.hall + '）' : '—') + '，每天约 6 家、留 1 小时机动。';
   L.push('**一句话结论：**' + oneLine);
+  L.push('');
+  L.push('这份路线不是我手写的：' + whoSelf + '，在 **SeaOps 观海算子**里选了几家展商，工具按展馆动线自动排成 ' + usedDays + ' 天，顺手生成了这篇攻略。自己排一份：https://waymate.vip/seaops/');
   L.push('');
 
   // ---------- 一句话答案 ----------
@@ -1852,6 +1855,14 @@ function buildGuideMd(dayIdx){
   L.push('- 48 小时内发跟进邮件，附现场拍的产品图。');
   L.push('- 一周后回看谁回了、谁没回；没回的换一条线，别重复发。');
   L.push('');
+  L.push('## 想按自己的喜好排一份？');
+  L.push('');
+  L.push('这篇是按「' + [me.city, sideWord || (me.role || '逛展')].filter(Boolean).join(' · ') + (catTxt ? ' · ' + catTxt : '') + '」排的。换个身份、换个品类、或者加一句「只看韩国公司」，路线会跟着重排。');
+  L.push('');
+  L.push('- 工具地址：https://waymate.vip/seaops/');
+  L.push('- 怎么用：三句话建画像 → 选展商 → 自动排路线 → 一键生成这种攻略，两分钟。');
+  L.push('- 不用注册，打开就能排。');
+  L.push('');
   L.push('---');
   L.push('');
   L.push('数据说明：' + ev.title + ' 的展商与展位取自公开名录；标「预计」的是有公开依据但未最终确认，标「模拟」的是为测试流程造的样本，不作为事实引用。');
@@ -1915,7 +1926,7 @@ function renderGuide(){
   box.innerHTML = `<div class="guide">
     ${tabs}
     <div class="gtitle">${gTitle}</div>
-    <div class="gmeta">DRAFT · ${me.ready ? (sideOf(me.role) || '从业者') + '视角' : '从业者视角'}${state.focus ? ' · 重点 ' + state.focus : ''} · 约 ${words} 字 · ${cur==='all' ? '合辑：' + total + ' 篇拼在一起' : '单篇 · 可直接发一条知乎文章'}</div>
+    <div class="gmeta">DRAFT · ${me.ready ? (sideOf(me.role) || '从业者') + '视角' : '从业者视角'}${state.focus ? ' · 重点 ' + state.focus : ''} · 约 ${words} 字 · ${cur==='all' ? '合辑：' + total + ' 篇拼在一起' : '单篇 · 可直接发一条知乎文章'} · <span style="color:var(--accent)">已内置 waymate.vip/seaops/ 引流链接（正文里 2 处）</span></div>
     <div class="gtitlebar">
       <span class="gtl">知乎标题</span>
       <span class="gtt" id="gTitleText">${gTitle}</span>
