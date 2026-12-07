@@ -2158,7 +2158,7 @@ function flowNext(){
       head = chatReply((me.cat && me.cat.length ? me.cat.join(' ') + ' ' : '') + '排满 ' + n + ' 天，每天 ' + pd + ' 家').html;
     }
     switchView('route');
-    flowSay(head + '<div style="margin-top:10px;color:var(--mut);font-size:13px">第 1 步完成：路线。第 2 步是给这几家写约见邮件和展台话术。</div>',
+    flowSay(head + '<div style="margin-top:10px;color:var(--mut);font-size:13px">路线好了。接着给这几家写约见邮件和展台话术。</div>',
       [{label:'下一步：对接包 →', cmd:'@next', solid:true}]);
     return;
   }
