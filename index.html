@@ -319,6 +319,10 @@
   .evtab{appearance:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:500;padding:10px 16px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:3px;min-height:44px;}
   .evtab.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;}
   .evtab em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12px;opacity:.6;margin-left:6px;}
+.ycell.now{background:#F4F7EC;box-shadow:inset 0 0 0 1px #CFE0A6;}
+.ycell .m i{font-style:normal;display:block;font-size:9.5px;letter-spacing:.06em;color:#6E8A2E;margin-top:3px;}
+.evdate.soon{background:#F4F7EC;}
+.soonTag{font-size:9.5px;font-weight:700;letter-spacing:.06em;color:#4E6B12;margin-top:3px;border-top:1px solid #CFE0A6;padding-top:3px;}
 .mapchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;}
 .mapchip{appearance:none;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:3px;}
 .mapchip em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;opacity:.55;margin-left:6px;}
@@ -654,7 +658,7 @@
 
       <div id="meNudge"></div>
       <div class="yearwrap">
-        <div class="yhead"><b>全年节奏</b><span id="yearHint">跑完这 10 场，基本覆盖主要出海市场</span></div>
+        <div class="yhead"><b>全年节奏</b><span id="yearHint">12 月最近，其余按月份排</span></div>
         <div class="yearbar" id="yearbar"></div>
       </div>
 
@@ -1577,19 +1581,23 @@ function syncCounts(){
   const cities = new Set(EVENTS.map(e => e.city)).size;
   const a = document.getElementById('tabMap'); if(a) a.textContent = n;
   const b = document.getElementById('footMeta'); if(b) b.textContent = `2027 全年 · ${cities} 座城市`;
-  const c = document.getElementById('yearHint'); if(c) c.textContent = `跑完这 ${n} 场，基本覆盖主要出海市场`;
+  const c = document.getElementById('yearHint'); if(c) c.textContent = `12 月最近，其余按月份排；共 ${n} 场`;
 }
+
+function mrank(m){ return m === 12 ? 0 : m; }
 
 function renderYearBar(){
   const cells = [];
-  for (let m = 1; m <= 12; m++){
+  const order = [12,1,2,3,4,5,6,7,8,9,10,11];
+  order.forEach(m => {
     const evs = EVENTS.filter(e => e.m === m);
     const items = evs.map(e => {
       const short = e.abbr || e.name.replace(/ · .*|（.*?）/g,'').split(' ')[0].slice(0,9);
       return `<span class="ev ${e.live?'live':''}" data-ev="${e.id}">${short}</span>`;
     }).join('');
-    cells.push(`<div class="ycell"><span class="m">${String(m).padStart(2,'0')}</span>${items}</div>`);
-  }
+    const now = m === 12 ? ' now' : '';
+    cells.push(`<div class="ycell${now}"><span class="m">${String(m).padStart(2,'0')}${m===12?'<i>最近</i>':''}</span>${items}</div>`);
+  });
   document.getElementById('yearbar').innerHTML = cells.join('');
   document.querySelectorAll('.ycell .ev').forEach(el => {
     el.addEventListener('click', () => openEvent(el.dataset.ev));
@@ -1610,9 +1618,10 @@ function renderMap(){
     cities[k].evs = cities[k].evs.filter(keep);
     if (!cities[k].evs.length) delete cities[k];
   });
+  Object.values(cities).forEach(c => c.evs.sort((a,b) => mrank(a.m) - mrank(b.m)));
   const list = Object.values(cities).sort((a,b) => {
     const rk = x => x.city === '深圳' ? 0 : (/中国/.test(x.country) ? 1 : 2);
-    return rk(a) - rk(b) || a.m - b.m;
+    return rk(a) - rk(b) || mrank(a.m) - mrank(b.m);
   });
   const cnt = f => f === 'all' ? EVENTS.length
     : f === 'cn' ? EVENTS.filter(inCN).length
@@ -1633,9 +1642,10 @@ function renderMap(){
       <div class="evgrid">
         ${c.evs.map(e => `
           <article class="evcard ${e.live?'live':''}" data-ev="${e.id}">
-            <div class="evdate">
+            <div class="evdate ${e.m===12?'soon':''}">
               <div class="mm">${String(e.m).padStart(2,'0')}</div>
               <div class="dd">${e.dates.includes('待') ? '待公布' : e.dates.split('–')[0]}</div>
+              ${e.m===12?'<div class="soonTag">最近</div>':''}
             </div>
             <div class="evbody">
               <div class="evtop">
