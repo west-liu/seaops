@@ -1645,7 +1645,7 @@ function renderMap(){
           <article class="evcard ${e.live?'live':''}" data-ev="${e.id}">
             <div class="evdate ${e.m===12?'soon':''}">
               <div class="mm">${String(e.m).padStart(2,'0')}</div>
-              <div class="dd">${e.dates.includes('待') ? '待公布' : e.dates.split('–')[0]}</div>
+              <div class="dd">${e.dates.includes('待') ? '待公布' : (e.m===12 && e.dates.indexOf('12月')>-1 ? '12月' : e.dates.split('–')[0])}</div>
               ${e.m===12?'<div class="soonTag">最近</div>':''}
             </div>
             <div class="evbody">
@@ -1657,7 +1657,7 @@ function renderMap(){
               <div class="evtags">${e.tags.map(t=>`<span>${t}</span>`).join('')}</div>
               <span class="evnote">${e.china}</span>
               <div class="evfoot">
-                <span class="evscale">${e.scale}</span>
+                <span class="evscale">${(()=>{const n=SHOPS.filter(s=>s.ev===e.id).length;return n?(n+' 家名录可排'):e.scale;})()}</span>
                 <span class="arrow">${SHOPS.some(s=>s.ev===e.id) ? (e.live?'进入作战地图 →':'查看详情 →') : (e.live?'名录补录中':'查看详情 →')}</span>
               </div>
             </div>
