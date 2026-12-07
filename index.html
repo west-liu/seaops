@@ -662,7 +662,7 @@
 
       <div class="aiask">
         <span class="aiico">AI</span>
-        <input id="aiInput" type="text" placeholder="例：我想逛机器人，半天能走完" autocomplete="off">
+        <input id="aiInput" type="text" placeholder="想看什么、几天、几句就行" autocomplete="off">
         <button class="btn primary" id="aiGo">生成规划</button>
       </div>
       <div class="aichips" id="aiChips"></div>
@@ -778,7 +778,7 @@
   <div class="cbody" id="cbody"></div>
   <div class="cchips" id="cchips"></div>
   <div class="cinput">
-    <input id="cinput" type="text" placeholder="例：我想逛机器人，半天能走完" autocomplete="off">
+    <input id="cinput" type="text" placeholder="想看什么、几天、几句就行" autocomplete="off">
     <button id="cgo">发送</button>
   </div>
 </div>
@@ -2017,7 +2017,7 @@ function profileReady(){
   saveMe(); renderAll(); renderNudge();
   setFlow('route');
   chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
-    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接下来按顺序走完五步，不用你自己找入口：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎。</div>',
+    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接下来按顺序走完六步，不用你自己找入口：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎。</div>',
     (state.picked.size
       ? [{label:'第 1 步：排我的路线 →', cmd:'@next', solid:true}, {label:'直接看攻略 →', cmd:'@guide'}]
       : [{label:'先挑人：去展商雷达 →', cmd:'@radar', solid:true}, {label:'直接排路线 →', cmd:'@next'}, {label:'直接看攻略 →', cmd:'@guide'}]));
