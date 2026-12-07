@@ -1839,7 +1839,10 @@ function renderHallMap(){
       const total = groups[v].halls[hall];
       const picked = list.filter(s => s.venue === v && s.hall === hall && state.picked.has(s.id)).length;
       const on = state.hall === hall;
-      const short = v === 'Venetian' ? 'Venetian Expo' : (v === 'CHTF' ? '深圳国际会展中心' : 'LVCC');
+      const short = v === 'Venetian' ? 'Venetian Expo'
+        : (v === 'CHTF' || v === 'MUSZ') ? '深圳国际会展中心'
+        : v === 'LVCC' ? 'LVCC'
+        : (String(VENUE_LABEL[v] || v).split(/[ （(]/)[0]);
       html += `<button class="hblock ${on?'on':''}" data-hall="${hall}">
         <span class="hp">${picked?('已选 '+picked):''}</span>
         <span class="hn">${hall}</span>
@@ -3242,9 +3245,11 @@ function renderFilters(){
     h+=`<button class="fbtn ${state.cat===c?'on':''}" data-f="cat" data-v="${c}"><span>${c==='all'?'全部类目':c}</span><span class="cnt">${n}</span></button>`;
   });
   h+='</div><div class="fgroup"><h4>场馆</h4>';
-  [['all','全部场馆'],['LVCC','LVCC'],['Venetian','Venetian Expo']].forEach(([v,l])=>{
+  const venues = ['all', ...new Set(shopList().map(s => s.venue))];
+  venues.forEach(v=>{
     const n = v==='all'?shopList().length:countOf(s=>s.venue===v);
-    h+=`<button class="fbtn ${state.venue===v?'on':''}" data-f="venue" data-v="${v}"><span>${l}</span><span class="cnt">${n}</span></button>`;
+    const lbl = v==='all' ? '全部场馆' : String(VENUE_LABEL[v] || v).split(/[ （(]/)[0];
+    h+=`<button class="fbtn ${state.venue===v?'on':''}" data-f="venue" data-v="${v}"><span>${lbl}</span><span class="cnt">${n}</span></button>`;
   });
   h+='</div><div class="fgroup"><h4>参展状态</h4>';
   [['all','全部状态'],['confirmed','已确认参展'],['expected','预计参展']].forEach(([v,l])=>{
@@ -3427,7 +3432,7 @@ function renderRoute(){
   </div>
 
   <div class="orgsec"><h3>路线规则</h3>
-    <p>同馆换展台 10 分钟 · 换馆 25 分钟 · LVCC ↔ Venetian 45 分钟 · 18:00 后自动顺延到次日 · Keynote 时段优先占位，其余绕开。</p></div>`;
+    <p>${state.event==='ces' ? '同馆换展台 10 分钟 · 换馆 25 分钟 · LVCC ↔ Venetian 45 分钟 · ' : '同馆换展台 10 分钟 · 换馆 20 分钟 · '}18:00 后自动顺延到次日 · Keynote 时段优先占位，其余绕开。</p></div>`;
   body.innerHTML=h;
   const fb = document.getElementById('fillBtn');
   if(fb) fb.addEventListener('click', fillDays);
