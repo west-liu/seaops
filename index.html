@@ -1877,7 +1877,7 @@ function renderGuide(){
   });
   document.getElementById('gZhihu').addEventListener('click', () => {
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(mdBody);
-    window.open('https://zhuanlan.zhihu.com/write', '_blank');
+    openZhihu();
     const t = document.getElementById('gTitleText');
     toast('正文已复制 · 标题：' + (t ? t.textContent.slice(0,18) : '') + '…');
     mark();
@@ -2228,6 +2228,33 @@ function flowNext(){
   }
 }
 
+function openZhihu(){
+  const url = 'https://zhuanlan.zhihu.com/write';
+  try{
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ if(!document.hidden) return; }, 400);
+  }catch(e){
+    try{ location.href = url; }catch(e2){}
+  }
+  // 万一浏览器拦弹窗，给一条能直接点的链接，不让用户卡住
+  setTimeout(function(){
+    try{
+      const box = document.getElementById('cbody');
+      if(!box) return;
+      const last = box.querySelector('.msg:last-child .mact2');
+      if(box.querySelector('.zh-link')) return;
+      const d = document.createElement('div');
+      d.style.cssText = 'margin-top:8px;font-size:13px';
+      d.className = 'zh-link';
+      d.innerHTML = '没弹出来？<a href="' + url + '" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">点这里打开知乎写作页 ↗</a>';
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+    }catch(e){}
+  }, 700);
+}
 function chatSend(text){
   const raw = (text || '').trim();
   if(!raw) return;
@@ -2259,8 +2286,7 @@ function chatSend(text){
     const b = document.getElementById('gCopy'); if(b) b.click(); return;
   }
   if(raw === '@zhihu'){
-    window.open('https://zhuanlan.zhihu.com/write', '_blank');
-    toast('已打开知乎写作页'); return;
+    openZhihu(); toast('已打开知乎写作页'); return;
   }
   if(raw === '@fill'){ fillStart(); return; }
   if(raw === '@guide'){
@@ -3464,13 +3490,15 @@ function renderAll(){
   document.getElementById('tabCount').textContent=n;
   document.getElementById('abCount').textContent=n;
   const r=buildRoute();
-  document.getElementById('tabRoute').textContent = r ? (r.count+'/'+r.days.filter(d=>d.length).length+'天') : '—';
+  const rDays = (r && r.days) ? r.days.filter(d=>d.length).length : 0;
+  document.getElementById('tabRoute').textContent = n ? ((r && r.count ? Math.max(r.count, n) : n) + '/' + Math.max(rDays,1) + '天') : '—';
   document.getElementById('abHint').textContent = r ? `预计 ${r.days.filter(d=>d.length).length} 天走完，含 ${Math.round(r.totalWalk/6)/10} 小时步行` : '勾选后自动排线';
   renderCards();
   renderHallMap();
   if(state.view==='route') renderRoute();
   if(state.view==='pack') renderPack();
   if(state.view==='guide') renderGuide();
+  if(state.view==='ledger' && typeof renderLedger === 'function'){ try{ renderLedger(); }catch(e){} }
   document.getElementById('actionbar').classList.toggle('show', state.view!=='map' && n>0);
   updateFab();
 }
