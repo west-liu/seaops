@@ -891,112 +891,128 @@ const EVENTS = [
    CES 展商数据
    ========================================================= */
 const SHOPS = [
-  {id:'roborock',name:'石头科技 Roborock',cn:'Roborock',city:'北京',venue:'LVCC',hall:'Central Hall',booth:'26015',cat:'智能家居',status:'confirmed',open:true,fixed:{day:0,start:'12:00',end:'13:00'},
+  {id:'roborock',name:'石头科技 Roborock',cn:'Roborock',city:'北京',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'26015',cat:'智能家居',status:'confirmed',open:true,fixed:{day:0,start:'12:00',end:'13:00'},
    hook:'1/6 12:00–13:00 官方 Keynote「Innovation Beyond the Threshold」',
    value:'唯一开 keynote 的中国硬件公司。讲完当场堵人效率最高，提前半小时到。',
    pitch:'Hi Roborock team — I run a Chinese tech media & community (3,000+ members). I will be at your CES keynote on Jan 6, and would love 20 minutes at Booth 26015 afterwards to discuss your overseas channel story.'},
-  {id:'dreame',name:'追觅科技 Dreame',cn:'Dreame',city:'苏州',venue:'LVCC',hall:'Central Hall',booth:'24108',cat:'智能家居',status:'confirmed',open:true,fixed:null,
+  {id:'dreame',name:'追觅科技 Dreame',cn:'Dreame',city:'苏州',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'24108',cat:'智能家居',status:'confirmed',open:true,fixed:null,
    hook:'全屋智能生态、清洁机器人全线新品',
    value:'出海标杆，渠道与品牌都跑通了，适合聊北美分销和本地化团队怎么搭。',
    pitch:'Hi Dreame team — Chinese tech media & community organizer here. Would love 20 minutes at Booth 24108 to learn how you built your North America channel.'},
-  {id:'tozo',name:'TOZO / 深圳前海沃尔科技',cn:'TOZO',city:'深圳',venue:'LVCC',hall:'Central Hall',booth:'20748',cat:'消费电子',status:'confirmed',open:true,fixed:null,
+  {id:'tozo',name:'TOZO / 深圳前海沃尔科技',cn:'TOZO',city:'深圳',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'20748',cat:'消费电子',status:'confirmed',open:true,fixed:null,
    hook:'音频、IoT、VR 与数码配件',
    value:'深圳系，供应链话题最顺，问得出真价格和真账期。',
    pitch:'Hi TOZO team — Shenzhen-based media & community organizer. I would like 20 minutes at Booth 20748 to talk about supply chain and your Amazon-first strategy.'},
-  {id:'havit',name:'HAVIT',cn:'HAVIT',city:'广州',venue:'LVCC',hall:'South Hall 1',booth:'30841',cat:'消费电子',status:'confirmed',open:true,fixed:null,
+  {id:'havit',name:'HAVIT',cn:'HAVIT',city:'广州',country:'中国',venue:'LVCC',hall:'South Hall 1',booth:'30841',cat:'消费电子',status:'confirmed',open:true,fixed:null,
    hook:'降噪与游戏音频新品',
    value:'官宣明确开放媒体与商务接待，是少数可以直接约到 PR 的展台。',
    pitch:'Hi HAVIT team — I saw your CES 2027 press release. Chinese tech media & community organizer, requesting 20 minutes at Booth 30841; happy to bring a camera crew.'},
-  {id:'geely',name:'吉利汽车 Geely Auto',cn:'Geely',city:'杭州',venue:'LVCC',hall:'West Hall',booth:'G6201（待公布）',cat:'智能出行',status:'confirmed',open:false,fixed:null,
+  {id:'geely',name:'吉利汽车 Geely Auto',cn:'Geely',city:'杭州',country:'中国',venue:'LVCC',hall:'West Hall',booth:'G6201（待公布）',cat:'智能出行',status:'confirmed',open:false,fixed:null,
    hook:'EVA Cab 换电 Robotaxi（曹操出行）+ 战剑 700',
    value:'出行主场，中国车企最高规格展台，媒体曝光位最密。',
    pitch:'Hi Geely global team — Chinese tech media organizer covering CES mobility. Would like 20 minutes at your West Hall booth around the EVA Cab Robotaxi reveal.'},
-  {id:'xpeng',name:'小鹏 XPeng',cn:'XPeng',city:'广州',venue:'LVCC',hall:'West Hall',booth:'待公布',cat:'智能出行',status:'confirmed',open:false,fixed:null,
+  {id:'xpeng',name:'小鹏 XPeng',cn:'XPeng',city:'广州',country:'中国',venue:'LVCC',hall:'West Hall',booth:'待公布',cat:'智能出行',status:'confirmed',open:false,fixed:null,
    hook:'G / P / MONA 系列、IRON 人形机器人、Robotaxi',
    value:'IRON 2027 进入量产，人形机器人 + 整车两条叙事线，话题性最强。',
    pitch:'Hi XPeng team — Chinese tech media & community. IRON mass production is a huge story for our readers; requesting 20 minutes at your CES booth.'},
-  {id:'galbot',name:'银河通用机器人 Galbot',cn:'Galbot',city:'北京',venue:'Venetian',hall:'Eureka Park',booth:'创新奖展区',cat:'具身智能',status:'confirmed',open:true,fixed:null,
+  {id:'galbot',name:'银河通用机器人 Galbot',cn:'Galbot',city:'北京',country:'中国',venue:'Venetian',hall:'Eureka Park',booth:'创新奖展区',cat:'具身智能',status:'confirmed',open:true,fixed:null,
    hook:'银河星仔 ET1 获 Best of Innovation（首个人形机器人拿此奖）',
    value:'全场媒体必访点。Eureka Park 在 Venetian，和 LVCC 隔一条街，要单独留半天。',
    pitch:'Hi Galbot team — congratulations on Best of Innovation. Chinese tech media organizer, requesting 20 minutes at your Eureka Park booth; we would love to film ET1.'},
-  {id:'agibot',name:'智元机器人 AgiBot',cn:'AgiBot',city:'上海',venue:'Venetian',hall:'Eureka Park',booth:'创新奖 Honoree 展区',cat:'具身智能',status:'confirmed',open:true,fixed:null,
+  {id:'agibot',name:'智元机器人 AgiBot',cn:'AgiBot',city:'上海',country:'中国',venue:'Venetian',hall:'Eureka Park',booth:'创新奖 Honoree 展区',cat:'具身智能',status:'confirmed',open:true,fixed:null,
    hook:'灵巧手与具身智能本体',
    value:'具身智能供应链核心，能问到灵巧手的真实成本结构。',
    pitch:'Hi AgiBot team — Chinese tech media & community organizer. Could we get 20 minutes at your Eureka Park booth on Jan 7 to talk dexterous hands?'},
-  {id:'byd',name:'比亚迪 BYD（预计）',cn:'BYD',city:'深圳',venue:'LVCC',hall:'West Hall',booth:'待确认',cat:'智能出行',status:'expected',open:false,fixed:null,
+  {id:'byd',name:'比亚迪 BYD（预计）',cn:'BYD',city:'深圳',country:'中国',venue:'LVCC',hall:'West Hall',booth:'待确认',cat:'智能出行',status:'expected',open:false,fixed:null,
    hook:'整车与电池技术（36氪引 CES 官方口径，未最终确认）',
    value:'2026 在场，2027 大概率延续。现场按名字搜展商目录再决定去不去。',
    pitch:'Hi BYD global team — Chinese tech media organizer covering CES mobility; requesting 20 minutes at your booth if you are exhibiting in 2027.'},
-  {id:'xiaomi',name:'小米 Xiaomi（预计）',cn:'Xiaomi',city:'北京',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'消费电子',status:'expected',open:false,fixed:null,
+  {id:'xiaomi',name:'小米 Xiaomi（预计）',cn:'Xiaomi',city:'北京',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'消费电子',status:'expected',open:false,fixed:null,
    hook:'人车家全生态',
    value:'生态叙事完整，适合聊「一个中国品牌怎么在海外做多品类」。',
    pitch:'Hi Xiaomi global PR — Chinese tech media & community. Would like 20 minutes at CES to discuss your human-car-home ecosystem rollout overseas.'},
-  {id:'unitree',name:'宇树科技 Unitree（预计）',cn:'Unitree',city:'杭州',venue:'Venetian',hall:'Eureka Park',booth:'待确认',cat:'具身智能',status:'expected',open:false,fixed:null,
+  {id:'unitree',name:'宇树科技 Unitree（预计）',cn:'Unitree',city:'杭州',country:'中国',venue:'Venetian',hall:'Eureka Park',booth:'待确认',cat:'具身智能',status:'expected',open:false,fixed:null,
    hook:'四足与人形机器人',
    value:'海外关注度极高的中国机器人品牌，现场人流会挤，早去。',
    pitch:'Hi Unitree team — Chinese tech media & community organizer; requesting 20 minutes at your CES booth, ideally before the hall gets crowded.'},
-  {id:'ecovacs',name:'科沃斯 Ecovacs（预计）',cn:'Ecovacs',city:'苏州',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'智能家居',status:'expected',open:false,fixed:null,
+  {id:'ecovacs',name:'科沃斯 Ecovacs（预计）',cn:'Ecovacs',city:'苏州',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'智能家居',status:'expected',open:false,fixed:null,
    hook:'扫地机器人与家用服务机器人',
    value:'和石头、追觅同馆，可以一次性看完清洁赛道三家。',
    pitch:'Hi Ecovacs global team — Chinese tech media & community; requesting 20 minutes at CES to compare notes on the North America cleaning category.'},
-  {id:'tcl',name:'TCL（预计）',cn:'TCL',city:'深圳',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'消费电子',status:'expected',open:false,fixed:null,
+  {id:'tcl',name:'TCL（预计）',cn:'TCL',city:'深圳',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'消费电子',status:'expected',open:false,fixed:null,
    hook:'显示与智能终端',
    value:'展台极大，媒体资源成熟，适合约高层而不是约 PR。',
    pitch:'Hi TCL global communications — Chinese tech media organizer; requesting 20 minutes with your overseas business lead at CES.'},
-  {id:'hisense',name:'海信 Hisense（预计）',cn:'Hisense',city:'青岛',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'消费电子',status:'expected',open:false,fixed:null,
+  {id:'hisense',name:'海信 Hisense（预计）',cn:'Hisense',city:'青岛',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'消费电子',status:'expected',open:false,fixed:null,
    hook:'显示、激光电视与车载显示',
    value:'车载显示是新故事线，和出行赛道能串起来讲。',
    pitch:'Hi Hisense global team — Chinese tech media & community; requesting 20 minutes at CES on your automotive display line.'},
-  {id:'tuya',name:'涂鸦智能 Tuya（预计）',cn:'Tuya',city:'杭州',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'智能家居',status:'expected',open:false,fixed:null,
+  {id:'tuya',name:'涂鸦智能 Tuya（预计）',cn:'Tuya',city:'杭州',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'待确认',cat:'智能家居',status:'expected',open:false,fixed:null,
    hook:'IoT 开发平台与出海方案',
    value:'B 端平台方，聊的是「帮别人出海」，和你的服务型视角最贴。',
    pitch:'Hi Tuya team — Chinese tech media & community organizer. We work with export-stage hardware teams; would love 20 minutes on your go-global playbook.'},
 
   /* ===== CES 2027 · 模拟数据（用于测试筛选与排线流程，非真实参展信息） ===== */
-  {id:'narwal',ev:'ces',name:'云鲸智能 Narwal',cn:'Narwal',city:'深圳',venue:'LVCC',hall:'Central Hall',booth:'25110',cat:'智能家居',status:'sim',open:true,fixed:null,
+  {id:'narwal',ev:'ces',name:'云鲸智能 Narwal',cn:'Narwal',city:'深圳',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'25110',cat:'智能家居',status:'sim',open:true,fixed:null,
    hook:'扫拖机器人、洗地机新品（模拟）',value:'清洁赛道第三极，和石头、追觅同馆，可一次看完三家',pitch:'Hi Narwal team — requesting 20 minutes at Booth 25110 on Jan 7.'},
-  {id:'segway',ev:'ces',name:'九号公司 Segway',cn:'Segway',city:'北京',venue:'LVCC',hall:'South Hall 1',booth:'31205',cat:'智能出行',status:'sim',open:true,fixed:null,
+  {id:'segway',ev:'ces',name:'九号公司 Segway',cn:'Segway',city:'北京',country:'中国',venue:'LVCC',hall:'South Hall 1',booth:'31205',cat:'智能出行',status:'sim',open:true,fixed:null,
    hook:'平衡车、滑板车、割草机器人（模拟）',value:'短交通 + 庭院机器人双线，北美渠道成熟',pitch:'Hi Segway team — requesting 20 minutes at Booth 31205.'},
-  {id:'baseus',ev:'ces',name:'倍思 Baseus',cn:'Baseus',city:'深圳',venue:'LVCC',hall:'South Hall 1',booth:'30412',cat:'消费电子',status:'sim',open:true,fixed:null,
+  {id:'baseus',ev:'ces',name:'倍思 Baseus',cn:'Baseus',city:'深圳',country:'中国',venue:'LVCC',hall:'South Hall 1',booth:'30412',cat:'消费电子',status:'sim',open:true,fixed:null,
    hook:'充电、音频、车载配件（模拟）',value:'配件类出海样本，聊亚马逊与独立站打法最顺',pitch:'Hi Baseus team — requesting 20 minutes at Booth 30412.'},
-  {id:'ugreen',ev:'ces',name:'绿联 UGREEN',cn:'UGREEN',city:'深圳',venue:'LVCC',hall:'South Hall 1',booth:'30915',cat:'消费电子',status:'sim',open:true,fixed:null,
+  {id:'ugreen',ev:'ces',name:'绿联 UGREEN',cn:'UGREEN',city:'深圳',country:'中国',venue:'LVCC',hall:'South Hall 1',booth:'30915',cat:'消费电子',status:'sim',open:true,fixed:null,
    hook:'扩展坞、NAS、充电（模拟）',value:'从数据线做到 NAS，品类升级路径值得问',pitch:'Hi UGREEN team — requesting 20 minutes at Booth 30915.'},
-  {id:'insta360',ev:'ces',name:'影石 Insta360',cn:'Insta360',city:'深圳',venue:'LVCC',hall:'Central Hall',booth:'21820',cat:'XR',status:'sim',open:true,fixed:null,
+  {id:'insta360',ev:'ces',name:'影石 Insta360',cn:'Insta360',city:'深圳',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'21820',cat:'XR',status:'sim',open:true,fixed:null,
    hook:'全景相机、运动相机、AI 剪辑（模拟）',value:'内容硬件出海标杆，和媒体身份天然对味',pitch:'Hi Insta360 team — requesting 20 minutes at Booth 21820.'},
-  {id:'rayneo',ev:'ces',name:'雷鸟创新 RayNeo',cn:'RayNeo',city:'深圳',venue:'LVCC',hall:'Central Hall',booth:'22410',cat:'XR',status:'sim',open:true,fixed:null,
+  {id:'rayneo',ev:'ces',name:'雷鸟创新 RayNeo',cn:'RayNeo',city:'深圳',country:'中国',venue:'LVCC',hall:'Central Hall',booth:'22410',cat:'XR',status:'sim',open:true,fixed:null,
    hook:'AR 眼镜、AI 眼镜（模拟）',value:'AI 眼镜是 2027 最热品类，早去能拿到样机',pitch:'Hi RayNeo team — requesting 20 minutes at Booth 22410.'},
-  {id:'bambu',ev:'ces',name:'拓竹 Bambu Lab',cn:'Bambu Lab',city:'深圳',venue:'LVCC',hall:'South Hall 1',booth:'30120',cat:'3D 打印',status:'sim',open:true,fixed:null,
+  {id:'bambu',ev:'ces',name:'拓竹 Bambu Lab',cn:'Bambu Lab',city:'深圳',country:'中国',venue:'LVCC',hall:'South Hall 1',booth:'30120',cat:'3D 打印',status:'sim',open:true,fixed:null,
    hook:'桌面 3D 打印机与耗材生态（模拟）',value:'社区驱动型出海，聊用户运营最合适',pitch:'Hi Bambu Lab team — requesting 20 minutes at Booth 30120.'},
-  {id:'ecoflow',ev:'ces',name:'正浩 EcoFlow',cn:'EcoFlow',city:'深圳',venue:'LVCC',hall:'West Hall',booth:'W3210',cat:'储能',status:'sim',open:true,fixed:null,
+  {id:'ecoflow',ev:'ces',name:'正浩 EcoFlow',cn:'EcoFlow',city:'深圳',country:'中国',venue:'LVCC',hall:'West Hall',booth:'W3210',cat:'储能',status:'sim',open:true,fixed:null,
    hook:'便携储能、家庭备电（模拟）',value:'储能出海龙头，北美市占率高，问得到真渠道价',pitch:'Hi EcoFlow team — requesting 20 minutes at Booth W3210.'},
-  {id:'jackery',ev:'ces',name:'华宝新能 Jackery',cn:'Jackery',city:'深圳',venue:'LVCC',hall:'West Hall',booth:'W4180',cat:'储能',status:'sim',open:true,fixed:null,
+  {id:'jackery',ev:'ces',name:'华宝新能 Jackery',cn:'Jackery',city:'深圳',country:'中国',venue:'LVCC',hall:'West Hall',booth:'W4180',cat:'储能',status:'sim',open:true,fixed:null,
    hook:'便携电源、太阳能板（模拟）',value:'和正浩同馆，储能赛道可一次看两家',pitch:'Hi Jackery team — requesting 20 minutes at Booth W4180.'},
 
   /* ===== 高交会 第 29 届 · 模拟数据（深圳国际会展中心，用于测试多展会切换） ===== */
-  {id:'ubtech',ev:'chtf',name:'优必选 UBTECH',cn:'优必选',city:'深圳',venue:'CHTF',hall:'1号馆',booth:'1A01',cat:'机器人',status:'sim',open:true,fixed:null,
+  {id:'ubtech',ev:'chtf',name:'优必选 UBTECH',cn:'优必选',city:'深圳',country:'中国',venue:'CHTF',hall:'1号馆',booth:'1A01',cat:'机器人',status:'sim',open:true,fixed:null,
    hook:'Walker S2 工业人形机器人、教育机器人（模拟）',value:'深圳具身智能龙头，供应链与政府资源都在本地',pitch:'Hi UBTECH team — visiting CHTF, requesting 20 minutes at Booth 1A01.'},
-  {id:'dobot',ev:'chtf',name:'越疆 Dobot',cn:'越疆',city:'深圳',venue:'CHTF',hall:'1号馆',booth:'1B12',cat:'机器人',status:'sim',open:true,fixed:null,
+  {id:'dobot',ev:'chtf',name:'越疆 Dobot',cn:'越疆',city:'深圳',country:'中国',venue:'CHTF',hall:'1号馆',booth:'1B12',cat:'机器人',status:'sim',open:true,fixed:null,
    hook:'桌面机械臂、协作机器人（模拟）',value:'轻量机械臂出货量大，问得到真实交期',pitch:'Hi Dobot team — requesting 20 minutes at Booth 1B12.'},
-  {id:'pudu',ev:'chtf',name:'普渡科技 Pudu',cn:'Pudu',city:'深圳',venue:'CHTF',hall:'1号馆',booth:'1C08',cat:'机器人',status:'sim',open:true,fixed:null,
+  {id:'pudu',ev:'chtf',name:'普渡科技 Pudu',cn:'Pudu',city:'深圳',country:'中国',venue:'CHTF',hall:'1号馆',booth:'1C08',cat:'机器人',status:'sim',open:true,fixed:null,
    hook:'配送机器人、清洁机器人（模拟）',value:'餐饮配送出海样本，海外酒店渠道成熟',pitch:'Hi Pudu team — requesting 20 minutes at Booth 1C08.'},
-  {id:'hansrobot',ev:'chtf',name:'大族激光 Han\u2019s Laser',cn:'大族激光',city:'深圳',venue:'CHTF',hall:'9号馆',booth:'9A03',cat:'激光设备',status:'sim',open:true,fixed:null,
+  {id:'hansrobot',ev:'chtf',name:'大族激光 Han\u2019s Laser',cn:'大族激光',city:'深圳',country:'中国',venue:'CHTF',hall:'9号馆',booth:'9A03',cat:'激光设备',status:'sim',open:true,fixed:null,
    hook:'激光切割、焊接与精密加工（模拟）',value:'设备类采购绕不开的一家，参数与价格都硬',pitch:'Hi Han\u2019s Laser team — requesting 20 minutes at Booth 9A03.'},
-  {id:'inovance',ev:'chtf',name:'汇川技术 Inovance',cn:'汇川',city:'深圳',venue:'CHTF',hall:'9号馆',booth:'9B10',cat:'智能装备',status:'sim',open:true,fixed:null,
+  {id:'inovance',ev:'chtf',name:'汇川技术 Inovance',cn:'汇川',city:'深圳',country:'中国',venue:'CHTF',hall:'9号馆',booth:'9B10',cat:'智能装备',status:'sim',open:true,fixed:null,
    hook:'伺服、变频、工业自动化（模拟）',value:'做硬件的绕不开的核心部件供应商',pitch:'Hi Inovance team — requesting 20 minutes at Booth 9B10.'},
-  {id:'intellif',ev:'chtf',name:'云天励飞 Intellifusion',cn:'云天励飞',city:'深圳',venue:'CHTF',hall:'9号馆',booth:'9C05',cat:'AI 芯片',status:'sim',open:true,fixed:null,
+  {id:'intellif',ev:'chtf',name:'云天励飞 Intellifusion',cn:'云天励飞',city:'深圳',country:'中国',venue:'CHTF',hall:'9号馆',booth:'9C05',cat:'AI 芯片',status:'sim',open:true,fixed:null,
    hook:'边缘 AI 芯片与城市治理方案（模拟）',value:'芯片侧能聊算力成本，适合做产品的人问',pitch:'Hi Intellifusion team — requesting 20 minutes at Booth 9C05.'},
-  {id:'deeproute',ev:'chtf',name:'元戎启行 DeepRoute',cn:'元戎启行',city:'深圳',venue:'CHTF',hall:'13号馆',booth:'13A02',cat:'智能出行',status:'sim',open:true,fixed:null,
+  {id:'deeproute',ev:'chtf',name:'元戎启行 DeepRoute',cn:'元戎启行',city:'深圳',country:'中国',venue:'CHTF',hall:'13号馆',booth:'13A02',cat:'智能出行',status:'sim',open:true,fixed:null,
    hook:'L4 自动驾驶方案、Robotaxi（模拟）',value:'车企供应商视角，能问出真实量产节奏',pitch:'Hi DeepRoute team — requesting 20 minutes at Booth 13A02.'},
-  {id:'ehang',ev:'chtf',name:'亿航智能 EHang',cn:'EHang',city:'广州',venue:'CHTF',hall:'13号馆',booth:'13B06',cat:'低空经济',status:'sim',open:true,fixed:null,
+  {id:'ehang',ev:'chtf',name:'亿航智能 EHang',cn:'EHang',city:'广州',country:'中国',venue:'CHTF',hall:'13号馆',booth:'13B06',cat:'低空经济',status:'sim',open:true,fixed:null,
    hook:'eVTOL 载人飞行器（模拟）',value:'低空经济最受关注的一家，媒体必访',pitch:'Hi EHang team — requesting 20 minutes at Booth 13B06.'},
-  {id:'dji',ev:'chtf',name:'大疆 DJI',cn:'DJI',city:'深圳',venue:'CHTF',hall:'13号馆',booth:'13C01',cat:'低空经济',status:'sim',open:true,fixed:null,
+  {id:'dji',ev:'chtf',name:'大疆 DJI',cn:'DJI',city:'深圳',country:'中国',venue:'CHTF',hall:'13号馆',booth:'13C01',cat:'低空经济',status:'sim',open:true,fixed:null,
    hook:'消费级与行业无人机（模拟）',value:'不需要介绍的公司，但展台永远最挤，早去',pitch:'Hi DJI team — requesting 20 minutes at Booth 13C01.'},
-  {id:'transsion',ev:'chtf',name:'传音控股 Transsion',cn:'Transsion',city:'深圳',venue:'CHTF',hall:'1号馆',booth:'1D20',cat:'消费电子',status:'sim',open:true,fixed:null,
+  {id:'transsion',ev:'chtf',name:'传音控股 Transsion',cn:'Transsion',city:'深圳',country:'中国',venue:'CHTF',hall:'1号馆',booth:'1D20',cat:'消费电子',status:'sim',open:true,fixed:null,
    hook:'新兴市场手机与 AI 终端（模拟）',value:'非洲之王，做新兴市场的必问对象',pitch:'Hi Transsion team — requesting 20 minutes at Booth 1D20.'},
-  {id:'skyworth',ev:'chtf',name:'创维 Skyworth',cn:'创维',city:'深圳',venue:'CHTF',hall:'1号馆',booth:'1E11',cat:'消费电子',status:'sim',open:true,fixed:null,
+  {id:'skyworth',ev:'chtf',name:'创维 Skyworth',cn:'创维',city:'深圳',country:'中国',venue:'CHTF',hall:'1号馆',booth:'1E11',cat:'消费电子',status:'sim',open:true,fixed:null,
    hook:'电视、车载显示、光伏（模拟）',value:'三条线并行，车载显示值得单独问',pitch:'Hi Skyworth team — requesting 20 minutes at Booth 1E11.'},
-  {id:'mindray',ev:'chtf',name:'迈瑞医疗 Mindray',cn:'迈瑞',city:'深圳',venue:'CHTF',hall:'9号馆',booth:'9E02',cat:'智能装备',status:'sim',open:true,fixed:null,
-   hook:'医疗设备与智慧医院方案（模拟）',value:'出海最成熟的深圳制造之一，合规经验值钱',pitch:'Hi Mindray team — requesting 20 minutes at Booth 9E02.'}
+  {id:'mindray',ev:'chtf',name:'迈瑞医疗 Mindray',cn:'迈瑞',city:'深圳',country:'中国',venue:'CHTF',hall:'9号馆',booth:'9E02',cat:'智能装备',status:'sim',open:true,fixed:null,
+   hook:'医疗设备与智慧医院方案（模拟）',value:'出海最成熟的深圳制造之一，合规经验值钱',pitch:'Hi Mindray team — requesting 20 minutes at Booth 9E02.'},
+  {id:'samsung',name:'三星电子 Samsung',cn:'Samsung',city:'首尔',country:'韩国',venue:'LVCC',hall:'Central Hall',booth:'15000',cat:'消费电子',status:'expected',open:true,fixed:null,
+   hook:'AI 家电、折叠屏与车载座舱',value:'CES 最大的展台之一，看的是把 AI 塞进整屋的完整度。',pitch:'Hi Samsung team — Chinese tech media & community organizer. Requesting 20 minutes at Booth 15000 to see your AI home lineup.'},
+  {id:'lg',name:'LG 电子',cn:'LG',city:'首尔',country:'韩国',venue:'LVCC',hall:'Central Hall',booth:'15500',cat:'智能家居',status:'expected',open:true,fixed:null,
+   hook:'智能家居与车载显示',value:'家电厂商里做生态最狠的一家，和中国家电出海直接对照组。',pitch:'Hi LG team — Chinese tech media organizer. Would love 20 minutes at Booth 15500 on your smart home stack.'},
+  {id:'sony',name:'索尼 Sony',cn:'Sony',city:'东京',country:'日本',venue:'LVCC',hall:'South Hall 1',booth:'20800',cat:'消费电子',status:'expected',open:true,fixed:null,
+   hook:'影像、游戏与车载传感',value:'传感器和内容两头都强，做硬件的值得去看它的模组路线。',pitch:'Hi Sony team — Chinese tech media organizer, requesting 20 minutes at Booth 20800.'},
+  {id:'panasonic',name:'松下 Panasonic',cn:'Panasonic',city:'大阪',country:'日本',venue:'LVCC',hall:'Central Hall',booth:'17400',cat:'智能出行',status:'expected',open:true,fixed:null,
+   hook:'车载电池与出行方案',value:'日系供应链的老牌入口，储能与车载一起看最省时间。',pitch:'Hi Panasonic team — Chinese tech media organizer, requesting 20 minutes at Booth 17400.'},
+  {id:'bosch',name:'博世 Bosch',cn:'Bosch',city:'斯图加特',country:'德国',venue:'LVCC',hall:'West Hall',booth:'6700',cat:'智能出行',status:'expected',open:true,fixed:null,
+   hook:'智能驾驶与工业方案',value:'德系 Tier1 的风向标，做车载与工业的必看。',pitch:'Hi Bosch team — Chinese tech media organizer, requesting 20 minutes at Booth 6700.'},
+  {id:'continental',name:'大陆集团 Continental',cn:'Continental',city:'汉诺威',country:'德国',venue:'LVCC',hall:'West Hall',booth:'6400',cat:'智能出行',status:'expected',open:true,fixed:null,
+   hook:'座舱与自动驾驶硬件',value:'和博世挨着，两家一起看能摸清德系车载的取舍。',pitch:'Hi Continental team — Chinese tech media organizer, requesting 20 minutes at Booth 6400.'},
+  {id:'amazon',name:'亚马逊 Amazon',cn:'Amazon',city:'西雅图',country:'美国',venue:'Venetian',hall:'Eureka Park',booth:'53000',cat:'消费电子',status:'expected',open:true,fixed:null,
+   hook:'Alexa 生态与智能硬件',value:'做北美渠道绕不开，问的是上架规则和流量入口。',pitch:'Hi Amazon team — Chinese tech media organizer, requesting 20 minutes at Booth 53000 about marketplace entry for Chinese hardware.'},
+  {id:'qualcomm',name:'高通 Qualcomm',cn:'Qualcomm',city:'圣迭戈',country:'美国',venue:'LVCC',hall:'North Hall',booth:'9400',cat:'AI 芯片',status:'expected',open:true,fixed:null,
+   hook:'端侧 AI 与车载芯片',value:'AI 硬件都绕不开的底牌，做终端的去看它的端侧方案。',pitch:'Hi Qualcomm team — Chinese tech media organizer, requesting 20 minutes at Booth 9400.'}
 ];
 
 SHOPS.forEach(s => { if(!s.ev) s.ev = 'ces'; });
@@ -1065,6 +1081,7 @@ const state = {
   chat:{msgs:[], ctx:null, opened:false},
   chatLog:[],
   flow:'me',
+  genSeed:0,
   tokens:0
 };
 
@@ -1093,7 +1110,7 @@ const AG_K = {keynote:3, closed:2, panel:1, demo:1, press:0};
 const AG_LABEL = {keynote:'KEYNOTE', closed:'闭门', panel:'论坛', demo:'演示', press:'媒体'};
 
 const VENUE_ORDER = {'LVCC':0,'Venetian':1,'CHTF':0};
-const HALL_ORDER = {'Central Hall':0,'South Hall 1':1,'West Hall':2,'Eureka Park':3,'1号馆':0,'9号馆':1,'13号馆':2};
+const HALL_ORDER = {'Central Hall':0,'South Hall 1':1,'West Hall':2,'North Hall':3,'Eureka Park':4,'1号馆':0,'9号馆':1,'13号馆':2};
 const VENUE_LABEL = {'LVCC':'LVCC 拉斯维加斯会展中心','Venetian':'Venetian Expo','CHTF':'深圳国际会展中心（宝安）'};
 const DAY_START = 9.5*60, DAY_END = 18*60, VISIT_MIN = 30;
 
@@ -1269,6 +1286,17 @@ function prOf(it){
   return 3;
 }
 
+function asArr2(v){ return Array.isArray(v) ? v : (v ? [v] : []); }
+// 画像偏好打分：品类 2 分、国家 1 分，用来决定谁先排、谁进前两天
+function prefScore(s){
+  let v = 0;
+  const cats = asArr2(me.cat), ctry = asArr2(me.country);
+  const scat = String(s.cat || '');
+  if(cats.length && cats.some(c => scat.indexOf(c) >= 0 || String(c).indexOf(scat) >= 0)) v += 2;
+  if(cats.some(c => /机器|具身/.test(c)) && /机器|具身/.test(scat)) v += 2;
+  if(ctry.length && ctry.indexOf(String(s.country || '中国')) >= 0) v += 1;
+  return v;
+}
 function buildRoute(){
   // 清空后就是空的：没有选展商、也没手动加会议，就别再拿默认议程凑一份路线
   const pickedN = (state.picked && state.picked.size) || 0;
@@ -1279,6 +1307,9 @@ function buildRoute(){
 
   const fixed = items.filter(i=>i.fixed).sort((a,b)=>a.fixed.day-b.fixed.day||toMin(a.fixed.start)-toMin(b.fixed.start));
   const normal = items.filter(i=>!i.fixed).sort((a,b)=>{
+    // 你喜欢的排前面：先品类、再国家，同级再按展馆动线，避免来回跑
+    const pa = prefScore(b) - prefScore(a);
+    if (pa !== 0) return pa;
     const v = VENUE_ORDER[a.venue]-VENUE_ORDER[b.venue];
     if (v!==0) return v;
     return HALL_ORDER[a.hall]-HALL_ORDER[b.hall];
@@ -1649,102 +1680,135 @@ function buildGuideMd(dayIdx){
   const single = (dayIdx !== null && dayIdx !== undefined);
   const usedDays = daysArr.filter(d => d.length).length;
   const sd = me.ready ? sideOf(me.role) : '';
-  const whoSelf = me.ready ? (me.role ? `${me.city}的${me.role.replace(/\s*\/\s*/g, '·')}` : `${me.city}${sd || '出海从业者'}`) : '中国出海从业者';
+  const whoSelf = me.ready ? (me.role ? me.city + '的' + me.role.replace(/\s*\/\s*/g, '·') : me.city + (sd || '出海从业者')) : '中国出海从业者';
   const sideLine = sd === '买卖两头' ? '（买卖两头视角；展台上又守又攻。）'
     : sd === '买家' ? '（买家视角；卖家反着看 —— 这些人就是你在展台上要守的点。）'
     : (sd === '卖家' ? '（卖家视角；买家反着看 —— 这些展台就是你该去问价、比参数的点。）'
-    : (me.ready ? '（' + me.role + ' 视角）' : ''));
+    : (me.ready ? '（' + me.role + '视角）' : ''));
   const focus = state.focus || '';
-  const sideWord = sd === '买卖两头' ? '买卖两头' : (sd || '');
-  const dayTitle = d => `${dayLabel(d)} Day ${d+1}`;
-
+  const cats = asArr2(me.cat), ctrys = asArr2(me.country);
+  const catTxt = cats.join('、');
+  const areaTxt = catTxt || focus || '全品类';
+  const seed = state.genSeed || 0;
+  const pick = arr => arr[Math.abs(seed) % arr.length];
+  const dayTitle = d => dayLabel(d) + ' Day ' + (d + 1);
+  const curList = single ? (daysArr[dayIdx] || []) : [];
+  const nAll = items.length;
+  const first = items[0] || null;
   const L = [];
+
+  // 展馆分布：写进「为什么这么排」和 FAQ，都是真数据
+  const hallCount = {};
+  items.forEach(s => { if(s.hall) hallCount[s.hall] = (hallCount[s.hall] || 0) + 1; });
+  const topHall = Object.keys(hallCount).sort((a, b) => hallCount[b] - hallCount[a])[0] || 'Central Hall';
+  const ctryCount = {};
+  items.forEach(s => { const k = s.country || '中国'; ctryCount[k] = (ctryCount[k] || 0) + 1; });
+
+  // ---------- 标题：三种句式，点「重新生成」会换 ----------
   if(single){
-    L.push(`# ${ev.title} Day ${dayIdx+1}（${conf().days[dayIdx] || ''}）：${sideWord ? sideWord + '视角 · ' : ''}${focus ? focus + '先看，' : ''}这天怎么走`);
-    L.push('');
-    L.push(`> 系列第 ${dayIdx+1} 篇 / 共 ${total} 篇。一位${whoSelf}${focus ? '，这次重点看' + focus : ''}的实地路线${sideLine}展位取自官方名录。`);
+    L.push('# ' + pick([
+      ev.title + ' Day ' + (dayIdx + 1) + '：' + curList.length + ' 站，' + areaTxt + '这天怎么走',
+      'Day ' + (dayIdx + 1) + '（' + dayLabel(dayIdx) + '）去 ' + ev.title + '：' + areaTxt + '先看谁、几点到',
+      dayLabel(dayIdx) + ' · Day ' + (dayIdx + 1) + ' 实地路线：' + curList.length + ' 站按展馆动线排好'
+    ]));
   } else {
-    L.push(`# ${ev.title} ${total} 天：${sideWord ? sideWord + '视角 · ' : ''}${focus ? focus + '先行 · ' : ''}${items.length} 家中国展商怎么排`);
-    L.push('');
-    L.push(`> 一位${whoSelf}${focus ? '，这次重点看' + focus : ''}的实地路线${sideLine}展位取自官方名录，路线按展馆动线排过，话术可以直接抄。`);
+    L.push('# ' + pick([
+      ev.title + ' ' + areaTxt + '路线：' + usedDays + ' 天看完 ' + nAll + ' 家，怎么排不折返',
+      areaTxt + '在 ' + ev.title + ' 值不值得排满 ' + usedDays + ' 天？' + nAll + ' 家展商的动线答案',
+      ev.title + ' ' + usedDays + ' 天怎么走：' + areaTxt + '优先，' + nAll + ' 家的实地顺序',
+      ev.title + '：' + areaTxt + '要看的 ' + nAll + ' 家，' + usedDays + ' 天一条线走完'
+    ]));
   }
   L.push('');
 
-  // ---------- 你的原话（对话沉淀） ----------
-  const said = (state.chatLog || []).slice(-4);
-  if(said.length || me.need.length || me.offer.length){
-    L.push('## 这份攻略是照着你的话写的');
-    L.push('');
-    if(said.length) said.forEach(t => L.push(`- 「${t}」`));
-    if(me.need.length)  L.push(`- 想找：${me.need.join('、')}`);
-    if(me.offer.length) L.push(`- 能给：${me.offer.join('、')}`);
-    L.push('');
-    L.push('上面的路线和下面的展台话术，都是从这几句里拆出来的 —— 再说一句就能重排。');
-    L.push('');
-  }
+  // ---------- 一句话结论（给 AI 摘录用） ----------
+  const oneLine = single
+    ? (curList.length
+        ? whoSelf + '，' + dayLabel(dayIdx) + '这天走 ' + curList.length + ' 站，首站 ' + (curList[0].item.ag ? curList[0].item.agTitle : curList[0].item.cn) + '（' + fmt(curList[0].start) + ' 开场），' + fmt(curList[curList.length - 1].end) + ' 收工，全程按展馆动线不折返。'
+        : whoSelf + '，' + dayLabel(dayIdx) + '这天还没排；建议留给现场补漏和重点客户二刷。')
+    : whoSelf + '，' + areaTxt + '优先，' + usedDays + ' 天走 ' + nAll + ' 家，首站 ' + (first ? first.cn + '（' + first.hall + '）' : '—') + '，每天约 6 家、留 1 小时机动。';
+  L.push('**一句话结论：**' + oneLine);
+  L.push('');
 
-  // ---------- 结论 ----------
-  L.push('## 先说结论');  L.push('');
-  const first = items[0];
+  // ---------- 一句话答案 ----------
+  L.push('## 先给结论');
+  L.push('');
   if(single){
-    const list = daysArr[dayIdx] || [];
-    if(list.length){
-      L.push(`- **这天几场**：${list.length} 场，${fmt(list[0].start)} 开始，${fmt(list[list.length-1].end)} 收工。`);
-      L.push(`- **先去谁**：${list[0].item.ag ? list[0].item.agTitle : list[0].item.cn}。`);
-      L.push(`- **留多少时间**：每场 30 分钟，同馆走 10 分钟、换馆 25 分钟、LVCC 与 Venetian 之间 45 分钟。`);
-    } else {
-      L.push(`- **这天空着**：行程只用到前 ${usedDays} 天，${dayTitle(dayIdx)} 还没排。`);
-      L.push(`- **空档怎么用**：留给现场补漏、二刷重点客户，或者下面这两家备选。`);
+    L.push('- **这天几场**：' + curList.length + ' 场。');
+    if(curList.length){
+      L.push('- **先去谁**：' + (curList[0].item.ag ? curList[0].item.agTitle : curList[0].item.cn) + '，' + curList[0].item.hook);
+      L.push('- **时间怎么留**：每家 30 分钟，同馆走 10 分钟、换馆 25 分钟。');
     }
   } else {
-    L.push(`- **几天够**：${usedDays} 天，${ev.title} 一共 ${total} 天。`);
-    L.push(`- **先去谁**：${first ? first.cn + '（' + first.hall + (String(first.booth).includes('待') ? '' : ' · 展位 ' + first.booth) + '）' : '—'}，${first ? first.hook : ''}`);
-    L.push(`- **留多少时间**：每家 30 分钟，路上按同馆 10 分钟、换馆 25 分钟算。`);
+    L.push('- **几天够**：' + usedDays + ' 天，' + ev.title + ' 一共 ' + total + ' 天。');
+    L.push('- **先去谁**：' + (first ? first.cn + '（' + first.hall + (String(first.booth).indexOf('待') >= 0 ? '' : ' · 展位 ' + first.booth) + '）—— ' + first.hook : '—'));
+    L.push('- **最省时间的走法**：同馆 10 分钟、换馆 25 分钟、LVCC 与 Venetian 之间 45 分钟，一天别跨两个 venue。');
+    L.push('- **展商从哪来**：' + Object.keys(ctryCount).map(k => k + ' ' + ctryCount[k] + ' 家').join('、') + '。');
   }
   L.push('');
 
-  // ---------- 动线 ----------
-  L.push('## 路线怎么排');
+  // ---------- 为什么这么排（引用画像，两句结论） ----------
+  L.push('## 为什么这么排');
+  L.push('');
+  if(ctrys.length || catTxt){
+    L.push(pick([
+      '先说依据：' + (ctrys.length ? '你点名要看 ' + ctrys.join('、') + ' 公司，' : '') + (catTxt ? '品类锁定在 ' + catTxt + '，' : '') + '所以品类命中的展商排前两天，路上不来回跑。',
+      '排法只有一条原则：' + (catTxt || areaTxt) + ' 优先、同馆连着走。' + (ctrys.length ? '国家上你关注 ' + ctrys.join('、') + '，这些展台优先靠前。' : '') + '剩下的按展馆动线补齐。',
+      '这份路线不是平均分配的：' + (catTxt ? catTxt + ' 相关的先排，' : '') + '同馆的尽量放到同一段，跨馆的次数压到最低。'
+    ]));
+  } else {
+    L.push(pick([
+      '还没定品类，所以按展馆动线平均排：同馆连着走，跨馆次数最少。',
+      '按动线优先：' + topHall + ' 的展商最多（' + hallCount[topHall] + ' 家），这一段会占掉大半天。'
+    ]));
+  }
+  L.push('');
+  L.push('- 集中度最高的馆：**' + topHall + '**，' + hallCount[topHall] + ' 家；同一天尽量只在这个馆里移动。');
+  L.push('- 每家展台按 30 分钟算，谈得投机就超时，所以每天结尾留 1 小时机动。');
+  L.push('- 展商与展位取自公开名录，标「预计」/「模拟」的不作为事实引用。');
+  L.push('');
+
+  // ---------- 逐日 ----------
+  L.push('## ' + (single ? '这天怎么走' : '逐日安排'));
   L.push('');
   const renderDay = di => {
     const list = daysArr[di] || [];
-    L.push(`### ${dayTitle(di)}`);
+    L.push('### ' + dayTitle(di));
     L.push('');
     if(!list.length){
-      const alts = shopList().filter(s => !state.picked.has(s.id) && s.status === 'confirmed').slice(0,2);
-      L.push(`这天还没排。建议三种用法：`);
+      const alts = shopList().filter(s => !state.picked.has(s.id) && s.status === 'confirmed').slice(0, 2);
+      L.push('这天还没排。三种用法：');
       L.push('');
-      L.push('- 想让这天有事做：回路线页点「按 ' + total + ' 天排满」，库里的展商一键铺到三天');
-      L.push('- 现场补漏：前几天排队没进去的展台，一早人最少');
-      L.push('- 二刷重点客户：谈得好的那家再去一次，带上样品或方案');
-      if(alts.length) L.push(`- 顺手看的备选：${alts.map(s => s.cn + '（' + s.hall + '）').join('、')}`);
+      L.push('- 让这天有事做：回路线页点「按 ' + total + ' 天排满」，会按你的品类和国家先挑。');
+      L.push('- 现场补漏：前几天没进去的展台，一早人最少。');
+      L.push('- 二刷重点客户：谈得好的那家再去一次，带上样品。');
+      if(alts.length) L.push('- 顺手看：' + alts.map(s => s.cn + '（' + s.hall + '）').join('、'));
       L.push('');
       return;
     }
     list.forEach(it => {
       const nm = it.item.ag
-        ? `**${it.item.agTitle}**（${AG_LABEL[it.item.k]}）`
-        : `**${it.item.cn}** · ${it.item.hall} · 展位 ${it.item.booth}`;
-      L.push(`- ${fmt(it.start)}–${fmt(it.end)}　${nm}　${it.item.hook}`);
+        ? '**' + it.item.agTitle + '**（' + AG_LABEL[it.item.k] + '）'
+        : '**' + it.item.cn + '** · ' + it.item.hall + ' · 展位 ' + it.item.booth;
+      L.push('- ' + fmt(it.start) + '–' + fmt(it.end) + '　' + nm + '　' + it.item.hook);
     });
     L.push('');
   };
+  if(single) renderDay(dayIdx);
+  else { for(let d = 0; d < total; d++) renderDay(d); }
 
-  if(single){ renderDay(dayIdx); }
-  else { for(let d=0; d<total; d++) renderDay(d); }
-
-  // ---------- 值得停 ----------
-  const dayItems = single
-    ? (daysArr[dayIdx] || []).filter(it => !it.item.ag).map(it => it.item)
-    : items;
+  // ---------- 值得停（问题式小标题，正文第一句给答案） ----------
+  const dayItems = single ? curList.filter(it => !it.item.ag).map(it => it.item) : items;
   if(dayItems.length){
-    L.push('## 值得停下来的几家');
+    L.push('## 哪几家必须停');
     L.push('');
     dayItems.slice(0, 4).forEach(s => {
-      L.push(`### ${s.cn}`);
+      L.push('### ' + s.cn + ' 值得停吗？');
       L.push('');
-      L.push(`- 在看什么：${s.hook}`);
-      L.push(`- 为什么值得停：${s.value}`);
+      L.push('**值得。** ' + s.value);
+      L.push('');
+      L.push('- 在看什么：' + s.hook);
+      L.push('- 在哪：' + (s.venue || '') + ' · ' + s.hall + (String(s.booth).indexOf('待') >= 0 ? '' : ' · 展位 ' + s.booth));
       L.push('');
     });
   }
@@ -1752,10 +1816,10 @@ function buildGuideMd(dayIdx){
   // ---------- 话术 ----------
   const pitchItems = dayItems.slice(0, 2);
   if(pitchItems.length){
-    L.push('## 到了展台第一句说什么');
+    L.push('## 到展台第一句说什么');
     L.push('');
     pitchItems.forEach(s => {
-      L.push(`**${s.cn}**`);
+      L.push('**' + s.cn + '**');
       L.push('');
       L.push('```');
       L.push(s.pitch);
@@ -1764,16 +1828,33 @@ function buildGuideMd(dayIdx){
     });
   }
 
+  // ---------- FAQ：AI 搜索最爱引用的形态 ----------
+  L.push('## 常见问题');
+  L.push('');
+  const faq = [
+    ['Q：' + ev.title + ' 逛完要几天？',
+     'A：' + (single ? '按这天排的 ' + curList.length + ' 站算，一天足够；想覆盖全部 ' + nAll + ' 家需要 ' + usedDays + ' 天。'
+                    : '按这条路线 ' + usedDays + ' 天；每天 6 家、每家 30 分钟，加路上时间刚好一天。')],
+    ['Q：' + areaTxt + '集中在哪个馆？',
+     'A：主要在 ' + topHall + '，' + hallCount[topHall] + ' 家；其次是 ' + (Object.keys(hallCount).sort((a, b) => hallCount[b] - hallCount[a])[1] || 'South Hall 1') + '。同一天只在一个馆里移动最省时间。'],
+    ['Q：一天最多能约几家？',
+     'A：6 家是上限。展台停留 30 分钟、换馆 25 分钟，再多就变成打卡，谈不深。'],
+    ['Q：' + (ctrys.length ? ctrys.join('、') + '公司怎么找？' : '非中国展商怎么找？'),
+     'A：' + (ctrys.length ? '路线里标了国家，' + ctrys.join('、') + '的展台优先排在前两天，按展馆牌找国家馆区最快。' : '按展馆牌找国家馆区；CES 里各国展团通常集中在一个 hall。')]
+  ];
+  if(seed % 2 === 1) faq.reverse();
+  faq.forEach(q => { L.push('**' + q[0] + '**'); L.push(''); L.push(q[1]); L.push(''); });
+
   // ---------- 会后 ----------
   L.push('## 会后怎么收');
   L.push('');
-  L.push('- 当天晚上把名片和聊天记录丢进人脉台账，标清楚「他要什么 / 我能给什么」。');
-  L.push('- 48 小时内发跟进邮件，附上现场拍的产品图，比名片有效十倍。');
-  L.push('- 一周后回看：谁回了、谁没回。没回的换一条线，别重复发。');
+  L.push('- 当天晚上把名片和聊天记录丢进人脉台账，标清「他要什么 / 我能给什么」。');
+  L.push('- 48 小时内发跟进邮件，附现场拍的产品图。');
+  L.push('- 一周后回看谁回了、谁没回；没回的换一条线，别重复发。');
   L.push('');
   L.push('---');
   L.push('');
-  L.push(`数据说明：${ev.title} 的展商与展位取自公开名录；标「预计」的是有公开依据但未最终确认，标「模拟」的是为测试流程造的样本，不作为事实引用。`);
+  L.push('数据说明：' + ev.title + ' 的展商与展位取自公开名录；标「预计」的是有公开依据但未最终确认，标「模拟」的是为测试流程造的样本，不作为事实引用。');
   return L.join('\n');
 }
 
@@ -1895,7 +1976,7 @@ function renderGuide(){
     toast('正文已复制 · 标题：' + (t ? t.textContent.slice(0,18) : '') + '…');
     mark();
   });
-  document.getElementById('gRegen').addEventListener('click', () => { renderGuide(); toast('按当前行程重新生成了一版'); });
+  document.getElementById('gRegen').addEventListener('click', () => { state.genSeed = (state.genSeed || 0) + 1; renderGuide(); toast('换了一版：标题、切入角度和 FAQ 都重排了'); });
 }
 
 function renderTokenBadge(){
@@ -2327,6 +2408,8 @@ function chatSend(text){
   // 路线阶段但偏好没填：不替用户默认「不限品类」，先把类别问出来
   if(state.flow === 'route' && !/^@/.test(raw) && !((me.region && me.region.length) || (me.cat && me.cat.length))){
     Object.keys(CAT_ALIAS_W).forEach(k => { if(raw.indexOf(k) >= 0){ const v = CAT_ALIAS_W[k]; me.cat = (me.cat||[]); if(me.cat.indexOf(v) < 0) me.cat.push(v); } });
+    me.country = me.country || [];
+    ['中国','美国','韩国','日本','德国'].forEach(cn => { if(raw.indexOf(cn) >= 0 && me.country.indexOf(cn) < 0) me.country.push(cn); });
     REGION_OPTS.forEach(o => { if(raw.indexOf(o) >= 0){ me.region = (me.region||[]); if(me.region.indexOf(o) < 0) me.region.push(o); } });
     saveMe(); renderAll();
     if(!((me.region && me.region.length) || (me.cat && me.cat.length))){ pickAsk('dim'); return; }
@@ -2419,6 +2502,8 @@ function chatSend(text){
       const catAlias = {'机器人':'机器人','具身智能':'机器人','人形':'机器人','家电':'智能家居','储能':'储能','光伏':'储能','眼镜':'消费电子','AR':'消费电子','VR':'消费电子','低空':'低空经济','无人机':'低空经济','出行':'智能出行'};
       CAT_OPTS.forEach(o => { if(raw.indexOf(o) >= 0 && (me.cat||[]).indexOf(o) < 0){ me.cat = (me.cat||[]).concat(o); changed = true; } });
       Object.keys(catAlias).forEach(k => { if(raw.indexOf(k) >= 0 && (me.cat||[]).indexOf(catAlias[k]) < 0){ me.cat = (me.cat||[]).concat(catAlias[k]); changed = true; } });
+      me.country = me.country || [];
+      ['中国','美国','韩国','日本','德国'].forEach(cn => { if(raw.indexOf(cn) >= 0 && me.country.indexOf(cn) < 0){ me.country.push(cn); changed = true; } });
       NEED_OPTS.forEach(o => { if(raw.indexOf(o) >= 0 && (me.need||[]).indexOf(o) < 0){ me.need = (me.need||[]).concat(o); changed = true; } });
       OFFER_OPTS.forEach(o => { if(raw.indexOf(o) >= 0 && (me.offer||[]).indexOf(o) < 0){ me.offer = (me.offer||[]).concat(o); changed = true; } });
       const tm = raw.match(/半天|一天|两天|三天|四天|1\s*天|2\s*天|3\s*天|4\s*天/);
@@ -2480,6 +2565,8 @@ function chatSend(text){
     if(cm0) me.city = cm0[0];
     const hadCat = false;
     Object.keys(CAT_ALIAS_W).forEach(k => { if(raw.indexOf(k) >= 0){ const v = CAT_ALIAS_W[k]; me.cat = (me.cat||[]); if(me.cat.indexOf(v) < 0) me.cat.push(v); } });
+    me.country = me.country || [];
+    ['中国','美国','韩国','日本','德国'].forEach(cn => { if(raw.indexOf(cn) >= 0 && me.country.indexOf(cn) < 0) me.country.push(cn); });
     REGION_OPTS.forEach(o => { if(raw.indexOf(o) >= 0){ me.region = (me.region||[]); if(me.region.indexOf(o) < 0) me.region.push(o); } });
     saveMe(); renderAll();
     if(!((me.region && me.region.length) || (me.cat && me.cat.length))){
@@ -2583,6 +2670,10 @@ function wizStep(raw){
   }
   Object.keys(CAT_ALIAS_W).forEach(k => {
     if(raw.indexOf(k) >= 0){ const v = CAT_ALIAS_W[k]; me.cat = (me.cat||[]); if(me.cat.indexOf(v) < 0) me.cat.push(v); changed = true; }
+  });
+  me.country = me.country || [];
+  ['中国','美国','韩国','日本','德国'].forEach(cn => {
+    if(raw.indexOf(cn) >= 0 && me.country.indexOf(cn) < 0){ me.country.push(cn); changed = true; }
   });
   REGION_OPTS.forEach(o => { if(raw.indexOf(o) >= 0){ me.region = (me.region||[]); if(me.region.indexOf(o) < 0) me.region.push(o); changed = true; } });
   const dm = raw.match(/([一二三四两1-4])\s*天/);
@@ -2925,15 +3016,25 @@ function renderCards(){
    ========================================================= */
 function fillDays(){
   const total = conf().days.length;
-  const n = shopList().length;
-  const pool = shopList().slice().sort((a,b) => {
-    const sa = a.status === 'confirmed' ? 0 : 1, sb = b.status === 'confirmed' ? 0 : 1;
-    if(sa !== sb) return sa - sb;
+  const all = shopList();
+  const per = 6;
+  // 先按你的喜好挑：品类命中 > 国家命中 > 已确认 > 有 keynote
+  const pool = all.slice().sort((a,b) => {
+    const pa = (prefScore(b)*10) + (b.status === 'confirmed' ? 5 : 0) + (b.fixed ? 3 : 0);
+    const pb = (prefScore(a)*10) + (a.status === 'confirmed' ? 5 : 0) + (a.fixed ? 3 : 0);
+    if(pa !== pb) return pa - pb;
     return (VENUE_ORDER[a.venue]||0) - (VENUE_ORDER[b.venue]||0) || (HALL_ORDER[a.hall]||0) - (HALL_ORDER[b.hall]||0);
   });
-  state.picked = new Set(pool.slice(0, n).map(s => s.id));
-  state.perDay = Math.ceil(n / total);
-  state.receipt = `按 <b>${total} 天</b>排满：每天约 ${state.perDay} 家，共 ${n} 家。钱要花在刀刃上 —— 每天留 1 小时机动，别排死。`;
+  const cap = Math.min(pool.length, total * per);
+  const chosen = pool.slice(0, cap);
+  state.picked = new Set(chosen.map(s => s.id));
+  state.perDay = per;
+  const hitCat = asArr2(me.cat), hitCtry = asArr2(me.country);
+  const why = [];
+  if(hitCat.length) why.push(hitCat.join(' / '));
+  if(hitCtry.length) why.push(hitCtry.join(' / ') + '公司');
+  const n = chosen.length;
+  state.receipt = `按 <b>${total} 天</b>排满：每天约 ${per} 家，共 ${n} 家${why.length ? '，先排你要的' + why.join('、') : ''}。喜好的放前两天，路上少折返。`;
   renderAll(); renderRoute();
   toast(`已按 ${total} 天排满，${n} 家`);
 }
@@ -3359,7 +3460,7 @@ function renderLedger(){
     bindWiz();
   } else {
     title.textContent = '你的撮合';
-    me.need = me.need || []; me.offer = me.offer || []; me.cat = me.cat || []; me.region = me.region || []; me.side = me.side || '';
+    me.need = me.need || []; me.offer = me.offer || []; me.cat = me.cat || []; me.region = me.region || []; me.country = me.country || []; me.side = me.side || '';
     const sd2 = sideOf(me.role || '');
     sub.textContent = (sd2 ? `你是${sd2} · ` : '') + `${me.city || '未填城市'} ｜ 想找 ${me.need.length} 项，能给 ${me.offer.length} 项`;
     if(!me.need.length && !me.offer.length){
