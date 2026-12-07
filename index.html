@@ -2220,7 +2220,8 @@ function buildGuideMd(dayIdx){
   const areaTxt = catTxt || focus || '全品类';
   const seed = state.genSeed || 0;
   const pick = arr => arr[Math.abs(seed) % arr.length];
-  const dayTitle = d => dayLabel(d) + ' Day ' + (d + 1);
+  const seqN = i => { let n = 0; for(let j = 0; j <= i; j++){ if((daysArr[j] || []).length) n++; } return n || 1; };
+  const dayTitle = d => dayLabel(d) + ' Day ' + seqN(d);
   const curList = single ? (daysArr[dayIdx] || []) : [];
   const nAll = items.length;
   const first = items[0] || null;
@@ -2236,9 +2237,9 @@ function buildGuideMd(dayIdx){
   // ---------- 标题：三种句式，点「重新生成」会换 ----------
   if(single){
     L.push('# ' + pick([
-      ev.title + ' Day ' + (dayIdx + 1) + '：' + curList.length + ' 站，' + areaTxt + '这天怎么走',
-      'Day ' + (dayIdx + 1) + '（' + dayLabel(dayIdx) + '）去 ' + ev.title + '：' + areaTxt + '先看谁、几点到',
-      dayLabel(dayIdx) + ' · Day ' + (dayIdx + 1) + ' 实地路线：' + curList.length + ' 站按展馆动线排好'
+      ev.title + ' Day ' + seqN(dayIdx) + '：' + curList.length + ' 站，' + areaTxt + '这天怎么走',
+      'Day ' + seqN(dayIdx) + '（' + dayLabel(dayIdx) + '）去 ' + ev.title + '：' + areaTxt + '先看谁、几点到',
+      dayLabel(dayIdx) + ' · Day ' + seqN(dayIdx) + ' 实地路线：' + curList.length + ' 站按展馆动线排好'
     ]));
   } else {
     L.push('# ' + pick([
@@ -2459,7 +2460,7 @@ function renderGuide(){
 
   const tabs = `<div class="evtabs" style="margin-bottom:20px">
     <button class="evtab ${cur==='all'?'on':''}" data-gd="all">合辑<em>${total} 篇</em></button>
-    ${dayIdxList.map(i => `<button class="evtab ${cur===i?'on':''}" data-gd="${i}">DAY ${i+1}<em>${conf().days[i]}</em></button>`).join('')}
+    ${dayIdxList.map(i => `<button class="evtab ${cur===i?'on':''}" data-gd="${i}">DAY ${dayIdxList.indexOf(i)+1}<em>${conf().days[i]}</em></button>`).join('')}
   </div>`;
 
   box.innerHTML = `<div class="guide">
@@ -3708,6 +3709,8 @@ function renderRoute(){
   </div>`;
 
   const manyEmpty = emptyDays.length > 2;
+  const seqOf = {};
+  { let _k = 0; r.days.forEach((l, i) => { if(l.length) seqOf[i] = ++_k; }); }
   r.days.forEach((list,di)=>{
     if(!list.length && manyEmpty) return;
     if(!list.length){
@@ -3726,7 +3729,7 @@ function renderRoute(){
     const T = transit();
     const dep = Math.max(0, list[0].start - T.comm - T.pre);
     h+=`<div class="dayblock"><div class="dayhead">
-      <span class="dnum">DAY ${di+1}</span>
+      <span class="dnum">DAY ${seqOf[di] || (di+1)}</span>
       <span class="dname">${dayLabel(di)} · ${conf().title}</span>
       <span class="dsum">${fmt(list[0].start)} – ${fmt(endMin)} · ${list.length} 场</span>
     </div>
