@@ -721,8 +721,8 @@
         <h2>我的路线</h2>
         <p>按场馆分区 + 步行时间自动排序，keynote 等固定时段优先占位。不会让你在 Central 和 Venetian 之间来回跑。</p>
       </div>
-      <div id="agendaBody"></div>
       <div id="routeBody"></div>
+      <div id="agendaBody"></div>
     </section>
 
     <!-- ============ 视图：对接包 ============ -->
@@ -1887,6 +1887,7 @@ function renderAgenda(){
     box.innerHTML = `<div class="agenda"><div class="aghead"><b>会议日程</b><span>先加几家展商，这里才会按时间把它们插进路线</span></div></div>`;
     return;
   }
+  const open = !!state.agOpen;
   const rows = list.map(a => {
     const on = state.agenda.has(agKey(a));
     return `<div class="agrow">
@@ -1895,13 +1896,20 @@ function renderAgenda(){
         <div class="an">${a.title}<span class="agtag">${AG_LABEL[a.k]}</span></div>
         <div class="aw">${a.where}</div>
       </div>
-      <button class="btn ghost ${on?'on':''} agact" data-ag="${agKey(a)}">${on?'✓ 在行程里':'+ 加入行程'}</button>
+      <button class="btn ghost ${on?'on':''} agact" data-ag="${agKey(a)}">${on?'✓ 已在行程 · 移除':'顺手塞进去'}</button>
     </div>`;
   }).join('');
   box.innerHTML = `<div class="agenda">
-    <div class="aghead"><b>会议日程</b><span>加进行程后，路线会自动给它们留位置；撞车会当场提示</span></div>
-    ${rows}
+    <div class="aghead" style="cursor:pointer" id="agToggle">
+      <b>可选：论坛 / 发布会（${agendaN}/${list.length} 已在行程）</b>
+      <span>路线已经排好了。想把某场论坛也塞进去，点下面那条，我会在当天找空档插进去，不用重新排。</span>
+      <span style="margin-left:auto;color:var(--accent);font-weight:700">${open?'收起 ▲':'展开 ▼'}</span>
+    </div>
+    ${open ? rows : ''}
   </div>`;
+  const tg = document.getElementById('agToggle');
+  if(tg) tg.addEventListener('click', () => { state.agOpen = !open; renderAgenda(); });
+  if(!open) return;
   box.querySelectorAll('[data-ag]').forEach(b => {
     b.addEventListener('click', () => {
       const k = b.dataset.ag;
@@ -3441,6 +3449,12 @@ function renderRoute(){
   if(fx) fx.addEventListener('click', ()=>applyConflictFix(fx.dataset.keep, fx.dataset.drop));
   const sa = document.getElementById('seeAgenda');
   if(sa) sa.addEventListener('click', ()=>{ const el=document.getElementById('agendaBody'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); });
+  // 路线已经在眼前，就别再摆「生成路线」按钮
+  const abr = document.getElementById('abRoute');
+  if(abr) abr.style.display = 'none';
+  const rNow = buildRoute();
+  const hint = document.getElementById('abHint');
+  if(hint && rNow) hint.textContent = `已生成 · 预计 ${rNow.days.filter(d=>d.length).length} 天走完，含 ${Math.round(rNow.totalWalk/6)/10} 小时步行；改勾选会自动重排`;
 }
 
 /* =========================================================
@@ -3884,6 +3898,10 @@ function switchView(v){
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
   window.scrollTo({top:0,behavior:'smooth'});
   if(v==='route'){ renderAgenda(); renderRoute(); }
+  else {
+    const abr = document.getElementById('abRoute');
+    if(abr) abr.style.display = '';
+  }
   if(v==='pack') renderPack();
   if(v==='ledger') renderLedger();
   if(v==='guide') renderGuide();
@@ -3905,7 +3923,14 @@ function renderAll(){
   const r=buildRoute();
   const rDays = (r && r.days) ? r.days.filter(d=>d.length).length : 0;
   document.getElementById('tabRoute').textContent = n ? ((r && r.count ? Math.max(r.count, n) : n) + '/' + Math.max(rDays,1) + '天') : '—';
-  document.getElementById('abHint').textContent = r ? `预计 ${r.days.filter(d=>d.length).length} 天走完，含 ${Math.round(r.totalWalk/6)/10} 小时步行` : '勾选后自动排线';
+  document.getElementById('abHint').textContent = r
+    ? (state.view === 'route'
+        ? `已生成 · 预计 ${r.days.filter(d=>d.length).length} 天走完，含 ${Math.round(r.totalWalk/6)/10} 小时步行；改勾选会自动重排`
+        : `预计 ${r.days.filter(d=>d.length).length} 天走完，含 ${Math.round(r.totalWalk/6)/10} 小时步行`)
+    : '勾选后自动排线';
+  // 路线页已经看到路线了，就别再摆一个「生成路线」让人以为还没生成
+  const abBtn = document.getElementById('abRoute');
+  if(abBtn) abBtn.style.display = (state.view === 'route' && r) ? 'none' : '';
   renderCards();
   renderHallMap();
   if(state.view==='route') renderRoute();
