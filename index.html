@@ -1576,7 +1576,12 @@ function applyConflictFix(keepId, dropId){
    逛展攻略
    ========================================================= */
 function guideInputs(){
-  const items = shopList().filter(s => state.picked.has(s.id));
+  let items = shopList().filter(s => state.picked.has(s.id));
+  if(!items.length){
+    const cat = (me.cat && me.cat[0]) || '';
+    const byCat = cat ? shopList().filter(s => s.cat === cat) : [];
+    items = (byCat.length ? byCat : shopList()).slice(0, 6);
+  }
   const r = buildRoute();
   return {items, r};
 }
@@ -1964,19 +1969,22 @@ function pickAsk(kind){
       ? '两个维度定一下：<b>去哪个区</b>（北美 / 欧洲 / 中东 / 东南亚）+ <b>看哪类</b>（消费电子 / 智能家居 / 智能出行 / 机器人 / 储能 / 低空经济）。<span style="color:var(--mut)">地区决定飞不飞，类别决定走哪几个馆。</span>'
       : '那你能给对方什么？<span style="color:var(--mut)">（可多选：一次点几个，再按右边深色按钮确认）</span>');
   chatPush('ai', '<div>' + head + '</div>'
-    + '<div style="margin-top:6px;font-size:13px" id="pickSum">' + esc2(pickSumText()) + '</div>', pickActs());
+    + '<div class="picksum" style="margin-top:6px;font-size:13px">' + esc2(pickSumText()) + '</div>', pickActs());
   chatChips();
 }
 function pickRefresh(){
   const last = state.chat.msgs[state.chat.msgs.length - 1];
   if(last) last.acts = pickActs();
   chatRender();
-  const el = document.getElementById('pickSum');
-  if(el) el.textContent = pickSumText();
+  const sums = document.querySelectorAll('#cbody .picksum');
+  if(sums.length) sums[sums.length - 1].textContent = pickSumText();
 }
 function pickCommit(){
   const kind = pick.kind, sel = pick.sel.slice();
   pick = null;
+  pickCommitFrom(kind, sel);
+}
+function pickCommitFrom(kind, sel){
   if(kind === 'dim'){
     me.region = sel.filter(x => REGION_OPTS.indexOf(x) >= 0);
     me.cat = sel.filter(x => CAT_OPTS.indexOf(x) >= 0);
@@ -2008,8 +2016,8 @@ function profileReady(){
   chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
     + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接下来按顺序走完五步，不用你自己找入口：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎。</div>',
     (state.picked.size
-      ? [{label:'第 1 步：排我的路线 →', cmd:'@next', solid:true}]
-      : [{label:'先挑人：去展商雷达 →', cmd:'@radar', solid:true}, {label:'直接排路线 →', cmd:'@next'}]));
+      ? [{label:'第 1 步：排我的路线 →', cmd:'@next', solid:true}, {label:'直接看攻略 →', cmd:'@guide'}]
+      : [{label:'先挑人：去展商雷达 →', cmd:'@radar', solid:true}, {label:'直接排路线 →', cmd:'@next'}, {label:'直接看攻略 →', cmd:'@guide'}]));
   chatChips();
 }
 function fillNeedAsk(){ pickAsk('need'); }function fillOfferAsk(){ pickAsk('offer'); }
@@ -2122,6 +2130,40 @@ function chatSend(text){
     toast('已打开知乎写作页'); return;
   }
   if(raw === '@fill'){ fillStart(); return; }
+  if(raw === '@guide'){
+    switchView('guide');
+    chatPush('ai', '攻略在这儿（左边「5 攻略」），标题和正文分开复制，粘进知乎写作页就能发。',
+      [{label:'复制标题', cmd:'@copytitle'}, {label:'复制正文', cmd:'@copybody'}]);
+    chatChips(); return;
+  }
+  // 自由文字回答当前选择题：先做同义词/包含匹配，能认出来就直接提交，不再重复问
+  if(pick && !/^@/.test(raw) && raw.length <= 40){
+    const opts = PICK_OPTS[pick.kind] || [];
+    const alias = {'美国':'北美','美西':'北美','北美地区':'北美','欧洲区':'欧洲','中东地区':'中东',
+                   '东南亚地区':'东南亚','越南':'东南亚','印尼':'东南亚','新加坡':'东南亚',
+                   '消费电子类':'消费电子','家电':'智能家居','出海渠道':'北美渠道','渠道':'北美渠道'};
+    const txt = raw.replace(/（.*?）/g, '');
+    const hit = opts.filter(o => txt.indexOf(o) >= 0 || (alias[txt] === o) ||
+      txt.split(/[，,、；;\/\s]+/).some(w => w && (o.indexOf(w) >= 0 && w.length >= 2)));
+    if(hit.length){
+      const hk = pick.kind;
+      pick.sel = hit.slice();
+      if(hk === 'need'){ me.need = hit.slice(); }
+      if(hk === 'offer'){ me.offer = hit.slice(); }
+      pick = null;
+      if(hk === 'dim'){
+        me.region = hit.filter(x => REGION_OPTS.indexOf(x) >= 0);
+        me.cat = hit.filter(x => CAT_OPTS.indexOf(x) >= 0);
+        me.ready = true; saveMe();
+        chatPush('me', raw);
+        chatPush('ai', '<div>记下了：<b>' + esc2(meLine()) + '</b></div><div style="margin-top:6px;font-size:13px;color:var(--mut)">接着问：这趟你最想拿到什么。</div>');
+        pickAsk('need'); return;
+      }
+      chatPush('me', raw);
+      pickCommitFrom(hk, hit);
+      return;
+    }
+  }
   if(raw.indexOf('@city:') === 0){
     me.city = raw.slice(6); me.ready = true; saveMe(); chatPush('me', me.city); pickAsk('dim'); return;
   }
@@ -2156,6 +2198,11 @@ function chatSend(text){
       chatChips(); return;
     }
     pickAsk('dim'); return;
+  }
+  if(!/^@/.test(raw) && me.side && !me.city && /^(深圳|广州|上海|北京|杭州|苏州|香港|台北|先不填|不填|未填|继续)/.test(raw)){
+    const cm = raw.match(/深圳|广州|上海|北京|杭州|苏州|香港|台北/);
+    me.city = cm ? cm[0] : '未填'; me.ready = true; saveMe();
+    chatPush('me', raw); pickAsk('dim'); return;
   }
   if(!/^@/.test(raw) && raw.length > 1) state.chatLog.push(raw.length > 60 ? raw.slice(0,60) + '…' : raw);
   chatPush('me', raw);
