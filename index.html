@@ -1611,8 +1611,8 @@ function renderMap(){
     if (!cities[k].evs.length) delete cities[k];
   });
   const list = Object.values(cities).sort((a,b) => {
-    const ca = /中国/.test(a.country) ? 0 : 1, cb = /中国/.test(b.country) ? 0 : 1;
-    return ca - cb || a.m - b.m;
+    const rk = x => x.city === '深圳' ? 0 : (/中国/.test(x.country) ? 1 : 2);
+    return rk(a) - rk(b) || a.m - b.m;
   });
   const cnt = f => f === 'all' ? EVENTS.length
     : f === 'cn' ? EVENTS.filter(inCN).length
