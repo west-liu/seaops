@@ -560,6 +560,16 @@
     .mscore{flex-direction:row;gap:10px;align-items:baseline;justify-content:flex-start;}
     .tmleft{display:none;}
   }
+  /* 知乎账号登录 */
+  .zh{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .zh[hidden]{display:none}
+  .zh .zbtn{border:1px solid #CFC9BC;background:transparent;color:var(--ink);padding:6px 9px;border-radius:3px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  .zh .zbtn:hover{background:var(--ink);color:#F5F3EE;border-color:var(--ink)}
+  .zh .zbtn .zdot{width:6px;height:6px;border-radius:50%;background:#C1440E;display:inline-block}
+  .zh .zbtn.on .zdot{background:#3E7A4B}
+  .zh img{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid #CFC9BC;display:block}
+  .zh .znm{font-size:12px;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .zh .zmeta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);width:100%;line-height:1.5}
 </style>
 </head>
 <body>
@@ -582,6 +592,7 @@
     </nav>
     <div class="railrail"><button class="railcta" id="railCta">建立我的画像 →</button></div>
     <div class="railfoot">
+      <div class="zh" id="zhBox" hidden></div>
       <div id="tokenBadge" style="font-size:12px;color:var(--faint);margin-bottom:10px"></div>
       <b id="footMeta">2027 全年 · 10 座城市</b><br>
       展会时间取自各主办方官网，未公布的标「待公布」。
@@ -622,7 +633,8 @@
             <span class="abl">团队 · SeaOps（观海算子）</span>
             <span class="abv">West Liu · 增长与组织、渠道对接</span>
             <span class="abv">yixiang · 高级软件工程师</span>
-            <span class="abv">朱依静 · 人工智能</span>
+            <span class="abv">王蘭曦 · 产品与设计</span>
+            <span class="abv">游佳 · 人工智能</span>
           </div>
           <div class="abcol">
             <span class="abl">数据与声明</span>
@@ -793,7 +805,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-window.SEAOPS_DS_KEY = "";
+window.SEAOPS_DS_KEY = "sk-a0d897100fa54fe3ae160460a91ba23f";
 </script>
 <script>
 /* =========================================================
@@ -1882,6 +1894,8 @@ function meExtraHtml(){
   const p = [];
   if(me.need && me.need.length)  p.push('想找：' + me.need.join('、'));
   if(me.offer && me.offer.length) p.push('能给：' + me.offer.join('、'));
+  if(me.region && me.region.length) p.push('地区：' + me.region.join('、'));
+  if(me.cat && me.cat.length) p.push('类别：' + me.cat.join('、'));
   return p.length ? '<div style="margin-top:6px;font-size:13px;color:var(--mut)">' + p.join(' ｜ ') + '</div>' : '';
 }
 function handleMe(txt){
@@ -1913,7 +1927,7 @@ function handleMe(txt){
       + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">城市只影响文案（攻略开头写「一位 XX 的卖家」）。选完我接着问你最想拿到什么。</div>',
       acts:['深圳','广州','上海','北京'].map(x => ({label:x, cmd:'@city:' + x})).concat([{label:'先不填，继续', cmd:'@city:未填', solid:false}])};
   }
-  setTimeout(() => fillNeedAsk(), 400);
+  setTimeout(() => pickAsk('dim'), 400);
   return {html:'<div>记下了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
     + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接着问：这趟你最想拿到什么。</div>', acts};
 }
@@ -1923,24 +1937,82 @@ function fillCityAsk(){
     ['深圳','广州','上海','北京'].map(c => ({label:c, cmd:'@city:' + c})));
   chatChips();
 }
-function fillNeedAsk(){
-  const opts = ['北美渠道','欧洲渠道','中东渠道','产能','小单快反','合规认证','内容曝光','资本'];
-  const left = opts.filter(o => me.need.indexOf(o) < 0);
-  chatPush('ai', '<div>这趟你最想拿到什么？<span style="color:var(--mut)">（可多选）</span></div>'
-    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">已选：' + (me.need.length ? me.need.join('、') : '还没选') + '</div>',
-    left.map(o => ({label:'+ ' + o, cmd:'@need:' + o}))
-      .concat([{label:'就这些 → 下一步', cmd:'@needDone', solid:true}]));
+const NEED_OPTS = ['北美渠道','欧洲渠道','中东渠道','产能','小单快反','合规认证','内容曝光','资本'];
+const OFFER_OPTS = ['产能','工业设计','技术','供应链','品牌联名','企业案例','电商代运营','本地售后'];
+const REGION_OPTS = ['北美','欧洲','中东','东南亚'];
+const CAT_OPTS = ['消费电子','智能家居','智能出行','机器人','储能','低空经济'];
+const PICK_OPTS = { need:NEED_OPTS, offer:OFFER_OPTS, dim:REGION_OPTS.concat(CAT_OPTS) };
+let pick = null;
+
+function pickSumText(){
+  if(!pick || !pick.sel.length) return '还没选，直接点上面的选项（可以连着点好几个）。';
+  return '已选 ' + pick.sel.length + ' 项：' + pick.sel.join('、');
+}
+function pickActs(){
+  const opts = PICK_OPTS[pick.kind] || NEED_OPTS;
+  const solid = pick.kind === 'need' ? '就这些 → 下一步' : (pick.kind === 'dim' ? '就这些 → 下一步' : '就这些，看结果');
+  return opts.map(o => ({label:(pick.sel.indexOf(o) >= 0 ? '✓ ' : '+ ') + o, cmd:'@pick:' + o}))
+    .concat([{label: solid + '（' + pick.sel.length + '）', cmd:'@pickDone', solid:true}]);
+}
+function pickAsk(kind){
+  const cur = kind === 'need' ? (me.need||[]) : (kind === 'offer' ? (me.offer||[]) : ((me.region||[]).concat(me.cat||[])));
+  state.chat.msgs.forEach(m => { if(m.acts && m.acts.some(a => (a.cmd || '').indexOf('@pick') === 0)) m.acts = []; });
+  pick = {kind:kind, sel:cur.slice()};
+  const head = kind === 'need'
+    ? '这趟你最想拿到什么？<span style="color:var(--mut)">（可多选：一次点几个，再按右边深色按钮确认）</span>'
+    : (kind === 'dim'
+      ? '两个维度定一下：<b>去哪个区</b>（北美 / 欧洲 / 中东 / 东南亚）+ <b>看哪类</b>（消费电子 / 智能家居 / 智能出行 / 机器人 / 储能 / 低空经济）。<span style="color:var(--mut)">地区决定飞不飞，类别决定走哪几个馆。</span>'
+      : '那你能给对方什么？<span style="color:var(--mut)">（可多选：一次点几个，再按右边深色按钮确认）</span>');
+  chatPush('ai', '<div>' + head + '</div>'
+    + '<div style="margin-top:6px;font-size:13px" id="pickSum">' + esc2(pickSumText()) + '</div>', pickActs());
   chatChips();
 }
-function fillOfferAsk(){
-  const opts = ['产能','工业设计','技术','供应链','品牌联名','企业案例','电商代运营','本地售后'];
-  const left = opts.filter(o => me.offer.indexOf(o) < 0);
-  chatPush('ai', '<div>那你能给对方什么？<span style="color:var(--mut)">（可多选，决定撮合分和话术）</span></div>'
-    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">已选：' + (me.offer.length ? me.offer.join('、') : '还没选') + '</div>',
-    left.map(o => ({label:'+ ' + o, cmd:'@offer:' + o}))
-      .concat([{label:'就这些，看结果', cmd:'@offerDone', solid:true}]));
+function pickRefresh(){
+  const last = state.chat.msgs[state.chat.msgs.length - 1];
+  if(last) last.acts = pickActs();
+  chatRender();
+  const el = document.getElementById('pickSum');
+  if(el) el.textContent = pickSumText();
+}
+function pickCommit(){
+  const kind = pick.kind, sel = pick.sel.slice();
+  pick = null;
+  if(kind === 'dim'){
+    me.region = sel.filter(x => REGION_OPTS.indexOf(x) >= 0);
+    me.cat = sel.filter(x => CAT_OPTS.indexOf(x) >= 0);
+    me.ready = true; saveMe();
+    chatPush('me', sel.length ? sel.join('、') : '都看');
+    pickAsk('need'); return;
+  }
+  if(kind === 'need'){
+    me.need = sel.slice(); me.ready = true; saveMe();
+    chatPush('me', sel.length ? sel.join('、') : '这些');
+    if(!sel.length){
+      chatPush('ai', '一项都没选，那我按「找北美渠道」给你排。', [{label:'继续 →', cmd:'@needDone', solid:true}]);
+      chatChips(); return;
+    }
+    pickAsk('offer');
+  } else {
+    me.offer = sel.slice(); me.ready = true; saveMe();
+    chatPush('me', sel.length ? sel.join('、') : '这些');
+    if(!sel.length){
+      chatPush('ai', '那先按「技术」算。', [{label:'看结果 →', cmd:'@offerDone', solid:true}]);
+      chatChips(); return;
+    }
+    profileReady();
+  }
+}
+function profileReady(){
+  saveMe(); renderAll(); renderNudge();
+  setFlow('route');
+  chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
+    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接下来按顺序走完五步，不用你自己找入口：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎。</div>',
+    (state.picked.size
+      ? [{label:'第 1 步：排我的路线 →', cmd:'@next', solid:true}]
+      : [{label:'先挑人：去展商雷达 →', cmd:'@radar', solid:true}, {label:'直接排路线 →', cmd:'@next'}]));
   chatChips();
 }
+function fillNeedAsk(){ pickAsk('need'); }function fillOfferAsk(){ pickAsk('offer'); }
 function fillStart(){
   if(!me.side){
     chatPush('ai', '<div>先一句话：这趟你是卖家还是买家？</div>',
@@ -2015,7 +2087,7 @@ function flowNext(){
     return;
   }
   if(f === 'publish'){
-    setFlow('me');
+    // 走到最后一步不再把人送回画像，避免「六步走完又从头问一遍」
     try{
       const g = document.getElementById('gTitleText');
       if(g && g.textContent){ navigator.clipboard && navigator.clipboard.writeText(g.textContent); }
@@ -2033,6 +2105,7 @@ function chatSend(text){
   if(!raw) return;
   if(raw === '@wiz'){ startWiz(); return; }
   if(raw === '@next'){ flowNext(); return; }
+  if(raw === '@radar'){ switchView('radar'); chatPush('ai','展商雷达：按你的地区和类别筛出来了。点「+ 加入路线」就进你四天。',[{label:'看路线 →',cmd:'@next',solid:true}]); chatChips(); return; }
   if(raw === '@flow'){ state.flow = 'me'; flowNext(); return; }
   if(raw === '@copytitle'){
     const g = document.getElementById('gTitleText');
@@ -2050,25 +2123,39 @@ function chatSend(text){
   }
   if(raw === '@fill'){ fillStart(); return; }
   if(raw.indexOf('@city:') === 0){
-    me.city = raw.slice(6); me.ready = true; saveMe(); chatPush('me', me.city); fillNeedAsk(); return;
+    me.city = raw.slice(6); me.ready = true; saveMe(); chatPush('me', me.city); pickAsk('dim'); return;
   }
+  if(raw.indexOf('@pick:') === 0){
+    if(!pick) return;
+    const o = raw.slice(6);
+    const i = pick.sel.indexOf(o);
+    if(i < 0) pick.sel.push(o); else pick.sel.splice(i, 1);
+    pickRefresh(); return;
+  }
+  if(raw === '@pickDone'){ if(pick) pickCommit(); return; }
   if(raw.indexOf('@need:') === 0){
     const v = raw.slice(6); if(me.need.indexOf(v) < 0) me.need.push(v);
-    me.ready = true; saveMe(); chatPush('me', v); fillNeedAsk(); return;
+    me.ready = true; saveMe(); chatPush('me', v); pickAsk('offer'); return;
   }
-  if(raw === '@needDone'){ chatPush('me', '就这些'); fillOfferAsk(); return; }
+  if(raw === '@needDone'){ chatPush('me', '就这些'); pickAsk('offer'); return; }
   if(raw.indexOf('@offer:') === 0){
     const v = raw.slice(7); if(me.offer.indexOf(v) < 0) me.offer.push(v);
-    me.ready = true; saveMe(); chatPush('me', v); fillOfferAsk(); return;
+    me.ready = true; saveMe(); chatPush('me', v); profileReady(); return;
   }
-  if(raw === '@offerDone'){
-    chatPush('me', '看结果');
-    saveMe(); renderAll(); renderNudge();
-    setFlow('route');
-    chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">接下来按顺序走完五步，不用你自己找入口：画像 → 路线 → 对接包 → 台账 → 攻略 → 发知乎。</div>',
-      [{label:'第 1 步：排我的路线 →', cmd:'@next', solid:true}]);
-    chatChips(); return;
+  if(raw === '@offerDone'){ profileReady(); return; }
+  if(raw.indexOf('@side:') === 0){
+    me.side = raw.slice(6); me.ready = true; saveMe(); chatPush('me', me.side);
+    pickAsk('dim'); return;
+  }
+  if(/生成(逛展)?攻略/.test(raw) && !(me.side && me.need && me.need.length)){
+    chatPush('me', raw);
+    if(!me.side){
+      chatPush('ai', '<div>排攻略之前先定三件事：身份、地区+类别、想拿什么。第一件——这次你是卖家还是买家？</div>',
+        [{label:'卖家（我方有产品 / 参展）', cmd:'@side:卖家（我方有产品 / 参展）', solid:true},
+         {label:'买家（我方采购 / 找渠道）', cmd:'@side:买家（我方采购 / 找渠道）', solid:true}]);
+      chatChips(); return;
+    }
+    pickAsk('dim'); return;
   }
   if(!/^@/.test(raw) && raw.length > 1) state.chatLog.push(raw.length > 60 ? raw.slice(0,60) + '…' : raw);
   chatPush('me', raw);
@@ -2558,14 +2645,19 @@ function renderRoute(){
 /* =========================================================
    对接包
    ========================================================= */
+function cityEn(){
+  const m = {'深圳':'Shenzhen','广州':'Guangzhou','佛山':'Foshan','北京':'Beijing','上海':'Shanghai','杭州':'Hangzhou','苏州':'Suzhou','香港':'Hong Kong','台北':'Taipei','东莞':'Dongguan'};
+  return m[me.city] || me.city || '';
+}
 function buildMail(s){
   const booth = s.booth.includes('待') ? 'your booth' : `Booth ${s.booth}`;
   const known = me.ready;
   const roleTxt = (me.side || me.role || '').replace(/（.*?）/g, '') || '[your role]';
-  const headline = known || me.side ? `Subject: ${roleTxt}${me.city ? ' from ' + me.city : ''} — 20 min at ${booth}, ${conf().title}`
+  const cityTxt = cityEn();
+  const headline = known || me.side ? `Subject: ${roleTxt}${cityTxt ? ' from ' + cityTxt : ''} — 20 min at ${booth}, ${conf().title}`
                          : `Subject: 20 min at ${booth}, ${conf().title}`;
   const intro = (known || me.side)
-    ? `I'm a ${roleTxt}${me.city ? ' based in ' + me.city : ''}, in town for ${conf().title}.`
+    ? `I'm a ${roleTxt}${cityTxt ? ' based in ' + cityTxt : ''}, in town for ${conf().title}.`
     : `I'm [your role] based in [your city], in town for ${conf().title}.`;
   const offer = me.offer.length
     ? me.offer.slice(0,3).map(o=>`  · ${o}`).join('\n')
@@ -2587,7 +2679,7 @@ ${offer}
 Happy to work around your schedule — keynote morning works too.
 
 Best,
-${(me.role || me.side) ? `${roleTxt}${me.city ? ', ' + me.city : ''}` : '[your name]'}`;
+${(me.role || me.side) ? `${roleTxt}${cityTxt ? ', ' + cityTxt : ''}` : '[your name]'}`;
 }
 
 function buildSay(s){
@@ -2733,7 +2825,7 @@ function mePitch(m){
   const give = m.give[0] || m.e.need[0] || 'an intro';
   return `Hi ${m.e.name} team,
 
-I'm a ${me.role} based in ${me.city}, in town for ${conf().title}.
+I'm a ${me.role} based in ${cityEn()}, in town for ${conf().title}.
 
 I'm specifically looking for ${want}, and ${m.e.name} is the first name on my list.
 On my side I can offer ${give}.
@@ -3110,6 +3202,32 @@ function renderNudge(){
   dot.className = 'dot';
   item.appendChild(dot);
 }
+</script>
+<script>
+/* 知乎账号登录状态：仅在带后端的部署下生效，静态/本地打开时静默不显示 */
+(async function(){
+  var box=document.getElementById('zhBox'); if(!box) return;
+  if(location.protocol==='file:') return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function render(d){
+    box.hidden=false;
+    if(d&&d.loggedIn){
+      box.innerHTML=(d.avatarUrl?'<img src="'+esc(d.avatarUrl)+'" alt="">':'<span class="zbtn on"><span class="zdot"></span>知乎</span>')
+        +'<span class="znm">'+esc(d.name||'已登录知乎')+'</span>'
+        +'<button class="zbtn" id="zhOut">退出</button>'
+        +(d.note?'<span class="zmeta">'+esc(d.note)+'</span>':'');
+      var o=document.getElementById('zhOut'); if(o) o.onclick=function(){location.href='/seaops/auth/logout';};
+    }else{
+      box.innerHTML='<a class="zbtn" href="/seaops/auth/zhihu/start"><span class="zdot"></span>用知乎账号登录</a>'
+        +(d&&d.note?'<span class="zmeta">'+esc(d.note)+'</span>':'');
+    }
+  }
+  try{
+    var r=await fetch('/seaops/api/zhihu/me',{credentials:'same-origin',headers:{'Accept':'application/json'}});
+    if(!r.ok) throw 0;
+    render(await r.json());
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
