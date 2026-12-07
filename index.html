@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SeaOps 观海算子 · 出海作战地图 2027</title>
@@ -2396,6 +2398,8 @@ function chatSend(text){
   }
   if(AIC.key){
     aiAsk(raw).then(o => {
+      // 客户端兜底：画像没齐 / 没品类，模型的计划一律作废
+      if(o.plan && (!((me.region && me.region.length) || (me.cat && me.cat.length)) || profileMissing())){ o.plan = ''; }
       if(o.plan){
         const r = chatReply(o.plan);
         done('<div>' + esc2(o.say) + '</div><div style="margin-top:8px;font-size:12px;color:var(--mut);font-family:var(--mono)">已执行：' + esc2(o.plan) + '</div>' , r.acts);
@@ -2424,13 +2428,19 @@ function esc2(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt
 async function aiAsk(text){
   const ev = EVENTS.find(e => e.id === state.event) || EVENTS[0];
   const pool = shopList().slice(0, 40).map(s => s.cn + '(' + s.cat + (s.booth ? ' 展位' + s.booth : '') + ')').join('、');
+  const missing = profileMissing();
   const sys = '你是 SeaOps 出海作战地图的规划助手，服务中国硬件出海人群。'
-    + '当前展会：' + ev.name + '，' + ev.city + '，' + ev.dates + '，共 ' + conf().days.length + ' 天（' + conf().days.join('、') + '）。'
+    + '当前展会：' + ev.name + '，' + ev.city + '，' + ev.dates + '，共 ' + conf().days.length + ' 天。'
     + '库里 ' + shopList().length + ' 家展商：' + pool + '。用户已选 ' + state.picked.size + ' 家。'
-    + '要求：中文口语，不客套，直接给结论，正文不超过 80 字，不用 Markdown。'
+    + '【硬规则，违反即失败】'
+    + '1) 用户画像缺项时（缺失项：' + (missing || '无') + '），plan 必须是空字符串，绝不能出任何行程或天数；say 只能问缺的那一项。'
+    + '2) 你不得替用户假设品类。没听到用户说具体品类/地区，不许出现「不限品类」，必须问「这趟想看什么」。'
+    + '3) 天数只能来自用户原话（如「三天」「2 天」「半天」）。用户没说，就不许编「按 X 天排」。'
+    + '4) plan 里只能出现用户原话里的词，不许添加用户没说的偏好。'
+    + '5) 用户点到「我是买家/我是卖家」这类身份词，不算给了品类，plan 仍为空。'
+    + '要求：中文口语，不客套，直接给结论，say 不超过 60 字，不用 Markdown。'
     + '用户画像：' + meLine() + (me.need && me.need.length ? '；想找 ' + me.need.join('、') : '') + (me.offer && me.offer.length ? '；能给 ' + me.offer.join('、') : '') + '。'
-    + '如果用户问某天/某几天逛什么而那天没排满，plan 直接给「排满' + conf().days.length + '天」，不要说空话。'
-    + '如果要调整行程，把用户诉求整理成一句规划指令放进 plan（例：排满4天 / 我想逛机器人，半天 / 只看已确认的 / 换一批）；不需要调整 plan 就给空字符串。'
+    + '只有画像齐全且本轮用户明确给了品类（或明确要求调整已有行程）才允许 plan 非空，plan 写成一句规划指令（例：机器人 3天 / 只走已确认的 / 换一批）。'
     + '只输出 JSON：{"say":"给用户看的话","plan":""}';
   const r = await fetch('https://api.deepseek.com/chat/completions', {
     method: 'POST',
