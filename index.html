@@ -319,6 +319,11 @@
   .evtab{appearance:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:500;padding:10px 16px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:3px;min-height:44px;}
   .evtab.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;}
   .evtab em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12px;opacity:.6;margin-left:6px;}
+.mapchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;}
+.mapchip{appearance:none;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600;padding:8px 14px;border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:3px;}
+.mapchip em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:11px;opacity:.55;margin-left:6px;}
+.mapchip.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+.mapchip.on em{opacity:.8;}
 .evgrp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
 .evgt{font-size:11.5px;font-weight:700;letter-spacing:1.2px;color:var(--ink2);min-width:132px;line-height:1.5;font-family:'JetBrains Mono',monospace;}
 .evgt em{font-style:normal;font-weight:400;font-size:10.5px;color:var(--mut);letter-spacing:0;}
@@ -1598,9 +1603,27 @@ function renderMap(){
     cities[e.city].evs.push(e);
     cities[e.city].m = Math.min(cities[e.city].m, e.m);
   });
-  const list = Object.values(cities).sort((a,b) => a.m - b.m);
+  const inCN = e => /中国/.test(e.country || '');
+  const F = state.mapFilter || 'all';
+  const keep = e => F === 'all' ? true : F === 'cn' ? inCN(e) : F === 'os' ? !inCN(e) : e.city === '深圳';
+  Object.keys(cities).forEach(k => {
+    cities[k].evs = cities[k].evs.filter(keep);
+    if (!cities[k].evs.length) delete cities[k];
+  });
+  const list = Object.values(cities).sort((a,b) => {
+    const ca = /中国/.test(a.country) ? 0 : 1, cb = /中国/.test(b.country) ? 0 : 1;
+    return ca - cb || a.m - b.m;
+  });
+  const cnt = f => f === 'all' ? EVENTS.length
+    : f === 'cn' ? EVENTS.filter(inCN).length
+    : f === 'os' ? EVENTS.filter(e => !inCN(e)).length
+    : EVENTS.filter(e => e.city === '深圳').length;
+  const chips = `<div class="mapchips">
+    ${[['all','全部'],['sz','深圳'],['cn','国内 · 港澳台'],['os','海外']].map(([k,l]) =>
+      `<button class="mapchip ${F===k?'on':''}" data-mf="${k}">${l}<em>${cnt(k)}</em></button>`).join('')}
+  </div>`;
 
-  document.getElementById('mapBody').innerHTML = list.map(c => `
+  document.getElementById('mapBody').innerHTML = chips + (list.length ? list.map(c => `
     <div class="citysec">
       <div class="cityhead">
         <span class="cname">${c.city}</span>
@@ -1617,7 +1640,7 @@ function renderMap(){
             <div class="evbody">
               <div class="evtop">
                 <span class="evname">${e.name}</span>
-                <span class="evstat ${SHOPS.some(s=>s.ev===e.id)?'live':'plan'}">${SHOPS.some(s=>s.ev===e.id)?'数据已接入':(e.live?'进行中 · 名录待补':'待接入')}</span>
+                <span class="evstat ${SHOPS.some(s=>s.ev===e.id)?'live':'plan'}">${(()=>{const n=SHOPS.filter(s=>s.ev===e.id).length;return n?('可排线 · '+n+' 家'):(e.live?'名录补录中':'待接入');})()}</span>
               </div>
               <span class="evvenue">${e.dates} · ${e.venue}</span>
               <div class="evtags">${e.tags.map(t=>`<span>${t}</span>`).join('')}</div>
@@ -1629,8 +1652,11 @@ function renderMap(){
             </div>
           </article>`).join('')}
       </div>
-    </div>`).join('');
+    </div>`).join('') : `<div class="empty"><div class="big">∅</div><h3>这个筛选下没有展会</h3><p>切回「全部」看看。</p></div>`);
 
+  document.querySelectorAll('.mapchip').forEach(b => {
+    b.addEventListener('click', () => { state.mapFilter = b.dataset.mf; renderMap(); });
+  });
   document.querySelectorAll('.evcard').forEach(el => {
     el.addEventListener('click', () => openEvent(el.dataset.ev));
   });
