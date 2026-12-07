@@ -2200,7 +2200,9 @@ function chatSend(text){
   if(!raw) return;
   if(raw === '@wiz'){ startWiz(); return; }
   const dm = raw.match(/@days:(\d)/);
-  if(dm){ me.days = +dm[1]; me.perDay = ({4:6,2:4,3:3})[me.days] || 6; me.ready = true; saveMe(); chatPush('me', '走 ' + me.days + ' 天'); setFlow('route'); flowNext(); return; }
+  if(dm){
+    if(!((me.region && me.region.length) || (me.cat && me.cat.length))){ pickAsk('dim'); return; }
+    me.days = +dm[1]; me.perDay = ({4:6,2:4,3:3})[me.days] || 6; me.ready = true; saveMe(); chatPush('me', '走 ' + me.days + ' 天'); setFlow('route'); flowNext(); return; }
   if(raw === '@resume'){ chatResume(); return; }
   if(raw === '@clear'){ state.chat.msgs = []; try{ localStorage.removeItem('seaops_chat'); }catch(e){} state.flow = 'me'; renderSteps(); chatRender(); greetMe(); return; }
   if(raw === '@route'){ chatResume(); return; }
@@ -2227,6 +2229,13 @@ function chatSend(text){
     chatPush('ai', '攻略在这儿（左边「5 攻略」），标题和正文分开复制，粘进知乎写作页就能发。',
       [{label:'复制标题', cmd:'@copytitle'}, {label:'复制正文', cmd:'@copybody'}]);
     chatChips(); return;
+  }
+  // 路线阶段但偏好没填：不替用户默认「不限品类」，先把类别问出来
+  if(state.flow === 'route' && !/^@/.test(raw) && !((me.region && me.region.length) || (me.cat && me.cat.length))){
+    Object.keys(CAT_ALIAS_W).forEach(k => { if(raw.indexOf(k) >= 0){ const v = CAT_ALIAS_W[k]; me.cat = (me.cat||[]); if(me.cat.indexOf(v) < 0) me.cat.push(v); } });
+    REGION_OPTS.forEach(o => { if(raw.indexOf(o) >= 0){ me.region = (me.region||[]); if(me.region.indexOf(o) < 0) me.region.push(o); } });
+    saveMe(); renderAll();
+    if(!((me.region && me.region.length) || (me.cat && me.cat.length))){ pickAsk('dim'); return; }
   }
   // 画像阶段：一律走三步向导，不让本地规则或题库插嘴
   if(!/^@/.test(raw) && (state.flow === 'me' || profileMissing())){
