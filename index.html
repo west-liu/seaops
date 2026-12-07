@@ -2032,9 +2032,6 @@ function pickCommitFrom(kind, sel){
     me.cat = sel.filter(x => CAT_OPTS.indexOf(x) >= 0);
     me.ready = true; saveMe();
     chatPush('me', sel.length ? sel.join('、') : '都看');
-    const g = profileMissing();
-    if(g === '你想拿到什么'){ pickAsk('need'); return; }
-    if(g === '你能给什么'){ pickAsk('offer'); return; }
     setFlow('route'); flowNext(); return;
   }
   if(kind === 'need'){
@@ -2058,19 +2055,18 @@ function pickCommitFrom(kind, sel){
 function profileReady(){
   saveMe(); renderAll(); renderNudge();
   setFlow('route');
-  chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
-    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">下一步：第 2 步「路线」——我给你排哪几家、哪天走。</div>',
-    [{label:'下一步 · 排路线 →', cmd:'@next', solid:true}]);
+  chatPush('ai', '<div>画像齐了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml());
   chatChips();
+  setTimeout(() => { startRoute(); }, 120);
 }
+/* 直接进入排路线（正式路径：先问偏好，再排） */
+function startRoute(){ flowNext(); }
 function fillNeedAsk(){ pickAsk('need'); }function fillOfferAsk(){ pickAsk('offer'); }
 /* 返回第一个还没填的画像字段，齐了返回空串 */
 function profileMissing(){
   if(!me.side) return '身份（卖家还是买家）';
   if(!me.city) return '出发城市';
   if(!((me.region && me.region.length) || (me.cat && me.cat.length))) return '看哪一类（地区或类别）';
-  if(!(me.need && me.need.length)) return '你想拿到什么';
-  if(!(me.offer && me.offer.length)) return '你能给什么';
   return '';
 }
 function askMissing(){
@@ -2082,9 +2078,7 @@ function askMissing(){
     chatPush('ai', '<div>先问一个：<b>这趟你是卖家还是买家？</b></div>',
       [
         {label:'我是卖家', cmd:'我是卖家', solid:true},
-        {label:'我是买家', cmd:'我是买家'},
-        {label:'两样都是', cmd:'两样都是'},
-        {label:'先看看', cmd:'先看看'}
+        {label:'我是买家', cmd:'我是买家'}
       ]); chatChips(); return;
   }
   if(gap === '出发城市'){ fillCityAsk(); return; }
@@ -2092,6 +2086,10 @@ function askMissing(){
   if(gap === '你想拿到什么'){ pickAsk('need'); return; }
   if(gap === '你能给什么'){ pickAsk('offer'); return; }
   profileReady();
+}
+/* 每次回答完，自动接上「下一个该问的问题」，不让对话停在半空中 */
+function ensureNext(){
+  if(state.flow === 'me') askMissing();
 }
 /* 「继续」永远从下一个没做完的步骤开始，不会跳到最后一步 */
 function chatResume(){
@@ -2247,10 +2245,12 @@ function chatSend(text){
       if(hk === 'dim'){
         me.region = hit.filter(x => REGION_OPTS.indexOf(x) >= 0);
         me.cat = hit.filter(x => CAT_OPTS.indexOf(x) >= 0);
+        const dm3 = raw.match(/([1-6一二三四两])\s*天/);
+        if(dm3){ me.days = {'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6}[dm3[1]] || +dm3[1]; }
         me.ready = true; saveMe();
         chatPush('me', raw);
-        chatPush('ai', '<div>记下了：<b>' + esc2(meLine()) + '</b></div><div style="margin-top:6px;font-size:13px;color:var(--mut)">接着问：这趟你最想拿到什么。</div>');
-        pickAsk('need'); return;
+        chatPush('ai', '<div>记下了：<b>' + esc2(meLine()) + '</b></div>');
+        setFlow('route'); setTimeout(flowNext, 80); return;
       }
       chatPush('me', raw);
       pickCommitFrom(hk, hit);
@@ -2359,6 +2359,7 @@ function chatSend(text){
     if(el) el.remove();
     chatPush('ai', html, acts);
     chatChips();
+    setTimeout(ensureNext, 120);
   }
 
   if(AIC.key){
