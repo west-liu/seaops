@@ -2665,6 +2665,7 @@ function renderGuide(){
     toast('已下载 .md'); mark();
   });
   document.getElementById('gZhihu').addEventListener('click', () => {
+    if(window._pubPending){ window._pubPending = false; askPublishUrl(); return; }
     publishGuide(mdBody, gTitle);
   });
   document.getElementById('gRegen').addEventListener('click', () => { state.genSeed = (state.genSeed || 0) + 1; renderGuide(); toast('换了一版：标题、切入角度和 FAQ 都重排了'); });
@@ -4762,12 +4763,19 @@ window.publishGuide = function(body, title){
   var afterCopy = function(){
     toast('正文已复制 · 标题点「复制标题」再粘 · 写完回来贴链接 +200');
     window._pubPending = true;
+    var gb = document.getElementById('gZhihu');
+    if(gb) gb.textContent = '写完回来 · 点这贴链接领 200';
     openWrite();
   };
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(body).then(afterCopy, function(){ fallbackCopy(body); afterCopy(); });
   } else { fallbackCopy(body); afterCopy(); }
 };
+window.addEventListener('focus', function(){
+  if(!window._pubPending) return;
+  window._pubPending = false;
+  setTimeout(function(){ if(typeof window.askPublishUrl === 'function') window.askPublishUrl(); }, 600);
+});
 document.addEventListener('visibilitychange', function(){
   if(document.visibilityState !== 'visible') return;
   if(!window._pubPending) return;
