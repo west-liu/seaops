@@ -3972,7 +3972,7 @@ function renderRoute(){
   if(abr) abr.style.display = 'none';
   const rNow = buildRoute();
   const hint = document.getElementById('abHint');
-  if(hint && rNow) hint.textContent = `已生成 · 预计 ${rNow.days.filter(d=>d.length).length} 天走完，含 ${Math.round(rNow.totalWalk/6)/10} 小时步行；改勾选会自动重排`;
+  if(hint && rNow) hint.textContent = '已生成 · 改勾选会自动重排';
 }
 
 /* =========================================================
