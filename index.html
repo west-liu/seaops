@@ -3245,9 +3245,11 @@ function chatSend(text){
           + '<div style="margin-top:8px;font-size:13.5px">我替你选了：' + names + '</div>'
           + '<div style="margin-top:8px;font-size:13px;color:var(--mut)">不对味就说「换一批」，或者直接点某家删掉。</div>'
           + '<div style="margin-top:8px;font-size:13px;color:var(--accent)">攻略正文也写好了，点下面「复制攻略全文」直接粘到知乎「写文章」。</div>',
-          [{label:'复制攻略全文 · 发知乎', cmd:'@copyguide', solid:true},
+          [{label:'下一步：对接包 →', cmd:'@next', solid:true},
            {label:'看路线 →', cmd:'@openroute'},
+           {label:'复制攻略全文 · 发知乎', cmd:'@copyguide'},
            {label:'换一批', cmd:'@shuffle'}]);
+        setFlow('route');
         chatChips();
         return;
       }
