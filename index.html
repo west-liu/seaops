@@ -4073,7 +4073,7 @@ function buildSay(s){
   const want = me.need.length ? me.need.slice(0,2).join('、') : '本地渠道与合规资源';
   const give = me.offer.length ? me.offer.slice(0,2).join('、') : '中国供应链与产品定义能力';
   const booth = s.booth && !/待/.test(s.booth) ? '（' + s.booth + '）' : '';
-  return `【展台开场 30 秒】\n我是${me.city || '中国'}过来的${roleTxt}，这次专门看${s.cat}。我们手上有${give}，想找${want} —— 你们这边现在最卡的是哪一环？\n\n【微信第一条】\n${s.cn} 的朋友你好，刚在 CES ${booth} 看了你们的${s.cat}，我们做${give}，展后把资料发你，方便加个微信？\n\n【会后跟进 48 小时】\n把当场聊到的那个具体问题写进标题（不要写"合作"），附 1 张现场图 + 1 页产品图。`;
+  return `【展台开场 30 秒】\n我从${me.city || '国内'}过来，这次是${sideShort()}身份，专门看${s.cat}。我们手上有${give}，想找${want} —— 你们这边现在最卡的是哪一环？\n\n【微信第一条】\n${s.cn} 的朋友你好，刚在 CES ${booth} 看了你们的${s.cat}，我们做${give}，展后把资料发你，方便加个微信？\n\n【会后跟进 48 小时】\n把当场聊到的那个具体问题写进标题（不要写"合作"），附 1 张现场图 + 1 页产品图。`;
 }
 
 function renderPack(){
