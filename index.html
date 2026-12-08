@@ -2566,7 +2566,7 @@ function renderGuide(){
   state.guideSeen = state.guideSeen || {};
   if(!state.guideSeen[gsig]){
     state.guideSeen[gsig] = Date.now();
-    if(typeof spendTokens === 'function') spendTokens(50, '生成逛展攻略');
+    if(window.SEAOPS_WALLET && window.SEAOPS_WALLET.loggedIn && typeof spendTokens === 'function') spendTokens(50, '生成逛展攻略');
   }
 
   // 只按「真的排了行程」的天数出文章：2 天就走完，就不该有 DAY3/DAY4 和 4 篇合辑
@@ -3339,7 +3339,7 @@ function chatSend(text){
     if(el) el.remove();
     chatPush('ai', html, acts);
     chatChips();
-    if(typeof spendTokens === 'function') spendTokens(10, 'AI 对话');
+    if(window.SEAOPS_WALLET && window.SEAOPS_WALLET.loggedIn && typeof spendTokens === 'function') spendTokens(10, 'AI 对话');
     setTimeout(ensureNext, 120);
   }
 
