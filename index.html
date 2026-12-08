@@ -2617,7 +2617,7 @@ function renderGuide(){
       <button class="btn ghost" id="gRegen">重新生成</button>
     </div>
     <div class="gbody">${mdToHtml(md)}</div>
-    <div class="gfoot"><span>本次生成 ${tokens} tokens</span><span>·</span><span id="gTrips">打卡 1 场</span><span>·</span><span>知乎没有开放发文接口，复制后粘到「写文章」即可</span></div>
+    <div class="gfoot"><span>本次生成 ${tokens} tokens</span><span>·</span><span id="gTrips">打卡 1 场</span><span>·</span><span id="gPubCount">知乎没有发文接口：复制→发→贴链接领额度</span></div>
   </div>`;
 
   box.querySelectorAll('[data-gd]').forEach(b => {
@@ -2644,6 +2644,15 @@ function renderGuide(){
       navigator.clipboard.writeText(txt).then(() => { toast('正文已复制'); mark(); }, () => fallbackCopy(txt));
     } else fallbackCopy(txt);
   });
+  const gPub = document.getElementById('gPub');
+  if(gPub) gPub.addEventListener('click', () => publishGuide(mdBody, gTitle));
+  const pc = document.getElementById('gPubCount');
+  if(pc){
+    fetch('/seaops/api/publish', {credentials:'same-origin'}).then(r => r.json()).then(j => {
+      pc.textContent = (j && j.loggedIn) ? (j.count ? ('已发 ' + j.count + ' 篇 · 再发领额度') : '发完贴链接领 200 tokens') : '登录后发帖领额度';
+    }).catch(()=>{});
+  }
+
   document.getElementById('gCopyTitle').addEventListener('click', () => {
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(gTitle).then(() => toast('标题已复制，粘到知乎顶部标题栏'));
@@ -4708,7 +4717,7 @@ window.openWallet = function(){
       + '  <div id="wMsg" style="font-size:12px;margin-top:8px;min-height:16px"></div>'
       + '  <div style="margin-top:18px;background:#F5F5F0;padding:12px 14px;font-size:12.5px;line-height:1.95;color:#222">'
       + '    <b>没有兑换码，三条路补额度：</b><br>'
-      + '    ① 发一篇逛展攻略到知乎，把链接发我 → 直接充<br>'
+      + '    ① 发一篇逛展攻略到知乎，贴回链接 → 立刻 +200<br>'
       + '    ② 用兑换码（朋友代充/活动发放）<br>'
       + '    ③ 找 West 手动加'
       + '  </div>'
@@ -4754,6 +4763,58 @@ window.paintWallet = function(){
     sub.textContent = '还没登录知乎，登录后自动到账 ' + (w.signupBonus || 600);
   }
 };
+window.publishGuide = function(body, title){
+  var openWrite = function(){ try{ window.open('https://zhuanlan.zhihu.com/write', '_blank'); }catch(e){} };
+  var afterCopy = function(){
+    toast('正文已复制，已打开知乎「写文章」');
+    openWrite();
+    setTimeout(askPublishUrl, 700);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(body).then(afterCopy, function(){ fallbackCopy(body); afterCopy(); });
+  } else { fallbackCopy(body); afterCopy(); }
+};
+window.askPublishUrl = function(){
+  var m = document.getElementById('pubModal');
+  if(!m){
+    m = document.createElement('div');
+    m.id = 'pubModal';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(13,13,11,.5);display:flex;align-items:center;justify-content:center;z-index:9999';
+    m.innerHTML = '<div style="background:#fff;width:440px;max-width:92vw;padding:24px;border:2px solid #0D0D0B;box-shadow:8px 8px 0 #B7EF3F">'
+      + '<div style="font-size:18px;font-weight:800;letter-spacing:-.3px">发完了？把文章链接贴回来</div>'
+      + '<div style="font-size:12.5px;color:#666;margin:6px 0 12px;line-height:1.7">知乎没有开放发文接口。发布后复制文章地址填这里，直接进额度，也算你的战绩。</div>'
+      + '<input id="pubUrl" placeholder="https://zhuanlan.zhihu.com/p/..." style="width:100%;padding:10px;border:1.5px solid #0D0D0B;font-family:ui-monospace,Menlo,monospace;font-size:13px">'
+      + '<div style="display:flex;gap:8px;margin-top:12px">'
+      + '  <button id="pubOk" style="flex:1;padding:10px;background:#0D0D0B;color:#fff;border:1.5px solid #0D0D0B;font-weight:700;cursor:pointer">提交，领 200 tokens</button>'
+      + '  <button id="pubLater" style="padding:10px 14px;background:#fff;border:1.5px solid #0D0D0B;cursor:pointer">稍后</button>'
+      + '</div>'
+      + '<div id="pubMsg" style="font-size:12px;margin-top:8px;min-height:16px"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function(e){ if(e.target === m) m.style.display = 'none'; });
+    m.querySelector('#pubLater').onclick = function(){ m.style.display = 'none'; };
+    m.querySelector('#pubOk').onclick = async function(){
+      var box = document.getElementById('pubUrl'), msg = document.getElementById('pubMsg');
+      var u = (box.value || '').trim();
+      if(!/^https?:\/\/(www\.|zhuanlan\.)?zhihu\.com\//i.test(u)){
+        msg.style.color = '#C0392B'; msg.textContent = '要知乎的文章链接（zhuanlan.zhihu.com/p/...）'; return;
+      }
+      var r = await fetch('/seaops/api/publish', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({url: u})});
+      var j = await r.json();
+      if(j.ok){
+        msg.style.color = '#1E7B34';
+        msg.textContent = '收到，+ ' + j.added + ' tokens（累计 ' + j.count + ' 篇）';
+        await window.loadWallet();
+        setTimeout(function(){ m.style.display = 'none'; }, 900);
+      } else {
+        msg.style.color = '#C0392B';
+        msg.textContent = {duplicate:'这篇已经登记过了', login_required:'先登录知乎', bad_url:'链接格式不对'}[j.error] || ('失败：' + (j.error || ''));
+      }
+    };
+  }
+  m.style.display = 'flex';
+  var msg = m.querySelector('#pubMsg'); if(msg) msg.textContent = '';
+};
+
 window.addEventListener('load', function(){ setTimeout(function(){ window.loadWallet(); }, 400); });
 </script>
 
