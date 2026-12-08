@@ -2301,6 +2301,16 @@ function applyConflictFix(keepId, dropId){
 /* =========================================================
    逛展攻略
    ========================================================= */
+function markGuideCopy(){
+  const r = buildRoute();
+  const sig = 'copy|' + (r ? r.days.map(d => (d || []).length).join('/') : '') + '|' + Array.from(state.picked || []).length;
+  state.guideSeen = state.guideSeen || {};
+  if(!state.guideSeen[sig]){
+    state.guideSeen[sig] = 1;
+    if(window.SEAOPS_WALLET && window.SEAOPS_WALLET.loggedIn && typeof spendTokens === 'function') spendTokens(50, '生成逛展攻略');
+  }
+}
+
 function guideInputs(){
   let items = shopList().filter(s => state.picked.has(s.id));
   if(!items.length){
@@ -3108,6 +3118,14 @@ function chatSend(text){
     return;
   }
   if(raw === '@flow'){ state.flow = 'me'; flowNext(); return; }
+  if(raw === '@copyguide'){
+    const md = buildGuideMd(null);
+    const body = md.replace(/^#\s+.+\n?/, '');
+    const ok = () => { toast('攻略全文已复制，粘到知乎「写文章」即可'); markGuideCopy(); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(body).then(ok, () => { fallbackCopy(body); ok(); });
+    else { fallbackCopy(body); ok(); }
+    return;
+  }
   if(raw === '@copytitle'){
     const g = document.getElementById('gTitleText');
     const t = g ? g.textContent : '';
@@ -3164,8 +3182,17 @@ function chatSend(text){
     saveMe(); renderAll();
     if(!((me.region && me.region.length) || (me.cat && me.cat.length))){ pickAsk('dim'); return; }
   }
-  // 一句话直接排：给了场馆或时长就不该再让用户手动勾展商
-  if(!/^@/.test(raw) && !profileMissing()){
+  // 一句话直达：画像不齐就用默认补齐（卖家/深圳/句子里认类别），不再弹问卷
+  if(!/^@/.test(raw)){
+    if(profileMissing()){
+      me.side = me.side || '卖家';
+      me.city = me.city || '深圳';
+      Object.keys(CAT_ALIAS_W).forEach(k => { if(raw.indexOf(k) >= 0){ const v = CAT_ALIAS_W[k]; me.cat = (me.cat||[]); if(me.cat.indexOf(v) < 0) me.cat.push(v); } });
+      ['中国','美国','韩国','日本','德国'].forEach(cn => { if(raw.indexOf(cn) >= 0){ me.country = me.country || []; if(me.country.indexOf(cn) < 0) me.country.push(cn); } });
+      REGION_OPTS.forEach(o => { if(raw.indexOf(o) >= 0){ me.region = (me.region||[]); if(me.region.indexOf(o) < 0) me.region.push(o); } });
+      if((me.region && me.region.length) || (me.cat && me.cat.length)) me.ready = true;
+      saveMe(); renderAll();
+    }
     const q = quickParse(raw);
     if(q){
       const res = quickPlanRun(q, 0);
@@ -3180,10 +3207,11 @@ function chatSend(text){
           '<div>按你说的排好了：<b>' + spanTxt + res.sel.length + ' 家' +
           (res.mins ? '，' + res.mins + ' 正好走完' : '') + '</b>。左边就是时间线，全程不用换馆。</div>' + startTxt
           + '<div style="margin-top:8px;font-size:13.5px">我替你选了：' + names + '</div>'
-          + '<div style="margin-top:8px;font-size:13px;color:var(--mut)">不对味就说「换一批」，或者直接点某家删掉。</div>',
-          [{label:'再看一遍路线 →', cmd:'@openroute', solid:true},
-           {label:'换一批', cmd:'@shuffle'},
-           {label:'写攻略', cmd:'@toguide'}]);
+          + '<div style="margin-top:8px;font-size:13px;color:var(--mut)">不对味就说「换一批」，或者直接点某家删掉。</div>'
+          + '<div style="margin-top:8px;font-size:13px;color:var(--accent)">攻略正文也写好了，点下面「复制攻略全文」直接粘到知乎「写文章」。</div>',
+          [{label:'复制攻略全文 · 发知乎', cmd:'@copyguide', solid:true},
+           {label:'看路线 →', cmd:'@openroute'},
+           {label:'换一批', cmd:'@shuffle'}]);
         chatChips();
         return;
       }
