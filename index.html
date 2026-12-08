@@ -2610,7 +2610,8 @@ function renderGuide(){
       <span class="gtt" id="gTitleText">${gTitle}</span>
     </div>
     <div class="gtools">
-      <button class="btn primary" id="gZhihu">发布到知乎 · 领 200 tokens</button>
+      <button class="btn primary" id="gZhihu">发布到知乎 →</button>
+      <button class="btn" id="gClaim">已发布？领 200 tokens</button>
       <button class="btn" id="gCopyTitle">复制标题</button>
       <button class="btn" id="gCopy">复制正文${cur==='all'?'（合辑）':'（本篇）'}</button>
       <button class="btn ghost" id="gDl">下载 .md</button>
@@ -2665,9 +2666,10 @@ function renderGuide(){
     toast('已下载 .md'); mark();
   });
   document.getElementById('gZhihu').addEventListener('click', () => {
-    if(window._pubPending){ window._pubPending = false; askPublishUrl(); return; }
     publishGuide(mdBody, gTitle);
   });
+  var gc = document.getElementById('gClaim');
+  if(gc) gc.addEventListener('click', () => { askPublishUrl(); });
   document.getElementById('gRegen').addEventListener('click', () => { state.genSeed = (state.genSeed || 0) + 1; renderGuide(); toast('换了一版：标题、切入角度和 FAQ 都重排了'); });
 }
 
@@ -2715,10 +2717,15 @@ function chatRender(){
   box.innerHTML = state.chat.msgs.map(m => `
     <div class="msg ${m.role}">
       <span class="av">${m.role === 'ai' ? 'AI' : '你'}</span>
-      <div class="bub">${m.html}${m.acts && m.acts.length ? `<div class="macts">${m.acts.map(a => `<button class="mact2 ${a.solid?'solid':''}" data-cmd="${encodeURIComponent(a.cmd)}">${a.label}</button>`).join('')}</div>` : ''}</div>
+      <div class="bub">${m.html}${m.acts && m.acts.length ? `<div class="macts">${(()=>{const hn=m.acts.some(a=>String(a.label||'').indexOf('下一步')===0);return m.acts.map(a => {const sd = hn ? String(a.label||'').indexOf('下一步')===0 : a.solid; return `<button class="mact2 ${sd?'solid':''}" data-cmd="${encodeURIComponent(a.cmd)}">${a.label}</button>`;}).join('')})()}</div>` : ''}</div>
     </div>`).join('');
   box.querySelectorAll('[data-cmd]').forEach(b => {
-    b.addEventListener('click', () => chatSend(decodeURIComponent(b.dataset.cmd)));
+    b.addEventListener('click', () => {
+      const c = decodeURIComponent(b.dataset.cmd);
+      const vm = {'@openroute':'route','@openpack':'pack','@openledger':'ledger','@openguide':'guide','@radar':'radar','@openmap':'map'};
+      if(vm[c]){ switchView(vm[c]); if(typeof setFlow === 'function') setFlow(vm[c]); return; }
+      chatSend(c);
+    });
   });
   box.scrollTop = box.scrollHeight;
 }
@@ -4764,10 +4771,7 @@ window.paintWallet = function(){
 window.publishGuide = function(body, title){
   var openWrite = function(){ try{ window.open('https://zhuanlan.zhihu.com/write', '_blank'); }catch(e){} };
   var afterCopy = function(){
-    toast('正文已复制 · 标题点「复制标题」再粘 · 写完回来贴链接 +200');
-    window._pubPending = true;
-    var gb = document.getElementById('gZhihu');
-    if(gb) gb.textContent = '写完回来 · 点这贴链接领 200';
+    toast('正文已复制 · 标题点「复制标题」再粘 · 发完点「已发布？领 200」');
     openWrite();
   };
   if(navigator.clipboard && navigator.clipboard.writeText){
