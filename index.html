@@ -4438,7 +4438,7 @@ function switchView(v){
   if(v==='pack') renderPack();
   if(v==='ledger') renderLedger();
   if(v==='guide') renderGuide();
-  document.getElementById('actionbar').classList.toggle('show', v!=='map' && state.picked.size>0);
+  document.getElementById('actionbar').classList.toggle('show', v==='route' && state.picked.size>0);
   updateFab();
 }
 
@@ -4458,11 +4458,7 @@ function renderAll(){
   const r=buildRoute();
   const rDays = (r && r.days) ? r.days.filter(d=>d.length).length : 0;
   document.getElementById('tabRoute').textContent = n ? ((r && r.count ? Math.max(r.count, n) : n) + '/' + Math.max(rDays,1) + '天') : '—';
-  document.getElementById('abHint').textContent = r
-    ? (state.view === 'route'
-        ? `已生成 · 预计 ${r.days.filter(d=>d.length).length} 天走完，含 ${Math.round(r.totalWalk/6)/10} 小时步行；改勾选会自动重排`
-        : `预计 ${r.days.filter(d=>d.length).length} 天走完，含 ${Math.round(r.totalWalk/6)/10} 小时步行`)
-    : '勾选后自动排线';
+  document.getElementById('abHint').textContent = r ? '已生成 · 改勾选会自动重排' : '勾选后自动排线';
   // 路线页已经看到路线了，就别再摆一个「生成路线」让人以为还没生成
   const abBtn = document.getElementById('abRoute');
   if(abBtn){
