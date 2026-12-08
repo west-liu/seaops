@@ -2713,7 +2713,11 @@ function chatRestore(){
 
 function actsHtml(acts){
   const arr = acts.slice();
-  if(arr.some(a => String(a.cmd||'').indexOf('@pick:')===0) && !arr.some(a => a.cmd === '@pickType')){
+  const plainOpts = ['机器人','智能家居','智能出行','消费电子','储能','低空经济','北美','欧洲','中东','东南亚'];
+  const optsGroup = arr.some(a => String(a.cmd||'').indexOf('@pick:')===0 ||
+      plainOpts.indexOf(String(a.cmd||'')) >= 0 ||
+      String(a.cmd||'').indexOf('@city:') === 0);
+  if(optsGroup && !arr.some(a => a.cmd === '@pickType')){
     const si = arr.findIndex(a => a.solid);
     arr.splice(si < 0 ? arr.length : si, 0, {label:'⌨ 直接打字（不用点上面）', cmd:'@pickType'});
   }
