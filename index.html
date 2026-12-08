@@ -2810,6 +2810,7 @@ function pickActs(){
   const opts = PICK_OPTS[pick.kind] || NEED_OPTS;
   const solid = pick.kind === 'need' ? '就这些 → 下一步' : (pick.kind === 'dim' ? '就这些 → 下一步' : '就这些，看结果');
   return opts.map(o => ({label:(pick.sel.indexOf(o) >= 0 ? '✓ ' : '+ ') + o, cmd:'@pick:' + o}))
+    .concat([{label:'⌨ 直接打字', cmd:'@pickType'}])
     .concat([{label: solid + '（' + pick.sel.length + '）', cmd:'@pickDone', solid:true}]);
 }
 function pickAsk(kind){
@@ -3293,6 +3294,12 @@ function chatSend(text){
     pickRefresh(); return;
   }
   if(raw === '@pickDone'){ if(pick) pickCommit(); return; }
+  if(raw === '@pickType'){
+    const inp = document.getElementById('cinput');
+    if(inp){ inp.focus(); inp.placeholder = '直接打字，比如「机器人 + 储能，半天」'; }
+    toast('直接打字就行，不用点选项');
+    return;
+  }
   if(raw.indexOf('@need:') === 0){
     const v = raw.slice(6); if(me.need.indexOf(v) < 0) me.need.push(v);
     me.ready = true; saveMe(); chatPush('me', v); pickAsk('offer'); return;
@@ -3356,12 +3363,15 @@ function chatSend(text){
         if(me.cat && me.cat.length) parts.push(me.cat.join('+'));
         if(me.focus) parts.push(me.focus);
         if(parts.length > 1) chatPush('ai', '<div>记下了：<b>' + esc2(parts.join(' · ')) + '</b></div>');
-        if(!profileMissing()){
-          const fcur = state.flow || 'me';
-          if(me.days || fcur !== 'me'){ setFlow('route'); flowNext(); return; }
+        if(profileMissing()){
+          if(!me.side) me.side = '买家（我方采购 / 找渠道）';
+          if(!me.city) me.city = '深圳';
+          if(!(me.need||[]).length) me.need = ['北美渠道'];
+          if(!(me.offer||[]).length) me.offer = ['产能'];
+          me.ready = true; saveMe();
+          chatPush('ai','<div>剩下按默认：<b>' + esc2((me.side.indexOf('卖家')>=0?'卖家':'买家') + ' · ' + me.city) + '</b>，想改直接说。</div>');
         }
-        askMissing();
-        return;
+        setFlow('route'); flowNext(); return;
       }
     }
   }
