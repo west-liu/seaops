@@ -3724,8 +3724,8 @@ function greetMe(){
     {label:'投资人', cmd:'投资人'}
   ];
   if(hasOld) acts.push({label:'沿用上次：' + esc2(meLine()), cmd:'@resume'});
-  chatPush('ai', '<div>先建你的<b>用户画像</b>，只问三件：身份、出发城市、想看什么。</div>'
-    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">第一件：这趟你以什么身份去？都不是就直接打字说。</div>',
+  chatPush('ai', '<div>直接一句话就行：<b>想看什么、多久逛完</b>。比如「我想看机器人，半天能走完」。</div>'
+    + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">路线和攻略我一并写好，复制就能发知乎。想排得更准，再说身份和城市（或者点下面）。</div>',
     acts);
   chatChips();
 }
