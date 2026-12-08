@@ -4027,10 +4027,18 @@ function cityEn(){
   const m = {'深圳':'Shenzhen','广州':'Guangzhou','佛山':'Foshan','北京':'Beijing','上海':'Shanghai','杭州':'Hangzhou','苏州':'Suzhou','香港':'Hong Kong','台北':'Taipei','东莞':'Dongguan'};
   return m[me.city] || me.city || '';
 }
+function roleEn(){
+  const t = String(me.side || me.role || '');
+  if(/卖家|参展/.test(t)) return 'exhibitor';
+  if(/买家|采购|渠道/.test(t)) return 'buyer';
+  if(/媒体|自媒体/.test(t)) return 'media';
+  if(/投资人/.test(t)) return 'investor';
+  return 'visitor';
+}
 function buildMail(s){
   const booth = s.booth.includes('待') ? 'your booth' : `Booth ${s.booth}`;
   const known = me.ready;
-  const roleTxt = (me.side || me.role || '').replace(/（.*?）/g, '') || '[your role]';
+  const roleTxt = roleEn();
   const cityTxt = cityEn();
   const headline = known || me.side ? `Subject: ${roleTxt}${cityTxt ? ' from ' + cityTxt : ''} — 20 min at ${booth}, ${conf().title}`
                          : `Subject: 20 min at ${booth}, ${conf().title}`;
@@ -4224,7 +4232,7 @@ function mePitch(m){
   const give = m.give[0] || m.e.need[0] || 'an intro';
   return `Hi ${m.e.name} team,
 
-I'm a ${me.role} based in ${cityEn()}, in town for ${conf().title}.
+I'm a ${roleEn()} based in ${cityEn()}, in town for ${conf().title}.
 
 I'm specifically looking for ${want}, and ${m.e.name} is the first name on my list.
 On my side I can offer ${give}.
