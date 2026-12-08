@@ -2739,7 +2739,7 @@ function chatRender(){
     b.addEventListener('click', () => {
       const c = decodeURIComponent(b.dataset.cmd);
       const vm = {'@openroute':'route','@openpack':'pack','@openledger':'ledger','@openguide':'guide','@radar':'radar','@openmap':'map'};
-      if(vm[c]){ switchView(vm[c]); if(typeof setFlow === 'function') setFlow(vm[c]); return; }
+      if(vm[c]){ switchView(vm[c]); if(typeof setFlow === 'function') setFlow(vm[c]); if(typeof closeChat === 'function') closeChat(); return; }
       chatSend(c);
     });
   });
