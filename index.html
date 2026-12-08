@@ -2610,10 +2610,9 @@ function renderGuide(){
       <span class="gtt" id="gTitleText">${gTitle}</span>
     </div>
     <div class="gtools">
-      <button class="btn primary" id="gZhihu">发布到知乎 →</button>
+      <button class="btn primary" id="gZhihu">发布到知乎 · 领 200 tokens</button>
       <button class="btn" id="gCopyTitle">复制标题</button>
       <button class="btn" id="gCopy">复制正文${cur==='all'?'（合辑）':'（本篇）'}</button>
-      <button class="btn primary" id="gPub">发到知乎 · 领 200 tokens</button>
       <button class="btn ghost" id="gDl">下载 .md</button>
       <button class="btn ghost" id="gRegen">重新生成</button>
     </div>
@@ -2645,8 +2644,6 @@ function renderGuide(){
       navigator.clipboard.writeText(txt).then(() => { toast('正文已复制'); mark(); }, () => fallbackCopy(txt));
     } else fallbackCopy(txt);
   });
-  const gPub = document.getElementById('gPub');
-  if(gPub) gPub.addEventListener('click', () => publishGuide(mdBody, gTitle));
   const pc = document.getElementById('gPubCount');
   if(pc){
     fetch('/seaops/api/publish', {credentials:'same-origin'}).then(r => r.json()).then(j => {
@@ -2668,11 +2665,7 @@ function renderGuide(){
     toast('已下载 .md'); mark();
   });
   document.getElementById('gZhihu').addEventListener('click', () => {
-    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(mdBody);
-    openZhihu();
-    const t = document.getElementById('gTitleText');
-    toast('正文已复制 · 标题：' + (t ? t.textContent.slice(0,18) : '') + '…');
-    mark();
+    publishGuide(mdBody, gTitle);
   });
   document.getElementById('gRegen').addEventListener('click', () => { state.genSeed = (state.genSeed || 0) + 1; renderGuide(); toast('换了一版：标题、切入角度和 FAQ 都重排了'); });
 }
