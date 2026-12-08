@@ -2561,6 +2561,14 @@ function renderGuide(){
     return;
   }
 
+  // 出攻略扣 50：同一条路线只扣一次，改勾选重排不重复扣
+  const gsig = items.map(i => (i.id || i.name || '')).join(',') + '|' + (r ? r.days.map(d => (d || []).length).join('/') : '0');
+  state.guideSeen = state.guideSeen || {};
+  if(!state.guideSeen[gsig]){
+    state.guideSeen[gsig] = Date.now();
+    if(typeof spendTokens === 'function') spendTokens(50, '生成逛展攻略');
+  }
+
   // 只按「真的排了行程」的天数出文章：2 天就走完，就不该有 DAY3/DAY4 和 4 篇合辑
   const usedIdx = r ? r.days.map((d, i) => i).filter(i => (r.days[i] || []).length) : [0];
   const dayIdxList = usedIdx.length ? usedIdx : [0];
@@ -2610,7 +2618,6 @@ function renderGuide(){
     try{ n = parseInt(localStorage.getItem('seaops_trips') || '0', 10) || 0; }catch(e){}
     n += 1;
     try{ localStorage.setItem('seaops_trips', String(n)); }catch(e){}
-    if(typeof spendTokens === 'function') spendTokens(50, '生成攻略正文');
     const g = document.getElementById('gTrips');
     if(g) g.textContent = '打卡 ' + n + ' 场';
     renderTokenBadge();
@@ -3332,6 +3339,7 @@ function chatSend(text){
     if(el) el.remove();
     chatPush('ai', html, acts);
     chatChips();
+    if(typeof spendTokens === 'function') spendTokens(10, 'AI 对话');
     setTimeout(ensureNext, 120);
   }
 
@@ -4661,7 +4669,7 @@ window.openWallet = function(){
       + '  <div id="wSub" style="font-size:12px;color:#666;font-family:ui-monospace,Menlo,monospace"></div>'
       + '  <div style="height:1px;background:#0D0D0B;opacity:.15;margin:16px 0"></div>'
       + '  <div style="font-size:13px;line-height:1.85;color:#222">'
-      + '    一篇文章 = <b>50</b> tokens<br>新号登录送 <b>600</b>（能写 12 篇）'
+      + '    1 轮 AI 对话 = <b>10</b> tokens<br>生成一篇逛展攻略 = <b>50</b> tokens<br>新号登录送 <b>600</b>'
       + '  </div>'
       + '  <div style="margin-top:16px;font-size:12px;font-weight:700;letter-spacing:.5px;color:#666">有兑换码？</div>'
       + '  <div style="display:flex;gap:8px;margin-top:8px">'
