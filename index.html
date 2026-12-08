@@ -705,7 +705,7 @@
 
       <div class="aiask">
         <span class="aiico">AI</span>
-        <input id="aiInput" type="text" placeholder="想看什么、几天、几句就行" autocomplete="off">
+        <input id="aiInput" type="text" placeholder="直接打字：想看什么 · 多久 · 哪个区" autocomplete="off">
         <button class="btn primary" id="aiGo">生成规划</button>
       </div>
       <div class="aichips" id="aiChips"></div>
@@ -821,7 +821,7 @@
   <div class="cbody" id="cbody"></div>
   <div class="cchips" id="cchips"></div>
   <div class="cinput">
-    <input id="cinput" type="text" placeholder="想看什么、几天、几句就行" autocomplete="off">
+    <input id="cinput" type="text" placeholder="直接打字：想看什么 · 多久 · 哪个区" autocomplete="off">
     <button id="cgo">发送</button>
   </div>
 </div>
@@ -2711,13 +2711,25 @@ function chatRestore(){
   }catch(e){ return false; }
 }
 
+function actsHtml(acts){
+  const arr = acts.slice();
+  if(arr.some(a => String(a.cmd||'').indexOf('@pick:')===0) && !arr.some(a => a.cmd === '@pickType')){
+    const si = arr.findIndex(a => a.solid);
+    arr.splice(si < 0 ? arr.length : si, 0, {label:'⌨ 直接打字（不用点上面）', cmd:'@pickType'});
+  }
+  const hn = arr.some(a => String(a.label||'').indexOf('下一步')===0);
+  return arr.map(a => {
+    const sd = hn ? String(a.label||'').indexOf('下一步')===0 : a.solid;
+    return `<button class="mact2 ${sd?'solid':''}" data-cmd="${encodeURIComponent(a.cmd)}">${a.label}</button>`;
+  }).join('');
+}
 function chatRender(){
   const box = document.getElementById('cbody');
   if(!box) return;
   box.innerHTML = state.chat.msgs.map(m => `
     <div class="msg ${m.role}">
       <span class="av">${m.role === 'ai' ? 'AI' : '你'}</span>
-      <div class="bub">${m.html}${m.acts && m.acts.length ? `<div class="macts">${(()=>{const hn=m.acts.some(a=>String(a.label||'').indexOf('下一步')===0);return m.acts.map(a => {const sd = hn ? String(a.label||'').indexOf('下一步')===0 : a.solid; return `<button class="mact2 ${sd?'solid':''}" data-cmd="${encodeURIComponent(a.cmd)}">${a.label}</button>`;}).join('')})()}</div>` : ''}</div>
+      <div class="bub">${m.html}${m.acts && m.acts.length ? `<div class="macts">${actsHtml(m.acts)}</div>` : ''}</div>
     </div>`).join('');
   box.querySelectorAll('[data-cmd]').forEach(b => {
     b.addEventListener('click', () => {
