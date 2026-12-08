@@ -2925,8 +2925,11 @@ function renderSteps(){
   const cur = state.flow || 'me';
   const ci = Math.max(0, FLOW_STEPS.findIndex(s => s[0] === cur));
   const next = FLOW_STEPS[ci + 1];
-  box.innerHTML = `<div class="stepnow">第 ${ci + 1} 步 · ${FLOW_STEPS[ci][1]}<span class="stepof">共 ${FLOW_STEPS.length} 步</span></div>`
-    + (next ? `<button class="cstep next" data-goto="${next[0]}">下一步 · ${next[1]} →</button>` : '');
+  box.innerHTML = (cur === 'me')
+    ? `<div class="stepnow">一句话就能出路线<span class="stepof">下面只是可选</span></div>`
+      + (next ? `<button class="cstep next" data-goto="${next[0]}">跳过 · 直接看路线 →</button>` : '')
+    : `<div class="stepnow">第 ${ci + 1} 步 · ${FLOW_STEPS[ci][1]}<span class="stepof">共 ${FLOW_STEPS.length} 步</span></div>`
+      + (next ? `<button class="cstep next" data-goto="${next[0]}">下一步 · ${next[1]} →</button>` : '');
   const b = box.querySelector('[data-goto]');
   if(!b) return;
   const to = b.dataset.goto;
