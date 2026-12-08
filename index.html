@@ -1694,10 +1694,10 @@ function dayLabel(i){ return conf().days[i] || ('Day ' + (i+1)); }
 /* 展会真实日期：用于把「已经过去的日期」挡在排线之外 */
 const TODAY0 = (function(){ const d = new Date(); d.setHours(0,0,0,0); return d; })();
 function evYear(){
-  const e = EVENTS[state.event] || EVENTS.ces || {};
-  const tm = String(e.title || '').match(/(20\d{2})/);
+  const c = conf() || {};
+  const tm = String(c.title || c.eyebrow || '').match(/(20\d{2})/);
   if(tm) return +tm[1];
-  const f = String((e.days || [])[0] || '').match(/^(\d{1,2})\/(\d{1,2})/);
+  const f = String((c.days || [])[0] || '').match(/^(\d{1,2})\/(\d{1,2})/);
   const y = TODAY0.getFullYear();
   if(!f) return y;
   // 取离今天最近的那一年：年头的展会是明年，年尾的展会是今年
