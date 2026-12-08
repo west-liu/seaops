@@ -4760,14 +4760,20 @@ window.paintWallet = function(){
 window.publishGuide = function(body, title){
   var openWrite = function(){ try{ window.open('https://zhuanlan.zhihu.com/write', '_blank'); }catch(e){} };
   var afterCopy = function(){
-    toast('正文已复制，已打开知乎「写文章」');
+    toast('正文已复制 · 标题点「复制标题」再粘 · 写完回来贴链接 +200');
+    window._pubPending = true;
     openWrite();
-    setTimeout(askPublishUrl, 700);
   };
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(body).then(afterCopy, function(){ fallbackCopy(body); afterCopy(); });
   } else { fallbackCopy(body); afterCopy(); }
 };
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState !== 'visible') return;
+  if(!window._pubPending) return;
+  window._pubPending = false;
+  setTimeout(function(){ if(typeof window.askPublishUrl === 'function') window.askPublishUrl(); }, 600);
+});
 window.askPublishUrl = function(){
   var m = document.getElementById('pubModal');
   if(!m){
