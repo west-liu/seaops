@@ -1695,16 +1695,21 @@ function dayLabel(i){ return conf().days[i] || ('Day ' + (i+1)); }
 const TODAY0 = (function(){ const d = new Date(); d.setHours(0,0,0,0); return d; })();
 function evYear(){
   const e = EVENTS[state.event] || EVENTS.ces || {};
-  const mo = e.m || 0, y = TODAY0.getFullYear(), cm = TODAY0.getMonth() + 1;
-  if(!mo) return y;
-  return mo >= cm ? y : y + 1;
+  const tm = String(e.title || '').match(/(20\d{2})/);
+  if(tm) return +tm[1];
+  const f = String((e.days || [])[0] || '').match(/^(\d{1,2})\/(\d{1,2})/);
+  const y = TODAY0.getFullYear();
+  if(!f) return y;
+  // 取离今天最近的那一年：年头的展会是明年，年尾的展会是今年
+  return [y, y + 1, y - 1]
+    .map(yy => ({ yy, t: Math.abs(new Date(yy, +f[1] - 1, +f[2]).getTime() - TODAY0.getTime()) }))
+    .sort((a, b) => a.t - b.t)[0].yy;
 }
 function dayDateOf(i){
   const m = String(dayLabel(i)).match(/^(\d{1,2})\/(\d{1,2})/);
   if(!m) return null;
   const e = EVENTS[state.event] || {};
   let y = evYear();
-  if((e.m || 12) === 12 && +m[1] === 11) y -= 1;   // 12 月展期从 11 月底开始
   return new Date(y, +m[1] - 1, +m[2]);
 }
 function isPastDay(i){
