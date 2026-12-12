@@ -416,7 +416,7 @@
   .depart{display:flex;gap:14px;align-items:baseline;padding:12px 0 12px 78px;font-size:13.5px;color:var(--mut);border-bottom:1px solid var(--line);}
   .depart .dt{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);font-weight:700;min-width:86px;}
   .depart.back{border-bottom:0;padding-bottom:26px;border-bottom:1px solid var(--line);}
-  .trgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:14px;}
+  .trgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px;margin-top:14px;}
   .trgrid b{font-size:14px;display:block;margin-bottom:8px;}
   .trgrid p{font-size:13.5px;line-height:1.95;color:var(--mut);margin-bottom:8px;}
   .trnote{margin-top:16px;font-size:12.5px;color:var(--faint);line-height:1.8;}
@@ -1815,6 +1815,27 @@ const TRANSIT = {
   }
 };
 function transit(){ return TRANSIT[state.event] || TRANSIT.ces; }
+function evInfo(){ return EVENTS.find(e=>e.id===state.event) || EVENTS[0]; }
+const DOMESTIC_EV = ['中国','中国香港','中国台湾'];
+function departureTip(){
+  const ev = evInfo(); if(!ev) return '';
+  const from = me.city || '深圳'; const to = ev.city; const cc = ev.country || '';
+  if(DOMESTIC_EV.includes(cc)){
+    if(from === to) return `同城出发：${from} 直接地铁或打车到场，不用赶长途，留好早高峰余量即可。`;
+    const hrs = from === '深圳' ? '约 1.5–3 小时' : '约 2–4 小时';
+    return `${from} → ${to}（${cc}）：高铁或短途航班${hrs}，建议开展前一天到；港澳、台湾证件提前办妥。`;
+  }
+  const hub = {
+    '美国':'经香港 / 首尔 / 东京 / 上海转机，全程含转机约 18–24 小时',
+    '西班牙':'经中东或欧洲内陆转机飞巴塞罗那，全程约 14–18 小时',
+    '德国':'经中东或芬兰 / 巴黎转机飞柏林，全程约 14–18 小时',
+    '阿联酋':'国内直飞迪拜约 7–9 小时'
+  }[cc] || `${from} → ${to} 需转机，全程预留 15 小时以上`;
+  const visa = cc==='美国' ? '；B1/B2 或 ESTA 提前办，别拖到临展'
+    : cc==='阿联酋' ? '；阿联酋免签落地，护照有效期留 6 个月以上'
+    : '；当地签证按行程提前办';
+  return `${from} → ${to}（${cc}）：${hub}${visa}。建议开展前一天到，留出倒时差和找场馆的时间。`;
+}
 
 function shopList(){ return SHOPS.filter(s => s.ev === state.event); }
 function conf(){ return EV_CONF[state.event] || EV_CONF.ces; }
@@ -4144,6 +4165,7 @@ function renderRoute(){
   const T2 = transit();
   h+=`<div class="orgsec"><h3>交通安排</h3>
     <div class="trgrid">
+      <div><b>出发地 → 展会</b><p>${departureTip()}</p></div>
       <div><b>怎么到场</b><p>${T2.air}</p><p>${T2.arrival}</p></div>
       <div><b>馆间怎么走</b><p>${T2.between.join('</p><p>')}</p></div>
       <div><b>怎么回去</b><p>${T2.leave}</p><p>住宿建议：离场馆步行 15 分钟内，早高峰省下的时间比省房费值。</p></div>
