@@ -9,24 +9,24 @@
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
   :root{
-    /* 对齐游佳 V3.4 设计规范 */
-    --bg:#FAFAFA;
-    --surface:#FFFFFF;
-    --surface2:#F7F7F7;
-    --ink:#171717;
-    --ink2:#404040;
-    --muted:#737373;
-    --faint:#A3A3A3;
-    --line:#E5E5E5;
-    --line2:#D4D4D4;
-    --accent:#319A96;
-    --accent-soft:#E9F4F3;
-    --teal:#319A96;
-    --teal-soft:#E9F4F3;
-    --brand:#319A96;
-    --signal:#C8EF62;
-    --need:#2F7F7B;
-    --need-soft:#E9F4F3;
+    /* 黑底 + 荧光绿 贴纸海报风 */
+    --bg:#0D0D0B;
+    --surface:#171713;
+    --surface2:#202019;
+    --ink:#F2F2EC;
+    --ink2:#D8D8CE;
+    --muted:#9C9C90;
+    --faint:#6E6E62;
+    --line:#2B2B23;
+    --line2:#3C3C31;
+    --accent:#B7EF3F;
+    --accent-soft:rgba(183,239,63,.12);
+    --teal:#B7EF3F;
+    --teal-soft:rgba(183,239,63,.12);
+    --brand:#B7EF3F;
+    --signal:#B7EF3F;
+    --need:#FF8A6B;
+    --need-soft:rgba(255,138,107,.12);
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   html{-webkit-text-size-adjust:100%;}
@@ -594,6 +594,129 @@
   .zh img{width:22px;height:22px;border-radius:50%;object-fit:cover;border:1px solid #CFC9BC;display:block}
   .zh .znm{font-size:12px;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .zh .zmeta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--faint);width:100%;line-height:1.5}
+
+  /* ============ 黑底荧光绿 · 海报风覆盖 ============ */
+  body{background:var(--bg);color:var(--ink);}
+  ::selection{background:var(--accent);color:#0D0D0B;}
+  aside.rail{background:#12120F;border-right:1px solid var(--line);}
+  .mark{background:var(--accent);color:#0D0D0B;border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(183,239,63,.35);}
+  .bname b{color:var(--ink);}
+
+  .pagehead .eyebrow{color:var(--accent);}
+  .pagehead h2{color:var(--ink);}
+  .pagehead p{color:var(--muted);}
+
+  /* 卡片：深底 + 描边 + 硬阴影 */
+  .evcard,.card,.stat,.dayblock .tlcard,.packcard,.matchcard,.mergeitem,.entcard,.org,.yearwrap,.hallwrap,.agenda,.guide .gbody,.wizard,.modal,.orgsec .org{
+    background:var(--surface);border:1px solid var(--line);box-shadow:4px 4px 0 rgba(183,239,63,.14);
+  }
+  .evcard:hover,.card:hover,.matchcard:hover{border-color:var(--accent);box-shadow:6px 6px 0 rgba(183,239,63,.28);transform:translateY(-2px);}
+  .evcard.live{border-left:4px solid var(--accent);}
+  .card.picked{border-color:var(--accent);border-left:4px solid var(--accent);}
+  .matchcard.top{border-left:4px solid var(--accent);}
+
+  /* 选中态：绿底黑字 */
+  .navitem.on,.fbtn.on,.evtab.on,.mapchip.on,.wopt.on,.cstep.now,
+  .ycell .ev.live,#yearbar .ycell .ev.live,.hblock.on{
+    background:var(--accent);color:#0D0D0B;border-color:var(--accent);font-weight:700;
+  }
+  .navitem.on .idx,.navitem.on .n,.fbtn.on .cnt{color:rgba(13,13,11,.6);}
+  .navitem:hover{background:var(--surface2);color:var(--ink);}
+
+  /* 主按钮：绿底黑字硬阴影 */
+  .btn.primary,.chat .cinput button,.railcta,.fillbar .btn,.dayhead .dnum,.aiico,.evstat.live{
+    background:var(--accent);border-color:var(--accent);color:#0D0D0B;font-weight:700;
+    box-shadow:3px 3px 0 rgba(0,0,0,.55);
+  }
+  .btn.primary:hover,.railcta:hover{background:#C9F76A;}
+  .btn{background:var(--surface);border-color:var(--line2);color:var(--ink);}
+  .btn:hover{border-color:var(--accent);color:var(--accent);}
+  .btn.ghost{color:var(--ink2);}
+
+  /* 深色面板 */
+  .stat.hl,.nudge,.fillbar,.actionbar,.chatfab,.toast,.chat .msg.me .bub{
+    background:#0D0D0B;border-color:var(--line2);color:var(--ink);
+  }
+  .nudge{border-left:3px solid var(--accent);color:var(--ink);}
+  .nudge .ntxt span{color:var(--muted);}
+  .nbtn{border-color:var(--line2);color:var(--ink2);}
+  .nbtn:hover{background:var(--accent);color:#0D0D0B;border-color:var(--accent);}
+  .nbtn.on{background:var(--accent);border-color:var(--accent);color:#0D0D0B;}
+  .nudge .btn,.actionbar .btn.primary{background:var(--accent);color:#0D0D0B;border-color:var(--accent);}
+  .actionbar .btn{color:var(--ink2);}
+
+  /* 输入框 */
+  .aiask{background:var(--surface);border-color:var(--line);border-left:4px solid var(--accent);}
+  .aiask input{color:var(--ink);}
+  .chat .cinput input{background:#12120F;border-color:var(--line2);color:var(--ink);}
+  .chat .cinput input:focus{border-color:var(--accent);}
+  .cset,.gtitlebar{background:var(--surface);}
+  .cset input,.csetrow select{background:#12120F;border-color:var(--line2);color:var(--ink);}
+  .csetrow button{background:var(--accent);border-color:var(--accent);color:#0D0D0B;}
+  .csetrow button#dsClear{background:var(--surface);color:var(--ink);}
+
+  /* 标签 / 徽章 */
+  .tag.open,.booth,.agtag,.hblock .hp,.mergeitem .mcnt{
+    color:var(--accent);border-color:rgba(183,239,63,.4);background:var(--accent-soft);
+  }
+  .tag.key,.receipt,.tag.sim{color:var(--accent);border-color:rgba(183,239,63,.35);background:var(--accent-soft);}
+  .mpill.offer{color:var(--accent);background:var(--accent-soft);border-color:rgba(183,239,63,.35);}
+  .mpill.need{color:var(--need);background:var(--need-soft);border-color:rgba(255,138,107,.35);}
+  .mscore .sv{color:var(--accent);}
+  .evtags span,.entcard .etype{border-color:var(--line2);color:var(--ink2);}
+
+  /* 最近展会高亮 */
+  .ycell.now,.evdate.soon{background:var(--accent-soft);box-shadow:inset 0 0 0 1px rgba(183,239,63,.4);}
+  .ycell .m i,.soonTag{color:var(--accent);}
+
+  /* 冲突 / 提示条 */
+  .conflict,.tlcard.ag{background:rgba(255,176,66,.1);border-color:rgba(255,176,66,.35);border-left:4px solid #FFB042;color:#F3D9A6;}
+  .conflict b{color:#FFD98A;}
+  .conflict .btn{border-color:#FFB042;color:#FFD98A;}
+
+  /* 聊天面板 */
+  .chat{background:#12120F;border-left:1px solid var(--line2);}
+  .chead{border-bottom-color:var(--line);}
+  .chead .cmark{background:var(--accent);color:#0D0D0B;}
+  .chat .msg.ai .av{background:var(--accent);color:#0D0D0B;}
+  .chat .msg.me .av{background:var(--accent-soft);color:var(--accent);border-color:rgba(183,239,63,.4);}
+  .chat .msg.ai .bub{background:var(--surface2);border-color:var(--line);}
+  .chat .msg.ai .bub b{color:var(--ink);}
+  .chat .bub .mact2{background:var(--surface);border-color:var(--line2);color:var(--ink2);}
+  .chat .bub .mact2:hover{border-color:var(--accent);color:var(--accent);}
+  .chat .bub .mact2.solid{background:var(--accent);border-color:var(--accent);color:#0D0D0B;}
+  .chat .bub .mact2.solid:hover{background:#C9F76A;color:#0D0D0B;}
+  .chat .cchips button{border-color:var(--line2);color:var(--muted);}
+  .chat .cchips button:hover{border-color:var(--accent);color:var(--accent);}
+  .chat .cinput{border-top-color:var(--line);background:#12120F;}
+
+  /* 时间轴 / 分隔线 */
+  .tlitem .rail::before{background:var(--line2);}
+  .tlitem .ndot{background:#12120F;border-color:var(--line2);}
+  .tlitem.fixed .ndot{border-color:var(--accent);background:var(--accent);}
+  .cityhead,.dayhead,.lhead{border-bottom-color:var(--ink);}
+  .cityhead .ccountry,.evdate .dd,.stat .l,.evscale,.cloc,.cline .lab,.agrow .aw,.abv,.abn{color:var(--faint);}
+  .cline .val,.evvenue,.cwhy,.odesc,.eline{color:var(--ink2);}
+
+  .pitchbox,.mergeq{background:var(--surface2);border-color:var(--line);color:var(--ink2);}
+  .pitchbox .v,.saybox,.org .ouse,.mact .mtime,.mergeitem .mkey,.depart .dt,.hh .reset,.etop .ebooth{color:var(--accent);}
+  .saybox{background:var(--accent-soft);border-left:3px solid var(--accent);color:var(--ink2);}
+  .modal{background:var(--surface);border-top:4px solid var(--accent);}
+  .modal .mnote{background:var(--accent-soft);border-left:3px solid var(--accent);color:var(--ink2);}
+  .ledger-note{background:var(--surface2);border-left:3px solid var(--accent);}
+  .hblock{background:var(--surface2);border-color:var(--line2);}
+  .hblock .hc{color:var(--ink);}
+  .hblock:hover{border-color:var(--accent);}
+
+  .empty{background:var(--surface);border-color:var(--line2);}
+  .empty .big{color:var(--line2);}
+  .railfoot{border-top-color:var(--line);color:var(--faint);}
+  .railfoot b{color:var(--ink2);}
+  .railteam{border-top-color:var(--line);}
+  .railteam b{color:var(--ink);}
+  .zh .zbtn{border-color:var(--line2);color:var(--ink2);}
+  .zh .zbtn:hover{background:var(--accent);color:#0D0D0B;border-color:var(--accent);}
+  .zh .zbtn.on .zdot{background:var(--accent);}
 </style>
 
 <style id="yj-style">
@@ -616,6 +739,16 @@
 .ycell .m{opacity:.9;} #yearbar .ycell{justify-content:flex-start;}
 @media(max-width:1000px){#yearbar{grid-template-columns:repeat(6,1fr);} #yearbar .ycell{border-right:none;border-left:1px solid var(--line);}}
 @media(max-width:700px){#yearbar{grid-template-columns:repeat(3,1fr);gap:0;} #yearbar .ycell{min-height:auto;padding:9px 6px 12px;} #yearbar .ycell .ev{font-size:10.5px;}}
+</style>
+
+<style>
+/* ===== 收尾：压住 yj-style 旧覆盖，保证黑绿风生效 ===== */
+#yearbar .ycell .ev.live{background:var(--accent);color:#0D0D0B;border-color:var(--accent);}
+.railcta{background:var(--accent);color:#0D0D0B;border:1.5px solid var(--accent);box-shadow:3px 3px 0 rgba(0,0,0,.55);}
+.railcta:hover{background:#C9F76A;border-color:var(--accent);}
+.nudge .nbtn.on{background:var(--accent);border-color:var(--accent);color:#0D0D0B;}
+.navitem .dot{background:var(--accent);opacity:1;}
+.navitem.on .dot{background:#0D0D0B;}
 </style>
 </head>
 <body>
