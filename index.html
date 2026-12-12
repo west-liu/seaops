@@ -4188,9 +4188,15 @@ function renderRoute(){
 
   <div class="orgsec"><h3>路线规则</h3>
     <p>${state.event==='ces' ? '同馆换展台 10 分钟 · 换馆 25 分钟 · LVCC ↔ Venetian 45 分钟 · ' : '同馆换展台 10 分钟 · 换馆 20 分钟 · '}18:00 后自动顺延到次日 · Keynote 时段优先占位，其余绕开。</p></div>`;
+  h += `<div style="margin-top:28px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button class="btn primary" id="toMeetBtn">下一步：见面准备 →</button>
+    <span style="color:var(--muted);font-size:13.5px">每家的邮件和开场白都在这一步备好</span>
+  </div>`;
   body.innerHTML=h;
   const fb = document.getElementById('fillBtn');
   if(fb) fb.addEventListener('click', fillDays);
+  const tm = document.getElementById('toMeetBtn');
+  if(tm) tm.addEventListener('click', ()=>{ setFlow('meet'); switchView('meet'); });
   const fx = document.getElementById('fixConflict');
   if(fx) fx.addEventListener('click', ()=>applyConflictFix(fx.dataset.keep, fx.dataset.drop));
   const sa = document.getElementById('seeAgenda');
