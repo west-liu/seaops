@@ -1409,7 +1409,7 @@ const MERGES = [
 const state = {
   picked: new Set(['roborock','dreame','tozo','havit','galbot']),
   cat:'all', venue:'all', status:'all', view:'map', hall:'all',
-  event:'ces', receipt:null,
+  event:'ces', eventChosen:false, receipt:null,
   agenda:new Set(), perDay:0,
   chat:{msgs:[], ctx:null, opened:false},
   chatLog:[],
@@ -1831,7 +1831,7 @@ function openEvent(id){
     return;
   }
   if (e.live){
-    state.event = e.id; state.dayFloor = 0; state.qpLast = null;
+    state.event = e.id; state.eventChosen = true; state.dayFloor = 0; state.qpLast = null;
     state.cat = 'all'; state.venue = 'all'; state.status = 'all';
     renderEventUI();
     renderFilters();
@@ -2059,7 +2059,7 @@ function renderEventUI(){
     `<div class="evgrp"><span class="evgt">海外<br><em>${osKeys.length} 个展会 · ${sumOf(osKeys)} 家展商</em></span>${osKeys.map(btn).join('')}</div>`;
   box.querySelectorAll('[data-ev2]').forEach(b => {
     b.addEventListener('click', () => {
-      state.event = b.dataset.ev2; state.dayFloor = 0; state.qpLast = null;
+      state.event = b.dataset.ev2; state.eventChosen = true; state.dayFloor = 0; state.qpLast = null;
       state.cat = 'all'; state.venue = 'all'; state.status = 'all';
       state.receipt = null; state.hall = 'all';
       renderEventUI(); renderFilters(); renderCards(); renderHallMap(); renderAgenda(); renderAll();
@@ -3304,6 +3304,14 @@ function chatSend(text){
       return;
     }
   }
+  if(raw.indexOf('@ev:') === 0){
+    const id = raw.slice(4);
+    if(EVENTS.find(e => e.id === id)){
+      state.event = id; state.eventChosen = true; state.dayFloor = 0; state.qpLast = null; renderAll();
+    }
+    chatPush('me', (EV_CONF[id] && EV_CONF[id].title) || id);
+    greetMe(); return;
+  }
   if(raw.indexOf('@city:') === 0){
     me.city = raw.slice(6); me.ready = true; saveMe(); chatPush('me', me.city); pickAsk('dim'); return;
   }
@@ -3358,6 +3366,9 @@ function chatSend(text){
         me.side = isSeller ? '卖家（我方有产品 / 参展）' : '买家（我方采购 / 找渠道）';
         changed = true;
       }
+      EVENTS.forEach(e => {
+        if(raw.indexOf(e.abbr) >= 0 || raw.indexOf(e.name) >= 0){ state.event = e.id; state.eventChosen = true; changed = true; }
+      });
       REGION_OPTS.forEach(o => { if(raw.indexOf(o) >= 0 && (me.region||[]).indexOf(o) < 0){ me.region = (me.region||[]).concat(o); changed = true; } });
       const catAlias = {'机器人':'机器人','具身智能':'机器人','人形':'机器人','家电':'智能家居','储能':'储能','光伏':'储能','眼镜':'消费电子','AR':'消费电子','VR':'消费电子','低空':'低空经济','无人机':'低空经济','出行':'智能出行'};
       CAT_OPTS.forEach(o => { if(raw.indexOf(o) >= 0 && (me.cat||[]).indexOf(o) < 0){ me.cat = (me.cat||[]).concat(o); changed = true; } });
@@ -3759,6 +3770,15 @@ function chatReply(text){
 
 function greetMe(){
   state.flow = 'me'; renderSteps();
+  if(!state.eventChosen){
+    const order = ['ces','musz','chtf','mwc','hke','canton','awe'];
+    const evs = order.map(id => EVENTS.find(e => e.id === id)).filter(Boolean)
+      .concat(EVENTS.filter(e => order.indexOf(e.id) < 0)).slice(0, 7);
+    chatPush('ai', '<div>先定 <b>去哪个展会</b>，再给你排路线。</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">也可以直接一句话，比如「CES 看机器人，半天」。</div>',
+      evs.map(e => ({label:e.abbr, cmd:'@ev:' + e.id})));
+    chatChips(); return;
+  }
   // 一律从画像第一问开始；上次的画像只作为「沿用」的快捷方式
   const hasOld = !profileMissing() || me.side || me.city;
   const acts = [
