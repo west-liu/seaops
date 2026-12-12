@@ -245,6 +245,9 @@
   .mailbody .v{color:var(--teal);font-weight:500;}
   .saybox{margin:0 22px 16px;padding:16px 18px;background:var(--accent-soft);border-left:3px solid var(--accent);font-size:13.5px;line-height:1.9;color:var(--ink2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
   .packfoot{padding:0 22px 18px;}
+  .langswitch{display:inline-flex;gap:6px;margin-top:16px;border:1px solid var(--line2);border-radius:4px;padding:4px;}
+  .langswitch button{appearance:none;border:0;background:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);padding:7px 16px;border-radius:3px;}
+  .langswitch button.on{background:var(--accent);color:#0D0D0B;}
 
   .orgsec{margin-top:52px;}
   .orgsec h3{font-size:22px;font-weight:900;margin-bottom:8px;}
@@ -875,6 +878,10 @@
         <div class="eyebrow">CES 2027 · 见面</div>
         <h2>见面准备</h2>
         <p>上面是给每家准备的邮件和开场白，下面是先见谁、可以介绍谁认识。改好日期就能发。</p>
+        <div class="langswitch" id="langSwitch">
+          <button data-lang="zh">中文</button>
+          <button data-lang="en">English</button>
+        </div>
       </div>
       <div id="packBody"></div>
       <div class="orgsec">
@@ -1542,6 +1549,7 @@ const state = {
   chatLog:[],
   flow:'me',
   genSeed:0,
+  lang: localStorage.getItem('seaops_lang') || 'zh',
   tokens:0
 };
 
@@ -4214,13 +4222,14 @@ function buildMail(s){
   const known = me.ready;
   const roleTxt = roleEn();
   const cityTxt = cityEn();
+  const article = /^(exhibitor|investor|visitor)/.test(roleTxt) ? 'an' : 'a';
   const headline = known || me.side ? `Subject: ${roleTxt}${cityTxt ? ' from ' + cityTxt : ''} — 20 min at ${booth}, ${conf().title}`
                          : `Subject: 20 min at ${booth}, ${conf().title}`;
   const intro = (known || me.side)
-    ? `I'm a ${roleTxt}${cityTxt ? ' based in ' + cityTxt : ''}, in town for ${conf().title}.`
+    ? `I'm ${article} ${roleTxt}${cityTxt ? ' based in ' + cityTxt : ''}, in town for ${conf().title}.`
     : `I'm [your role] based in [your city], in town for ${conf().title}.`;
   const offer = me.offer.length
-    ? me.offer.slice(0,3).map(o=>`  · ${o}`).join('\n')
+    ? me.offer.slice(0,3).map(o=>`  · ${enTerm(o)}`).join('\n')
     : `  · [what you can offer — fill this in]`;
   const lastSaid = (state.chatLog || []).slice(-1)[0];
   const ctxLine = lastSaid ? `\nWhat I'm after (from my own planning notes): ${lastSaid}\n` : '';
@@ -4231,7 +4240,7 @@ Hi ${s.cn} team,
 ${intro}
 ${ctxLine}
 I'd like to request ${'<span class="v">'}20 minutes at ${booth}${'</span>'} to talk about
-${'<span class="v">'}${s.cat}${'</span>'} and your overseas go-to-market.
+${'<span class="v">'}${enTerm(s.cat)}${'</span>'} and your overseas go-to-market.
 
 What I can bring:
 ${offer}
@@ -4250,6 +4259,30 @@ function buildSay(s){
   return `${s.cn} 的朋友你好，我从${me.city || '国内'}过来，${sideShort()}身份，专门看${s.cat}；我们手上有${give}，想找${want}。刚在 CES ${booth} 看到你们的产品，展后把资料发你，方便加个微信？`;
 }
 
+const EN_TERM = {'北美渠道':'North America channel','欧洲渠道':'Europe channel','中东渠道':'Middle East channel','国内渠道':'local channel','产能':'capacity','小单快反':'small-batch quick turnaround','工业设计':'industrial design','合规认证':'compliance & certification','内容曝光':'content exposure','企业案例':'reference cases','资本':'capital','供应链':'supply chain','本地售后':'local after-sales','品牌联名':'co-branding','政策补贴':'policy subsidy','内容素材':'content assets','技术':'technology','团队':'team','电商代运营':'e-commerce operation','场地':'venue','签证物流':'visa & logistics','智能家居':'smart home','消费电子':'consumer electronics','智能出行':'smart mobility','机器人':'robotics','储能':'energy storage','低空经济':'low-altitude economy'};
+const enTerm = z => EN_TERM[z] || z;
+
+function buildMailZh(s){
+  const roleTxt = sideShort();
+  const cityTxt = me.city || '国内';
+  const booth = s.booth.includes('待') ? '你们的展位' : '展位 ' + s.booth;
+  const offer = me.offer.length ? me.offer.slice(0,3).map(o=>'  · '+o).join('\n') : '  · [你能提供什么，补在这里]';
+  const intro = (me.ready || me.side) ? `我是来自${cityTxt}的${roleTxt}，来参加${conf().title}。` : '我是 [你的身份]，来自 [你的城市]，来参加展会。';
+  return `主题：${roleTxt}，来自${cityTxt} — ${booth}，${conf().title}\n\n${s.cn} 你好，\n\n${intro}\n想约 20 分钟在 ${booth} 聊聊${s.cat}和你们的本地渠道。\n\n我能提供：\n${offer}\n\n时间可以配合，keynote 上午也行。\n\n此致\n${(me.role || me.side) ? roleTxt + '，' + cityTxt : '[你的名字]'}`;
+}
+
+function buildSayEn(s){
+  const role = roleEn();
+  const art = /^(exhibitor|investor|visitor)/.test(role) ? 'an' : 'a';
+  const want = me.need.length ? me.need.slice(0,2).map(enTerm).join(', ') : 'local channel and compliance';
+  const give = me.offer.length ? me.offer.slice(0,2).map(enTerm).join(', ') : 'China supply chain and product definition';
+  const booth = s.booth && !/待/.test(s.booth) ? 'Booth ' + s.booth : 'your booth';
+  return `Hi ${s.cn} team, I'm ${art} ${role} from ${cityEn() || 'China'}, here for ${conf().title}. Looking at ${enTerm(s.cat)}; we bring ${give} and are looking for ${want}. Stopped by ${booth} — can I connect after the show to share materials?`;
+}
+
+const mailFor = s => state.lang === 'en' ? buildMail(s) : buildMailZh(s);
+const sayFor = s => state.lang === 'en' ? buildSayEn(s) : buildSay(s);
+
 function renderPack(){
   const items=shopList().filter(s=>state.picked.has(s.id));
   const body=document.getElementById('packBody');
@@ -4265,23 +4298,32 @@ function renderPack(){
           <span class="spacer"></span>
           <button class="btn ghost" data-copy="${s.id}">复制邮件</button>
         </div>
-        <div class="mailbody" data-mail="${s.id}">${buildMail(s)}</div>
-        <div class="saybox" data-say="${s.id}">${buildSay(s).replace(/\n/g,'<br>')}</div>
-        <div class="packfoot"><button class="btn ghost" data-copysay="${s.id}">复制开场白</button></div>
+        <div class="mailbody" data-mail="${s.id}">${mailFor(s)}</div>
+        <div class="saybox" data-say="${s.id}">${sayFor(s).replace(/\n/g,'<br>')}</div>
+        <div class="packfoot"><button class="btn ghost" data-copysay="${s.id}">${state.lang==='en'?'Copy opener':'复制开场白'}</button></div>
       </div>`).join('')+'</div>';
+    const ls = document.getElementById('langSwitch');
+    if(ls){
+      ls.querySelectorAll('button').forEach(b=>{
+        b.classList.toggle('on', b.dataset.lang === state.lang);
+        b.onclick = () => { state.lang = b.dataset.lang; localStorage.setItem('seaops_lang', state.lang); renderPack(); };
+      });
+    }
     body.querySelectorAll('[data-copysay]').forEach(b=>{
       b.addEventListener('click',()=>{
         const txt = document.querySelector(`[data-say="${b.dataset.copysay}"]`).innerText;
+        const okMsg = state.lang==='en' ? 'Opener copied' : '开场白已复制，展台上照着念';
         if(navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(txt).then(()=>toast('话术已复制，展台上照着念'),()=>fallbackCopy(txt));
+          navigator.clipboard.writeText(txt).then(()=>toast(okMsg),()=>fallbackCopy(txt));
         } else fallbackCopy(txt);
       });
     });
     body.querySelectorAll('[data-copy]').forEach(b=>{
       b.addEventListener('click',()=>{
         const txt=document.querySelector(`[data-mail="${b.dataset.copy}"]`).innerText;
+        const okMsg = state.lang==='en' ? 'Email copied' : '邮件已复制，改个日期就能发';
         if(navigator.clipboard&&navigator.clipboard.writeText){
-          navigator.clipboard.writeText(txt).then(()=>toast('邮件已复制，改个日期就能发'),()=>fallbackCopy(txt));
+          navigator.clipboard.writeText(txt).then(()=>toast(okMsg),()=>fallbackCopy(txt));
         } else fallbackCopy(txt);
       });
     });
