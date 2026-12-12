@@ -4065,8 +4065,8 @@ function renderCards(){
 function fillDays(){
   const total = leftDays();
   const all = shopList();
-  // 用户说了走几天就只排几天，别硬凑 4 天
-  const wantDays = Math.max(1, Math.min(total, me.days || total));
+  // 「排满」= 把展会剩下的空天都排上，不受之前记的天数限制
+  const wantDays = total;
   const per = wantDays <= 2 ? 4 : (wantDays === 3 ? 3 : 6);
   // 先按你的喜好挑：品类命中 > 国家命中 > 已确认 > 有 keynote
   const pool = all.slice().sort((a,b) => {
@@ -4079,6 +4079,7 @@ function fillDays(){
   const chosen = pool.slice(0, cap);
   state.picked = new Set(chosen.map(s => s.id));
   state.perDay = per;
+  me.days = wantDays; me.perDay = per; me.ready = true; saveMe();
   const hitCat = asArr2(me.cat), hitCtry = asArr2(me.country);
   const why = [];
   if(hitCat.length) why.push(hitCat.join(' / '));
@@ -4113,7 +4114,7 @@ function renderRoute(){
     </div>`
       : `<div class="fillbar">
       <b>${names} 还空着。</b>库里还有 ${rest} 家没选 —— 剩下的 ${leftDays()} 天还能排，要不要一次排满？（每天约 6 家）
-      <button class="btn primary" id="fillBtn">按 ${Math.max(1, Math.min(leftDays(), me.days || leftDays()))} 天排满</button>
+      <button class="btn primary" id="fillBtn">按 ${leftDays()} 天排满</button>
     </div>`;
   }
   h += `<div class="routetop">
