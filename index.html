@@ -2985,7 +2985,7 @@ function flowNext(){
     }
     const n = me.days || conf().days.length;
     const r0 = buildRoute();
-    const empty = r0.days.filter(d => !d.length).length;
+    const empty = r0 ? r0.days.filter(d => !d.length).length : 1;
     // 用户是从人脉台账/展商雷达里问的，就别把他弹回路线，就地更新
     const v0 = state.chatView;
     if(v0 && v0 !== 'route' && v0 !== 'map' && v0 !== 'guide'){
@@ -2999,7 +2999,7 @@ function flowNext(){
     }
     setFlow('route');
     let head;
-    if(empty === 0 && r0.count >= 3){
+    if(empty === 0 && r0 && r0.count >= 3){
       head = '<div>路线已经在：<b>' + r0.count + ' 家 · ' + n + ' 天 · 走路 ' + (r0.totalWalk / 60).toFixed(1) + ' 小时</b>。不用重排。</div>';
     } else {
       const pd = me.perDay || (me.days === 2 ? 4 : (me.days === 3 ? 3 : 6));
