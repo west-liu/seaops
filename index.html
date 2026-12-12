@@ -177,7 +177,7 @@
   .cline .lab{flex-shrink:0;width:58px;color:var(--faint);font-size:13px;padding-top:1px;}
   .cline .val{color:var(--ink2);}
   .cfoot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);}
-  .pitchbox{display:none;margin-top:2px;padding:14px 16px;border-radius:2px;background:var(--surface2);border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.8;color:var(--ink2);}
+  .pitchbox{display:none;margin-top:2px;padding:14px 16px;border-radius:2px;background:var(--surface2);border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.8;color:var(--ink2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
   .pitchbox.on{display:block;}
 
   /* ================= 按钮 ================= */
@@ -239,11 +239,11 @@
   .packhead .pname{font-size:17px;font-weight:700;}
   .packhead .pmeta{font-size:13px;color:var(--faint);font-family:'JetBrains Mono',monospace;}
   .packhead .spacer{margin-left:auto;}
-  .mailbody{padding:20px 22px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.95;color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;}
+  .mailbody{padding:20px 22px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.95;color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
   .mailbody::-webkit-scrollbar{width:8px;}
   .mailbody::-webkit-scrollbar-thumb{background:var(--line2);}
   .mailbody .v{color:var(--teal);font-weight:500;}
-  .saybox{margin:0 22px 16px;padding:16px 18px;background:var(--accent-soft);border-left:3px solid var(--accent);font-size:13.5px;line-height:1.9;color:var(--ink2);}
+  .saybox{margin:0 22px 16px;padding:16px 18px;background:var(--accent-soft);border-left:3px solid var(--accent);font-size:13.5px;line-height:1.9;color:var(--ink2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
   .packfoot{padding:0 22px 18px;}
 
   .orgsec{margin-top:52px;}
@@ -4028,6 +4028,7 @@ function renderCards(){
       <div class="cfoot">
         <button class="btn ghost ${picked?'on':''}" data-act="pick" data-id="${s.id}"><span>${picked?'✓ 已在路线':'+ 加入路线'}</span></button>
         <button class="btn ghost" data-act="pitch" data-id="${s.id}"><span>开场话术</span></button>
+        <button class="btn ghost" data-act="copypitch" data-id="${s.id}"><span>复制话术</span></button>
       </div>
     </article>`;
   }).join('');
@@ -4040,6 +4041,11 @@ function renderCards(){
         if(state.picked.has(id)) state.picked.delete(id); else state.picked.add(id);
         state.perDay = 0;
         renderAll();
+      } else if(b.dataset.act==='copypitch'){
+        const el=document.querySelector(`[data-pitch="${id}"]`);
+        const txt=el?el.innerText:'';
+        if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(()=>toast('话术已复制'),()=>fallbackCopy(txt));
+        else fallbackCopy(txt);
       } else {
         document.querySelector(`[data-pitch="${id}"]`).classList.toggle('on');
       }
