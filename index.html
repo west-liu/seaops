@@ -765,9 +765,8 @@
       <button class="navitem on" data-view="map"><span class="idx">01</span><span>展会地图</span><span class="n" id="tabMap">10</span></button>
       <button class="navitem" data-view="radar"><span class="idx">02</span><span>展商雷达</span><span class="n" id="tabCount">0</span></button>
       <button class="navitem" data-view="route"><span class="idx">03</span><span>我的路线</span><span class="n" id="tabRoute">—</span></button>
-      <button class="navitem" data-view="pack"><span class="idx">04</span><span>对接包</span><span class="n" id="tabPack">—</span></button>
-      <button class="navitem" data-view="ledger"><span class="idx">05</span><span>人脉台账</span><span class="n" id="tabLedger">—</span></button>
-      <button class="navitem" data-view="guide"><span class="idx">06</span><span>逛展攻略</span><span class="n" id="tabGuide">—</span></button>
+      <button class="navitem" data-view="meet"><span class="idx">04</span><span>约见准备</span><span class="n" id="tabMeet">—</span></button>
+      <button class="navitem" data-view="guide"><span class="idx">05</span><span>逛展攻略</span><span class="n" id="tabGuide">—</span></button>
     </nav>
     <div class="railrail"><button class="railcta" id="railCta">建立我的画像 →</button></div>
     <div class="railfoot">
@@ -806,7 +805,7 @@
           <div class="abcol">
             <span class="abl">产品</span>
             <span class="abv">SeaOps 观海算子 · 出海作战地图</span>
-            <span class="abn">展前选人、排线、写话术、沉淀内容的六步工作台</span>
+            <span class="abn">展前选人、排线、写话术、沉淀内容的五步工作台</span>
           </div>
           <div class="abcol">
             <span class="abl">团队 · SeaOps（观海算子）</span>
@@ -871,12 +870,12 @@
       <div id="agendaBody"></div>
     </section>
 
-    <!-- ============ 视图：对接包 ============ -->
-    <section class="view" id="view-pack">
+    <!-- ============ 视图：约见准备（对接包 + 人脉台账） ============ -->
+    <section class="view" id="view-meet">
       <div class="pagehead">
         <div class="eyebrow">CES 2027 · 约见</div>
-        <h2>对接包</h2>
-        <p>每家的约见邮件和开场话术都生成好了，改个日期就能发。</p>
+        <h2>约见准备</h2>
+        <p>上面是每家的约见邮件和展台话术，下面是先见谁、能牵什么线。改个日期就能发。</p>
       </div>
       <div id="packBody"></div>
       <div class="orgsec">
@@ -884,13 +883,9 @@
         <p>这几条比展台更值钱 —— 他们从中国带团过去，团里全是决策层。</p>
         <div class="orglist" id="orglist"></div>
       </div>
-    </section>
 
-    <!-- ============ 视图：人脉台账 ============ -->
-    <section class="view" id="view-ledger">
-      <div class="pagehead">
-        <div class="eyebrow">名单 → 撮合</div>
-        <h2>人脉台账</h2>
+      <div class="orgsec">
+        <h3>该见谁 · 人脉台账</h3>
         <p>先花 30 秒告诉我们你是谁、想拿什么、能给什么 —— 每个人的资源不一样，推出来的「该见谁」也不该一样。</p>
       </div>
       <div class="routetop" id="ledgerStats"></div>
@@ -2871,7 +2866,7 @@ function chatRender(){
   box.querySelectorAll('[data-cmd]').forEach(b => {
     b.addEventListener('click', () => {
       const c = decodeURIComponent(b.dataset.cmd);
-      const vm = {'@openroute':'route','@openpack':'pack','@openledger':'ledger','@openguide':'guide','@radar':'radar','@openmap':'map'};
+      const vm = {'@openroute':'route','@openpack':'meet','@openledger':'meet','@openmeet':'meet','@openguide':'guide','@radar':'radar','@openmap':'map'};
       if(vm[c]){ switchView(vm[c]); if(typeof setFlow === 'function') setFlow(vm[c]); if(typeof closeChat === 'function') closeChat(); return; }
       chatSend(c);
     });
@@ -3075,7 +3070,7 @@ function deriveFlow(){
   if(typeof profileMissing === 'function' && profileMissing()) return 'me';
   return 'route';
 }
-const FLOW_STEPS = [['me','用户画像'],['route','路线'],['pack','对接包'],['ledger','台账'],['guide','攻略'],['publish','发知乎']];
+const FLOW_STEPS = [['me','用户画像'],['route','路线'],['meet','约见准备'],['guide','攻略'],['publish','发知乎']];
 function renderSteps(){
   const box = document.getElementById('chatSteps');
   if(!box) return;
@@ -3093,9 +3088,8 @@ function renderSteps(){
   b.addEventListener('click', () => {
     if(to === 'me'){ setFlow('me'); fillStart(); return; }
     setFlow(to);
-    if(to === 'route'){ switchView('route'); chatPush('ai','路线在这页，看完按「下一步」我给你对接包。',[{label:'下一步：对接包 →',cmd:'@next',solid:true}]); }
-    else if(to === 'pack'){ switchView('pack'); chatPush('ai','对接包：每家一封英文邮件 + 中文展台话术。',[{label:'下一步：人脉台账 →',cmd:'@next',solid:true}]); }
-    else if(to === 'ledger'){ switchView('ledger'); chatPush('ai','人脉台账：谁该见、为什么。',[{label:'下一步：生成攻略 →',cmd:'@next',solid:true}]); }
+    if(to === 'route'){ switchView('route'); chatPush('ai','路线在这页，看完按「下一步」我给你约见准备。',[{label:'下一步：约见准备 →',cmd:'@next',solid:true}]); }
+    else if(to === 'meet'){ switchView('meet'); chatPush('ai','约见准备：上面是每家的邮件和展台话术，下面是先见谁。',[{label:'下一步：生成攻略 →',cmd:'@next',solid:true}]); }
     else if(to === 'guide'){ switchView('guide'); chatPush('ai','攻略已生成，左边就是全文。',[{label:'看攻略 →',cmd:'@openguide',solid:true}]); }
     else { flowNext(); }
     chatChips();
@@ -3123,11 +3117,11 @@ function flowNext(){
     const v0 = state.chatView;
     if(v0 && v0 !== 'route' && v0 !== 'map' && v0 !== 'guide'){
       me.ready = true; saveMe(); renderAll(); setFlow(v0); renderSteps(); switchView(v0);
-      const nm = ({ledger:'人脉台账', radar:'展商雷达', pack:'对接包'})[v0] || '当前页';
+      const nm = ({ledger:'约见准备', pack:'约见准备', meet:'约见准备', radar:'展商雷达'})[v0] || '当前页';
       flowSay('<div>记下了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
         + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">你还在' + nm + '，这一块已经按新画像重排了，不用回路线看。</div>',
-        [{label:'看' + nm, solid:true, cmd:v0==='radar'?'@radar':'@openledger'},
-         {label:'下一步：对接包 →', cmd:'@topack'}]);
+        [{label:'看' + nm, solid:true, cmd:v0==='radar'?'@radar':'@openmeet'},
+         {label:'下一步：约见准备 →', cmd:'@tomeet'}]);
       return;
     }
     setFlow('route');
@@ -3141,30 +3135,23 @@ function flowNext(){
     switchView('route');
     flowSay(head + '<div style="margin-top:10px;color:var(--mut);font-size:13px">路线好了，左边就是行程表。先看路线；看完了再写约见邮件和展台话术。</div>',
       [{label:'看我的路线 →', cmd:'@openroute', solid:true},
-       {label:'下一步：对接包 →', cmd:'@topack'}]);
+       {label:'下一步：约见准备 →', cmd:'@tomeet'}]);
     return;
   }
-  if(f === 'pack'){
-    setFlow('pack'); switchView('pack');
+  if(f === 'pack' || f === 'ledger' || f === 'meet'){
+    setFlow('meet'); switchView('meet');
     const pk = (typeof routeList === 'function' ? routeList() : []) || [];
     const n = (state.picked && state.picked.size) || pk.length;
-    flowSay('<div><b>对接包已生成</b>：' + n + ' 家，每家一份「英文约见邮件 + 中文展台开场 + 微信第一条」，右边已经排好，复制就能用。</div>'
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">这一步不用再问我，直接看；看完再往下聊台账。</div>',
-      [{label:'看对接包', cmd:'@openpack', solid:true}, {label:'下一步：人脉台账 →', cmd:'@toledger'}]);
-    return;
-  }
-  if(f === 'ledger'){
-    setFlow('ledger'); switchView('ledger');
     const hasNO = (me.need && me.need.length) || (me.offer && me.offer.length);
-    flowSay('<div><b>人脉台账已生成</b>：这 ' + ((state.picked && state.picked.size) || 0) + ' 家的人按相关度排序，先见谁一目了然。</div>'
-      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">不是重复对接包 —— 对接包是「见了说什么」，台账是「先见谁」。</div>'
+    flowSay('<div><b>约见准备已生成</b>：' + n + ' 家，每家一份「英文约见邮件 + 中文展台开场 + 微信第一条」，下面还按相关度排了先见谁。复制就能用。</div>'
+      + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">这一步不用再问我，直接看；看完再往下生成攻略。</div>'
       + (hasNO ? '' : '<div style="margin-top:6px;font-size:13px;color:var(--mut)">要按撮合重排，说一句「我想找北美渠道，能给供应链」就行。</div>'),
-      [{label:'看台账', cmd:'@openledger', solid:true}, {label:'下一步：生成攻略 →', cmd:'@toguide'}]);
+      [{label:'看约见准备', cmd:'@openmeet', solid:true}, {label:'下一步：生成攻略 →', cmd:'@toguide'}]);
     return;
   }
   if(f === 'guide'){
     setFlow('guide'); switchView('guide');
-    flowSay('<div>第 4 步：<b>攻略已生成</b>。左边就是全文，标题在单独一栏。想发的时候，攻略页顶上就有「发布到知乎」。</div>',
+    flowSay('<div>第 3 步：<b>攻略已生成</b>。左边就是全文，标题在单独一栏。想发的时候，攻略页顶上就有「发布到知乎」。</div>',
       [{label:'看攻略 →', cmd:'@openguide', solid:true}]);
     return;
   }
@@ -3278,17 +3265,16 @@ function chatSend(text){
   if(raw === '@clear'){ state.chat.msgs = []; try{ localStorage.removeItem('seaops_chat'); }catch(e){} state.flow = 'me'; renderSteps(); chatRender(); greetMe(); return; }
   if(raw === '@route'){ chatResume(); return; }
   if(raw === '@next'){ state.chatView = 'route'; flowNext(); return; }
-  if(raw === '@step:pack'){ setFlow('pack'); switchView('pack'); chatPush('ai','对接包：每家一封英文邮件 + 中文展台话术，右边已经排好。',[{label:'下一步：人脉台账 →',cmd:'@step:ledger',solid:true}]); chatChips(); return; }
-  if(raw === '@step:ledger'){ setFlow('ledger'); switchView('ledger'); chatPush('ai','人脉台账：这 8 家按相关度排序，先见谁一目了然。',[{label:'下一步：生成攻略 →',cmd:'@step:guide',solid:true}]); chatChips(); return; }
+  if(raw === '@step:pack' || raw === '@step:ledger' || raw === '@step:meet'){ setFlow('meet'); switchView('meet'); chatPush('ai','约见准备：上面是每家的邮件和展台话术，下面是先见谁。',[{label:'下一步：生成攻略 →',cmd:'@step:guide',solid:true}]); chatChips(); return; }
   if(raw === '@step:guide'){ setFlow('guide'); switchView('guide'); chatPush('ai','攻略已生成，左边就是全文。',[{label:'看攻略 →',cmd:'@openguide',solid:true}]); chatChips(); return; }
   if(raw === '@openroute'){ state.chatView = 'route'; closeChat(); switchView('route'); return; }
   if(raw === '看路线'){ state.chatView = 'route'; closeChat(); switchView('route'); return; }
-  if(raw === '@openpack'){ closeChat(); switchView('pack'); return; }
-  if(raw === '@topack'){ state.flow = 'pack'; renderSteps(); flowNext(); return; }
-  if(raw === '@toledger'){ state.flow = 'ledger'; renderSteps(); flowNext(); return; }
+  if(raw === '@openpack' || raw === '@openmeet'){ closeChat(); switchView('meet'); return; }
+  if(raw === '@topack' || raw === '@tomeet'){ state.flow = 'meet'; renderSteps(); flowNext(); return; }
+  if(raw === '@toledger'){ state.flow = 'meet'; renderSteps(); flowNext(); return; }
   if(raw === '@toguide'){ state.flow = 'guide'; renderSteps(); flowNext(); return; }
   if(raw === '@topublish'){ state.flow = 'publish'; renderSteps(); flowNext(); return; }
-  if(raw === '@openledger'){ closeChat(); switchView('ledger'); return; }
+  if(raw === '@openledger'){ closeChat(); switchView('meet'); return; }
   if(raw === '@openguide'){ closeChat(); switchView('guide'); return; }
   if(raw === '@radar'){
     const wasRadar = (state.view === 'radar');
@@ -3325,8 +3311,8 @@ function chatSend(text){
       [{label:'复制标题', cmd:'@copytitle'}, {label:'复制正文', cmd:'@copybody'}]);
     chatChips(); return;
   }
-  // 在「人脉台账 / 展商雷达」里说话：就地处理，绝不把人弹回路线
-  if(!/^@/.test(raw) && (state.chatView === 'ledger' || state.chatView === 'radar')
+  // 在「约见准备 / 展商雷达」里说话：就地处理，绝不把人弹回路线
+  if(!/^@/.test(raw) && (state.chatView === 'ledger' || state.chatView === 'meet' || state.chatView === 'radar')
      && me.side && (me.city || me.citySkip)
      && ((me.region && me.region.length) || (me.cat && me.cat.length))){
     chatPush('me', raw);
@@ -3336,12 +3322,13 @@ function chatSend(text){
     OFF2.forEach(o => { if(raw.indexOf(o) >= 0 && me.offer.indexOf(o) < 0) me.offer.push(o); });
     NED2.forEach(o => { if(raw.indexOf(o) >= 0 && me.need.indexOf(o) < 0) me.need.push(o); });
     me.ready = true; saveMe(); renderAll();
-    setFlow(state.chatView); renderSteps();
+    setFlow(state.chatView === 'radar' ? 'radar' : 'meet'); renderSteps();
     if(typeof renderLedger === 'function'){ try{ renderLedger(); }catch(e){} }
-    const nm = state.chatView === 'ledger' ? '人脉台账' : '展商雷达';
+    const isMeet = state.chatView !== 'radar';
+    const nm = isMeet ? '约见准备' : '展商雷达';
     chatPush('ai', '<div>记下了：<b>' + esc2(meLine()) + '</b></div>' + meExtraHtml()
       + '<div style="margin-top:6px;font-size:13px;color:var(--mut)">你还在' + nm + '，这块已经按新的供需重排了。想看路线再说一声。</div>',
-      [{label:'看' + nm, cmd: state.chatView === 'ledger' ? '@openledger' : '@radar', solid:true},
+      [{label:'看' + nm, cmd: isMeet ? '@openmeet' : '@radar', solid:true},
        {label:'看路线 →', cmd:'@next'}]);
     chatChips(); return;
   }
@@ -3388,7 +3375,7 @@ function chatSend(text){
           + '<div style="margin-top:8px;font-size:13.5px">我替你选了：' + names + '</div>'
           + '<div style="margin-top:8px;font-size:13px;color:var(--mut)">不对味就说「换一批」，或者直接点某家删掉。</div>'
           + '<div style="margin-top:8px;font-size:13px;color:var(--accent)">攻略正文也写好了，点下面「复制攻略全文」直接粘到知乎「写文章」。</div>',
-          [{label:'下一步：对接包 →', cmd:'@step:pack', solid:true},
+          [{label:'下一步：约见准备 →', cmd:'@step:meet', solid:true},
            {label:'看路线 →', cmd:'@openroute'},
            {label:'复制攻略全文 · 发知乎', cmd:'@copyguide'},
            {label:'换一批', cmd:'@shuffle'}]);
@@ -3813,8 +3800,8 @@ function chatReply(text){
 
   if(/话术|邮件|开场|pitch/.test(raw)){
     if(!state.picked.size) return {html:'先选人，才有话术。要不要我先按「机器人 · 半天」给你挑几家？', acts:[{label:'好，按机器人挑', cmd:'我想逛机器人，半天', solid:true}]};
-    switchView('pack');
-    return {html:`对接包已打开，${state.picked.size} 封邮件都写好了，带展位号和英文正文。复制就能发。`};
+    switchView('meet');
+    return {html:`约见准备已打开，${state.picked.size} 封邮件都写好了，带展位号和英文正文。复制就能发。`};
   }
 
   // 加 / 减
@@ -4497,7 +4484,8 @@ function finishWiz(){
 /* ---------- 渲染 ---------- */
 function renderLedger(){
   const rawCount = ENTITIES.reduce((s,e)=>s+e.merged,0);
-  document.getElementById('tabLedger').textContent = ENTITIES.length + '';
+  const tabMeet=document.getElementById('tabMeet');
+  if(tabMeet) tabMeet.textContent = ENTITIES.length + '';
 
   const list = me.ready ? myMatches() : [];
   const strong = list.filter(m=>m.score>=50).length;
@@ -4640,6 +4628,7 @@ function renderLedger(){
    视图切换
    ========================================================= */
 function switchView(v){
+  if(v==='pack' || v==='ledger') v='meet';
   state.view=v;
   document.querySelectorAll('.navitem').forEach(t=>t.classList.toggle('on',t.dataset.view===v));
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));
@@ -4649,8 +4638,7 @@ function switchView(v){
     const abr = document.getElementById('abRoute');
     if(abr) abr.style.display = '';
   }
-  if(v==='pack') renderPack();
-  if(v==='ledger') renderLedger();
+  if(v==='meet'){ renderPack(); renderLedger(); }
   if(v==='guide') renderGuide();
   document.getElementById('actionbar').classList.toggle('show', v==='route' && state.picked.size>0);
   updateFab();
@@ -4682,9 +4670,8 @@ function renderAll(){
   renderCards();
   renderHallMap();
   if(state.view==='route') renderRoute();
-  if(state.view==='pack') renderPack();
+  if(state.view==='meet'){ renderPack(); if(typeof renderLedger === 'function'){ try{ renderLedger(); }catch(e){} } }
   if(state.view==='guide') renderGuide();
-  if(state.view==='ledger' && typeof renderLedger === 'function'){ try{ renderLedger(); }catch(e){} }
   if(typeof renderAgenda === 'function'){ try{ renderAgenda(); }catch(e){} }
   document.getElementById('actionbar').classList.toggle('show', state.view!=='map' && n>0);
   updateFab();
@@ -4747,9 +4734,9 @@ setTimeout(()=>{ try{ if(document.querySelector('.wizard')) return; if(!localSto
 
 function renderNudge(){
   const box = document.getElementById('meNudge');
-  const item = document.querySelector('[data-view="ledger"]');
+  const item = document.querySelector('[data-view="meet"]');
   const cta = document.getElementById('railCta');
-  item.querySelector('.dot')?.remove();
+  item?.querySelector('.dot')?.remove();
 
   if(me.side && (me.city || me.citySkip) && me.cat && me.cat.length){
     box.innerHTML = '';
@@ -4758,7 +4745,7 @@ function renderNudge(){
     return;
   }
   cta.classList.remove('hide');
-  cta.onclick = () => switchView('ledger');
+  cta.onclick = () => switchView('meet');
   box.style.display = 'block';
 
   if(!me.side){
