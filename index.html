@@ -1779,7 +1779,7 @@ function renderMap(){
     : f === 'os' ? EVENTS.filter(e => !inCN(e)).length
     : EVENTS.filter(e => e.city === '深圳').length;
   const chips = `<div class="mapchips">
-    ${[['all','全部'],['sz','深圳'],['cn','国内 · 港澳台'],['os','海外']].map(([k,l]) =>
+    ${[['all','全部'],['cn','国内 · 港澳台'],['os','海外']].map(([k,l]) =>
       `<button class="mapchip ${F===k?'on':''}" data-mf="${k}">${l}<em>${cnt(k)}</em></button>`).join('')}
   </div>`;
 
