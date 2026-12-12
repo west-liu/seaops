@@ -3129,6 +3129,13 @@ function quickPlanRun(q, off){
 function chatSend(text){
   const raw = (text || '').trim();
   if(!raw) return;
+  if(!/^@/.test(raw)){
+    const evHit = EVENTS.find(e => raw.indexOf(e.abbr) >= 0 || raw.indexOf(e.name) >= 0);
+    if(evHit){
+      if(state.event !== evHit.id){ state.event = evHit.id; state.dayFloor = 0; state.qpLast = null; }
+      state.eventChosen = true; renderAll();
+    }
+  }
   if(raw === '@wiz'){ startWiz(); return; }
   const dm = raw.match(/@days:(\d)/);
   if(dm){
@@ -3309,6 +3316,7 @@ function chatSend(text){
     if(EVENTS.find(e => e.id === id)){
       state.event = id; state.eventChosen = true; state.dayFloor = 0; state.qpLast = null; renderAll();
     }
+    state.chat.msgs.forEach(m => { if(m.acts && m.acts.some(a => (a.cmd||'').indexOf('@ev:') === 0)) m.acts = []; });
     chatPush('me', (EV_CONF[id] && EV_CONF[id].title) || id);
     greetMe(); return;
   }
