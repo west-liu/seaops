@@ -253,6 +253,14 @@
   .orgsec h3{font-size:22px;font-weight:900;margin-bottom:8px;}
   .orgsec > p{font-size:14.5px;color:var(--muted);margin-bottom:22px;}
   .orglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;}
+  .slinks{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+  .slink{display:inline-flex;align-items:center;gap:6px;padding:11px 14px;border:1px solid var(--line2);border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;background:var(--surface);}
+  .slink:hover{border-color:var(--accent);color:var(--accent);}
+  .sgroup{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--ink2);font-size:14px;}
+  .partylist{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+  .partyrow{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:13px 15px;}
+  .partyrow .an{font-weight:700;font-size:14.5px;}
+  .partyrow .aw{color:var(--muted);font-size:13px;margin-top:3px;}
   .org{background:var(--surface);border:1px solid var(--line);padding:18px 20px;display:flex;gap:14px;}
   .org .oidx{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);flex-shrink:0;font-weight:700;}
   .org .obody{display:flex;flex-direction:column;gap:5px;min-width:0;}
@@ -712,6 +720,7 @@
         <button class="btn primary" id="aiGo">帮我安排</button>
       </div>
       <div class="aichips" id="aiChips"></div>
+      <div id="socialLinks"></div>
 
       <div class="evtabs" id="evTabs" style="display:block"></div>
 
@@ -864,7 +873,12 @@ const EVENTS = [
   { id:'ces', abbr:'CES', name:'CES 2027', city:'拉斯维加斯', country:'美国', m:1, dates:'1/6–1/9',
     venue:'LVCC + Venetian Expo', tags:['消费电子','智能出行','机器人','具身智能'],
     scale:'4,000+ 展商 · 13 万+ 专业观众', china:'中国硬件出海主场，头部企业几乎全到',
-    live:true, official:'exhibitors.ces.tech' },
+    live:true, official:'exhibitors.ces.tech',
+    links:[
+      {label:'CES 2027 活动梳理（after party + side events）', url:'https://docs.google.com/spreadsheets/d/12CD4zBMxi2g-Ld0rwlnahL2aBD1WtC8GgmFmTVWfoIo/edit?pli=1&gid=0#gid=0'},
+      {label:'CES 2027 展商大全', url:'https://docs.google.com/spreadsheets/d/1m84livyBVudWTVb0qN8sAF7gRgNThI06IyuLUt54PDc/edit?gid=0#gid=0'}
+    ],
+    group:'参加本次 CES 的朋友，可联系拉进 CES 活动群' },
   { id:'mwc', abbr:'MWC27', name:'MWC27 巴塞罗那', city:'巴塞罗那', country:'西班牙', m:3, dates:'3/1–3/4',
     venue:'Fira Gran Via', tags:['通信','连接','AI','终端'],
     scale:'2,900+ 展商 · 10.5 万观众', china:'华为、小米、中兴、智元、宇树都参展',
@@ -1459,7 +1473,12 @@ const AGENDA = {
     {day:0, t:'14:30', end:'15:15', k:'panel',   title:'人形机器人量产，还差哪一步', where:'LVCC North · Panel Stage'},
     {day:1, t:'10:00', end:'11:00', k:'closed',  title:'中国硬件出海闭门圆桌（需邀请）', where:'Venetian · Eureka Park Stage'},
     {day:1, t:'15:00', end:'16:00', k:'demo',    title:'AgiBot 灵巧手现场演示', where:'Eureka Park · AgiBot 展台', who:'agibot'},
-    {day:2, t:'11:00', end:'12:00', k:'press',   title:'Best of Innovation 颁奖与媒体场', where:'LVCC · Media Center'}
+    {day:2, t:'11:00', end:'12:00', k:'press',   title:'Best of Innovation 颁奖与媒体场', where:'LVCC · Media Center'},
+    {day:0, t:'16:00', end:'17:00', k:'side',     title:'出海硬件咖啡沙龙', where:'Venetian · Eureka Park 咖啡角'},
+    {day:2, t:'13:00', end:'14:00', k:'side',     title:'智能家居闭门对接', where:'LVCC South · 对接区'},
+    {day:0, t:'19:30', end:'22:00', k:'party',    title:'中国硬件出海 After Party', where:'Venetian 附近 · 酒吧（报名制）'},
+    {day:1, t:'19:00', end:'21:30', k:'party',   title:'机器人赛道之夜', where:'Strip · 合作酒店包间（凭邀请）'},
+    {day:2, t:'20:00', end:'23:00', k:'party',    title:'媒体与创作者酒会', where:'LVCC 附近 · 休息室（凭媒体证）'}
   ],
   chtf: [
     {day:0, t:'10:00', end:'11:00', k:'keynote', title:'开幕式与主论坛：中国制造出海新通道', where:'深圳国际会展中心 · 主论坛区'},
@@ -1570,8 +1589,8 @@ const AGENDA = {
     {day:17, t:"15:00", end:"17:00", k:'panel', title:"SmallWod 开放麦", where:"B 小剧场"}
   ]
 };
-const AG_K = {keynote:3, closed:2, panel:1, demo:1, press:0};
-const AG_LABEL = {keynote:'KEYNOTE', closed:'闭门', panel:'论坛', demo:'演示', press:'媒体'};
+const AG_K = {keynote:3, closed:2, side:1, panel:1, demo:1, party:0, press:0};
+const AG_LABEL = {keynote:'KEYNOTE', closed:'闭门', side:'沙龙', panel:'论坛', demo:'演示', party:'派对', press:'媒体'};
 
 const VENUE_ORDER = {'LVCC':0,'Venetian':1,'CHTF':0,'MWCB':0,'HKCEC':0,'CANTON':0,'COMPUTEX':0,'SNIEC':0,'IFA':0,'MUSZ':0,'SZIEC':0,'BEC':0,'GITEX':0};
 const HALL_ORDER = {'A 大舞台':0,'B 小剧场':1,'C 动手现场':2,'D 软着陆':3,'外出参访':4,'Central Hall':0,'South Hall 1':1,'West Hall':2,'North Hall':3,'Eureka Park':4,'1号馆':0,'9号馆':1,'13号馆':2,'Hall 2':0,'Hall 3':1,'Hall 4':2,'Hall 6':3,'Hall 8':4,'Hall 1':0,'Hall 5':1,'Hall 3E':2,'A 区':0,'B 区':1,'C 区':2,'TaiNEX 1':0,'TaiNEX 2':1,'TaiNEX 1 · 4F':2,'N1':0,'N2':1,'N3':2,'W2':3,'W3':4,'Hall 1.2':0,'Hall 2.2':1,'Hall 3.2':2,'Hub27':3,'1号馆（宝安）':0,'9号馆（宝安）':1,'13号馆（宝安）':2,'5号馆':0,'6号馆':1,'7号馆':2,'8号馆':3,'11号馆':4,'A馆':0,'B馆':1,'1号馆（DWTC）':0,'2号馆（DWTC）':1,'3号馆（DWTC）':2};
@@ -2260,6 +2279,21 @@ function renderHallMap(){
 /* =========================================================
    会议日程 + 冲突
    ========================================================= */
+function renderSocial(){
+  const box = document.getElementById('socialLinks'); if(!box) return;
+  const e = evInfo();
+  if(!e || !e.links || !e.links.length){ box.innerHTML=''; return; }
+  const links = e.links.map(l => `<a class="slink" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join('');
+  box.innerHTML = `<div class="orgsec">
+    <h3>社群共享资料</h3>
+    <p>下面两份表由群里持续更新，先收藏，展前再核一次时间地点。</p>
+    <div class="slinks">${links}</div>
+    ${e.group ? `<div class="sgroup">${e.group} <button class="btn ghost" id="copyGroup">复制入群暗号</button></div>` : ''}
+  </div>`;
+  const cg = document.getElementById('copyGroup');
+  if(cg) cg.addEventListener('click', ()=>{ fallbackCopy('CES 2027 求拉活动群'); toast('暗号已复制，发给组织者即可拉群'); });
+}
+
 function renderAgenda(){
   const box = document.getElementById('agendaBody');
   if(!box) return;
@@ -2285,8 +2319,8 @@ function renderAgenda(){
   }).join('');
   box.innerHTML = `<div class="agenda">
     <div class="aghead" style="cursor:pointer" id="agToggle">
-      <b>可选：论坛 / 发布会（${agendaN}/${list.length} 已在行程）</b>
-      <span>路线已经排好了。想把某场论坛也塞进去，点下面那条，我会在当天找空档插进去，不用重新排。</span>
+      <b>可选：沙龙 / 论坛 / 派对（${agendaN}/${list.length} 已在行程）</b>
+      <span>路线已经排好了。想把某场沙龙或派对也塞进去，点下面那条，我会在当天找空档插进去，不用重新排。</span>
       <span style="margin-left:auto;color:var(--accent);font-weight:700">${open?'收起 ▲':'展开 ▼'}</span>
     </div>
     ${open ? rows : ''}
@@ -4044,6 +4078,20 @@ function renderRoute(){
     h+='</div>';
   });
 
+  const parties = (AGENDA[state.event]||[]).filter(a=>a.k==='party');
+  if(parties.length){
+    h += `<div class="orgsec"><h3>今晚可选派对</h3><p>白天展台收工后再挑，不占白天档期；报名方式和片区写在每条下面。</p><div class="partylist">`;
+    parties.forEach(a=>{
+      const on = state.agenda.has(agKey(a));
+      h += `<div class="partyrow">
+        <div><div class="an">${a.title}<span class="agtag">${AG_LABEL.party}</span></div>
+        <div class="aw">${dayLabel(a.day)} ${a.t}–${a.end} · ${a.where}</div></div>
+        <button class="btn ghost ${on?'on':''}" data-party="${agKey(a)}">${on?'✓ 已在行程':'加进今晚'}</button>
+      </div>`;
+    });
+    h += `</div></div>`;
+  }
+
   const T2 = transit();
   h+=`<div class="orgsec"><h3>交通安排</h3>
     <div class="trgrid">
@@ -4070,6 +4118,13 @@ function renderRoute(){
   if(fx) fx.addEventListener('click', ()=>applyConflictFix(fx.dataset.keep, fx.dataset.drop));
   const sa = document.getElementById('seeAgenda');
   if(sa) sa.addEventListener('click', ()=>{ const el=document.getElementById('agendaBody'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); });
+  body.querySelectorAll('[data-party]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const k=b.dataset.party;
+      if(state.agenda.has(k)) state.agenda.delete(k); else state.agenda.add(k);
+      renderAgenda(); renderAll();
+    });
+  });
   // 路线已经在眼前，就别再摆「生成路线」按钮
   const abr = document.getElementById('abRoute');
   if(abr) abr.style.display = 'none';
@@ -4613,6 +4668,7 @@ function renderAll(){
   }
   renderCards();
   renderHallMap();
+  renderSocial();
   if(state.view==='route') renderRoute();
   if(state.view==='meet'){ renderPack(); if(typeof renderLedger === 'function'){ try{ renderLedger(); }catch(e){} } }
   if(state.view==='guide') renderGuide();
