@@ -261,6 +261,10 @@
   .partyrow{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:13px 15px;}
   .partyrow .an{font-weight:700;font-size:14.5px;}
   .partyrow .aw{color:var(--muted);font-size:13px;margin-top:3px;}
+  .sideacts{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+  .sidefilters{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .sidefilters .fbtn{width:auto;display:inline-flex;padding:8px 15px;border:1px solid var(--line2);border-radius:999px;font-size:13.5px;font-weight:600;color:var(--ink2);}
+  .sidefilters .fbtn.on{background:var(--ink);color:#fff;border-color:var(--ink);}
   .org{background:var(--surface);border:1px solid var(--line);padding:18px 20px;display:flex;gap:14px;}
   .org .oidx{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--accent);flex-shrink:0;font-weight:700;}
   .org .obody{display:flex;flex-direction:column;gap:5px;min-width:0;}
@@ -1473,12 +1477,7 @@ const AGENDA = {
     {day:0, t:'14:30', end:'15:15', k:'panel',   title:'人形机器人量产，还差哪一步', where:'LVCC North · Panel Stage'},
     {day:1, t:'10:00', end:'11:00', k:'closed',  title:'中国硬件出海闭门圆桌（需邀请）', where:'Venetian · Eureka Park Stage'},
     {day:1, t:'15:00', end:'16:00', k:'demo',    title:'AgiBot 灵巧手现场演示', where:'Eureka Park · AgiBot 展台', who:'agibot'},
-    {day:2, t:'11:00', end:'12:00', k:'press',   title:'Best of Innovation 颁奖与媒体场', where:'LVCC · Media Center'},
-    {day:0, t:'16:00', end:'17:00', k:'side',     title:'出海硬件咖啡沙龙', where:'Venetian · Eureka Park 咖啡角'},
-    {day:2, t:'13:00', end:'14:00', k:'side',     title:'智能家居闭门对接', where:'LVCC South · 对接区'},
-    {day:0, t:'19:30', end:'22:00', k:'party',    title:'中国硬件出海 After Party', where:'Venetian 附近 · 酒吧（报名制）'},
-    {day:1, t:'19:00', end:'21:30', k:'party',   title:'机器人赛道之夜', where:'Strip · 合作酒店包间（凭邀请）'},
-    {day:2, t:'20:00', end:'23:00', k:'party',    title:'媒体与创作者酒会', where:'LVCC 附近 · 休息室（凭媒体证）'}
+    {day:2, t:'11:00', end:'12:00', k:'press',   title:'Best of Innovation 颁奖与媒体场', where:'LVCC · Media Center'}
   ],
   chtf: [
     {day:0, t:'10:00', end:'11:00', k:'keynote', title:'开幕式与主论坛：中国制造出海新通道', where:'深圳国际会展中心 · 主论坛区'},
@@ -1591,6 +1590,24 @@ const AGENDA = {
 };
 const AG_K = {keynote:3, closed:2, side:1, panel:1, demo:1, party:0, press:0};
 const AG_LABEL = {keynote:'KEYNOTE', closed:'闭门', side:'沙龙', panel:'论坛', demo:'演示', party:'派对', press:'媒体'};
+
+/* ===== 外部收集的周边活动（沙龙 / 派对） =====
+   字段：id 唯一、title 名称、host 主办、day 第几天（0=展会首日）、t/end 起止时间、
+        kind 'side' 白天沙龙 / 'party' 晚间派对、where 地点片区、url 报名页、signup 门槛、
+        tags 主题标签、note 一句话补充。
+   新增来源：_import_events.py 把表格 CSV 灌进来，或手工往这个数组里加。 */
+/* SEAOPS_SIDE_BEGIN 由 _import_events.py 自动写入，勿手改这一行 */
+const SIDE_EVENTS = [
+  {"id": "ces-d0-1800", "ev": "ces", "title": "第二届 CES 高端论坛暨全球科技企业家晚宴", "host": "Growlink × 985 校友圈", "day": 0, "t": "18:00", "end": "22:00", "kind": "party", "where": "拉斯维加斯（见报名页）", "url": "https://luma.com/3k8ea3ia", "signup": "", "tags": [], "note": "计划 150 位科技企业家、硅谷投资人；含主题演讲、圆桌、产品展示与晚宴"},
+];
+/* SEAOPS_SIDE_END */
+(SIDE_EVENTS || []).forEach(e=>{
+  const ev = e.ev || 'ces';
+  if(!AGENDA[ev]) return;
+  if(AGENDA[ev].some(a => a.sideId === e.id)) return;
+  AGENDA[ev].push({day:e.day, t:e.t, end:e.end, k:e.kind, title:e.title,
+                   where:e.where + (e.host ? ' · ' + e.host : ''), sideId:e.id, url:e.url});
+});
 
 const VENUE_ORDER = {'LVCC':0,'Venetian':1,'CHTF':0,'MWCB':0,'HKCEC':0,'CANTON':0,'COMPUTEX':0,'SNIEC':0,'IFA':0,'MUSZ':0,'SZIEC':0,'BEC':0,'GITEX':0};
 const HALL_ORDER = {'A 大舞台':0,'B 小剧场':1,'C 动手现场':2,'D 软着陆':3,'外出参访':4,'Central Hall':0,'South Hall 1':1,'West Hall':2,'North Hall':3,'Eureka Park':4,'1号馆':0,'9号馆':1,'13号馆':2,'Hall 2':0,'Hall 3':1,'Hall 4':2,'Hall 6':3,'Hall 8':4,'Hall 1':0,'Hall 5':1,'Hall 3E':2,'A 区':0,'B 区':1,'C 区':2,'TaiNEX 1':0,'TaiNEX 2':1,'TaiNEX 1 · 4F':2,'N1':0,'N2':1,'N3':2,'W2':3,'W3':4,'Hall 1.2':0,'Hall 2.2':1,'Hall 3.2':2,'Hub27':3,'1号馆（宝安）':0,'9号馆（宝安）':1,'13号馆（宝安）':2,'5号馆':0,'6号馆':1,'7号馆':2,'8号馆':3,'11号馆':4,'A馆':0,'B馆':1,'1号馆（DWTC）':0,'2号馆（DWTC）':1,'3号馆（DWTC）':2};
@@ -4078,18 +4095,36 @@ function renderRoute(){
     h+='</div>';
   });
 
-  const parties = (AGENDA[state.event]||[]).filter(a=>a.k==='party');
-  if(parties.length){
-    h += `<div class="orgsec"><h3>今晚可选派对</h3><p>白天展台收工后再挑，不占白天档期；报名方式和片区写在每条下面。</p><div class="partylist">`;
-    parties.forEach(a=>{
-      const on = state.agenda.has(agKey(a));
-      h += `<div class="partyrow">
-        <div><div class="an">${a.title}<span class="agtag">${AG_LABEL.party}</span></div>
-        <div class="aw">${dayLabel(a.day)} ${a.t}–${a.end} · ${a.where}</div></div>
-        <button class="btn ghost ${on?'on':''}" data-party="${agKey(a)}">${on?'✓ 已在行程':'加进今晚'}</button>
+  const sides = (typeof SIDE_EVENTS !== 'undefined' ? SIDE_EVENTS : []).filter(e => (e.ev || 'ces') === state.event);
+  if(sides.length){
+    const nParty = sides.filter(e=>e.kind==='party').length;
+    const nSide = sides.filter(e=>e.kind==='side').length;
+    h += `<div class="orgsec"><h3>周边活动（${sides.length} 场）</h3>
+      <p>群里和报名平台上收来的沙龙、派对：白天的不占展台档期，晚上的排在收工之后。点「加进路线」会插到当天空档，「报名」去原页面。</p>
+      <div class="sidefilters" id="sideFilters">
+        <button class="fbtn on" data-sk="all">全部 ${sides.length}</button>
+        <button class="fbtn" data-sk="side">沙龙 ${nSide}</button>
+        <button class="fbtn" data-sk="party">派对 ${nParty}</button>
+      </div>
+      <div class="partylist" id="sideList">`;
+    sides.forEach(e=>{
+      const k = e.day + '|' + e.t;
+      const on = state.agenda.has(k);
+      h += `<div class="partyrow" data-kind="${e.kind}">
+        <div>
+          <div class="an">${e.title}<span class="agtag">${AG_LABEL[e.kind] || '活动'}</span></div>
+          <div class="aw">${dayLabel(e.day)} ${e.t}${e.end ? '–' + e.end : ''} · ${e.where}${e.host ? ' · ' + e.host : ''}</div>
+          ${e.note ? `<div class="aw" style="margin-top:2px">${e.note}</div>` : ''}
+        </div>
+        <div class="sideacts">
+          ${e.url ? `<a class="btn ghost" href="${e.url}" target="_blank" rel="noopener">报名 ↗</a>` : ''}
+          <button class="btn ghost ${on?'on':''}" data-party="${k}">${on ? '✓ 已在行程' : '加进路线'}</button>
+        </div>
       </div>`;
     });
-    h += `</div></div>`;
+    h += `</div>
+      <p class="trnote">有新的活动，直接发进 CES 活动群，或补到那份活动梳理表里，下次同步就进清单。</p>
+    </div>`;
   }
 
   const T2 = transit();
@@ -4123,6 +4158,17 @@ function renderRoute(){
       const k=b.dataset.party;
       if(state.agenda.has(k)) state.agenda.delete(k); else state.agenda.add(k);
       renderAgenda(); renderAll();
+    });
+  });
+  const sf = document.getElementById('sideFilters');
+  if(sf) sf.querySelectorAll('[data-sk]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      sf.querySelectorAll('[data-sk]').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      const k = b.dataset.sk;
+      document.querySelectorAll('#sideList .partyrow').forEach(r=>{
+        r.style.display = (k === 'all' || r.dataset.kind === k) ? '' : 'none';
+      });
     });
   });
   // 路线已经在眼前，就别再摆「生成路线」按钮
