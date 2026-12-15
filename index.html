@@ -513,6 +513,23 @@
   .chatfab{position:fixed;right:26px;bottom:26px;z-index:80;background:var(--ink);color:#fff;border:0;border-radius:3px;padding:15px 20px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 12px 34px rgba(20,23,28,.26);display:flex;align-items:center;gap:10px;transition:bottom .18s;}
   .chatfab .d{width:8px;height:8px;border-radius:50%;background:#6BE08F;flex-shrink:0;}
   .chatfab:hover{background:#000;}
+  .wx-fab{position:fixed;right:26px;bottom:96px;z-index:80;display:flex;align-items:center;gap:8px;
+    background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:3px;
+    padding:12px 18px;font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer;
+    box-shadow:0 10px 28px rgba(20,23,28,.14);transition:border-color .18s,color .18s;}
+  .wx-fab:hover{border-color:var(--accent);color:var(--accent);}
+  .wx-fab .wxdot{width:7px;height:7px;border-radius:50%;background:#22C55E;flex-shrink:0;}
+  body.chatopen .wx-fab{right:478px;}
+  .wxmask{position:fixed;inset:0;background:rgba(20,23,28,.55);display:none;align-items:center;justify-content:center;z-index:9998;padding:20px;}
+  .wxmask.on{display:flex;}
+  .wxcard{background:#fff;padding:26px 26px 20px;border-radius:6px;text-align:center;max-width:340px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.28);}
+  .wxcard h4{font-size:17px;font-weight:900;margin-bottom:4px;}
+  .wxcard p{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:14px;}
+  .wxcard img{width:100%;max-width:250px;border-radius:4px;display:block;margin:0 auto;}
+  .wxcard .wxclose{margin-top:14px;appearance:none;border:1px solid var(--line2);background:#fff;color:var(--ink2);
+    font-family:inherit;font-size:13.5px;padding:9px 20px;border-radius:3px;cursor:pointer;}
+  @media(max-width:1000px){body.chatopen .wx-fab{opacity:0;pointer-events:none;right:16px;}}
+  @media(max-width:1000px){.wx-fab{right:16px;bottom:160px;padding:11px 15px;font-size:14px;}}
   .chat{position:fixed;right:0;top:0;bottom:0;z-index:90;width:452px;max-width:100vw;background:var(--surface);border-left:1px solid var(--line2);z-index:100;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .24s ease;}
   .chat.on{transform:none;box-shadow:-24px 0 70px rgba(20,23,28,.14);}
   .chat.on .cinput{padding-bottom:22px;background:var(--surface);}
@@ -810,6 +827,16 @@
 </div>
 
 <button class="chatfab" id="chatFab"><span class="d"></span>问 AI · 帮我安排</button>
+<button class="wx-fab" id="wxFab"><span class="wxdot"></span>加我微信</button>
+
+<div class="wxmask" id="wxMask">
+  <div class="wxcard">
+    <h4>扫码加我微信</h4>
+    <p>备注「CES」，我拉你进 CES 活动群，活动更新和临时局都发在群里。</p>
+    <img src="wechat-qr.jpg" alt="微信二维码">
+    <div><button class="wxclose" id="wxClose">关闭</button></div>
+  </div>
+</div>
 
 <div class="chat" id="chat">
   <div class="chead">
@@ -2305,10 +2332,10 @@ function renderSocial(){
     <h3>社群共享资料</h3>
     <p>下面两份表由群里持续更新，先收藏，展前再核一次时间地点。</p>
     <div class="slinks">${links}</div>
-    ${e.group ? `<div class="sgroup">${e.group} <button class="btn ghost" id="copyGroup">复制入群暗号</button></div>` : ''}
+    ${e.group ? `<div class="sgroup">${e.group} <button class="btn ghost" id="wxJoin">扫码加微信进群</button></div>` : ''}
   </div>`;
-  const cg = document.getElementById('copyGroup');
-  if(cg) cg.addEventListener('click', ()=>{ fallbackCopy('CES 2027 求拉活动群'); toast('暗号已复制，发给组织者即可拉群'); });
+  const wj = document.getElementById('wxJoin');
+  if(wj) wj.addEventListener('click', ()=>{ if(typeof window.openWx === 'function') window.openWx(); });
 }
 
 function renderAgenda(){
@@ -4726,6 +4753,14 @@ function renderAll(){
 document.querySelectorAll('.navitem').forEach(t=>t.addEventListener('click',()=>switchView(t.dataset.view)));
   document.getElementById('aiGo').addEventListener('click',()=>aiPlan(document.getElementById('aiInput').value));
 document.getElementById('chatFab').addEventListener('click', openChat);
+(function(){
+  const mask = document.getElementById('wxMask');
+  const openWx = () => mask.classList.add('on');
+  document.getElementById('wxFab').addEventListener('click', openWx);
+  document.getElementById('wxClose').addEventListener('click', ()=>mask.classList.remove('on'));
+  mask.addEventListener('click', e=>{ if(e.target === mask) mask.classList.remove('on'); });
+  window.openWx = openWx;
+})();
 document.getElementById('chatClose').addEventListener('click', closeChat);
 document.getElementById('cgo').addEventListener('click', ()=>{ const i=document.getElementById('cinput'); chatSend(i.value); i.value=''; });
 document.getElementById('cinput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ chatSend(e.target.value); e.target.value=''; } });
